@@ -4,7 +4,7 @@ Automated suite + manual acceptance scripts mapping to spec §24.
 
 ## 1. Automated tests (run: `npm test`)
 
-48 tests, zero dependencies (`node --test`):
+57 tests, zero dependencies (`node --test`):
 
 | Suite | Covers |
 |---|---|
@@ -12,7 +12,7 @@ Automated suite + manual acceptance scripts mapping to spec §24.
 | `captureStateMachine.test.mjs` | Stability gating, countdown→capture, duplicate lock until paper removed, cooldown re-arm, lock timeout safety valve, failure → auto re-arm, manual-capture gating, reference-grid diff |
 | `paperDetector.test.mjs` | Paper detection on synthetic frames (axis-aligned, rotated, with crayon strokes), rejection of tiny/absent paper, lighting + blur gates, Otsu/laplacian helpers |
 | `homography.test.mjs` | Exact 4-point mapping, perspective quad rectification, matrix inversion, 90° rotation |
-| `backgroundRemoval.test.mjs` | Plain paper → transparent; strokes survive; enclosed colored regions survive; enclosed white gaps transparent; despeckling; metrics |
+| `backgroundRemoval.test.mjs` | Plain paper → transparent; strokes survive; enclosed colored regions survive; enclosed white gaps transparent; despeckling; metrics; CIELAB conversion; uneven lighting & cast shadows; pale crayon; outline-gap leak control; `keep` mode; Canvas wrapper; performance |
 | `optimizer.test.mjs` | Alpha bbox, quality ladder, target-band selection (100–150 KB), hard-cap fallback, quality floor |
 | `configAndI18n.test.mjs` | AR/EN key parity, all 12 capture states + 20 error codes bilingual, locked capacity config, four valid world manifests with per-world movement profiles, 7 complete sector presets, precache completeness |
 

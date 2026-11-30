@@ -65,18 +65,33 @@ editor's 90° rotate covers upside-down papers.
 
 ## 5. Background removal engine (local, no models)
 
-Purpose-built for the product's core case — **marker/crayon drawings on plain paper**:
+Purpose-built for the product's core case — **marker/crayon drawings on plain paper**
+photographed under uneven light. It is a smart flood-fill in **CIELAB** (D65):
 
-1. Background colour estimated as the median of the border ring.
-2. **Two-tier alpha classification**: pixels within `strictTolerance` (42) of the
-   background → transparent; within the `relaxTolerance` band (78) → feathered alpha.
-3. **Border flood-fill (BFS)**: only paper-coloured pixels *connected to the border*
-   are removed. Strokes act as walls, so **coloured regions enclosed by drawing
-   strokes are preserved**; paper-coloured gaps (inside outlines) become transparent
-   cutout gaps — the intended sprite look.
-4. Edge feathering + **despeckle** (isolated islands < 24 px removed).
+1. The image is converted to L\*a\*b\*; distances are a lightness-weighted ΔE
+   (`lightnessWeight`, default 0.55), so soft shadows barely register while a change
+   of hue/chroma does.
+2. **Pass A — adaptive paper seeding:** flood-fill (BFS) from the border. A pixel
+   joins the paper region if it is close to the global paper colour (median of the
+   border ring, `seedTolerance`) **or** differs only slightly from the neighbour it
+   was reached from (`stepTolerance`, a *relative* difference) while staying under
+   `driftTolerance`. Smooth shading is followed; sharp stroke edges are not.
+3. **Pass B — local paper model:** paper pixels from pass A are averaged per grid
+   cell (`shadingGrid`) and bilinearly interpolated, so every pixel gets ΔE against
+   the paper colour *expected at that pixel* (vignetting, shadows, tinted light).
+4. **Pass C — final border flood-fill** over pixels below `relaxTolerance`. Strokes
+   act as walls (dilated by `gapClose` px, so gaps ≤ 2 px in a drawn outline do not
+   leak into the shape). Only paper-coloured pixels *connected to the border* are
+   removed; **coloured regions enclosed by strokes are preserved**. Paper-coloured
+   areas enclosed by strokes become transparent cut-outs by default
+   (`enclosedPaper: 'transparent'`); use `'keep'` to keep them opaque.
+5. Two-tier alpha ramp (`strictTolerance` 8 → `relaxTolerance` 22 ΔE), edge
+   feathering and **despeckle** (isolated islands < 24 px removed).
 
-Properties: pure JS on a ≤ 1024 px buffer (≈ 50 ms), zero downloads, offline by
+`removeBackgroundFromCanvas(canvas, opts)` wraps the same engine for an HTML5
+Canvas (`getImageData` → process → `putImageData`).
+
+Properties: pure JS (≈ 0.3 s for a 1400×1000 buffer), zero downloads, offline by
 construction, no third-party licensing concerns.
 
 **Why no neural model by default:** bundling an ONNX segmentation model (e.g. U2Net,

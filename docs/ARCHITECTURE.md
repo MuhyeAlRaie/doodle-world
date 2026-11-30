@@ -30,7 +30,7 @@ This decision drives every other choice:
 | Language | Modern JavaScript (ES2022) | Runs in target browsers (modern Chrome/Edge) untranspiled |
 | CV / detection | **Custom pixel pipeline (pure JS)** | Otsu threshold + connected components + corner extremes; node-testable, no WASM download |
 | Perspective | 4-point **homography (DLT)** + bilinear warp | Corrects paper skew with ~80 lines of pure math |
-| Background removal | **Flood-fill + two-tier tolerance engine** | Tuned for crayon/marker on paper; no model weights; offline by construction |
+| Background removal | **CIELAB flood-fill + local paper model + two-tier tolerance engine** | Tuned for crayon/marker on paper; no model weights; offline by construction |
 | Optimization | Canvas `toBlob('image/webp')` quality ladder | Targets 100–150 KB, preferred max 300 KB; PNG fallback |
 | PWA | Hand-written service worker + generated `precache.js` | Versioned cache, readiness checks, repair flow |
 | Fonts | Baloo 2 (Latin) + Baloo Bhaijaan 2 (Arabic), vendored woff2 | Playful, bilingual, offline |
@@ -57,7 +57,7 @@ app/src/
   imaging/
     pipeline.js               warp → rotate → BG removal → optimize (timeout-guarded)
     homography.js             DLT solve, invert, warp, rotate (pure)
-    backgroundRemoval.js      flood-fill BG removal, feather, despeckle (pure)
+    backgroundRemoval.js      CIELAB flood-fill BG removal, local paper model, feather, despeckle (pure)
     optimizer.js              trim, resize, WebP ladder, PNG fallback (pure decision core)
     manualEditor.js           crop/rotate/erase/restore/undo engine
   world/
@@ -85,7 +85,7 @@ video frame ──▶ paperDetector (240px) ──▶ present? + stable N frames
         homography warp (quad → rect) ─▶ upright rotation
                      │
                      ▼
-        backgroundRemoval (flood fill, two-tier, feather, despeckle)
+        backgroundRemoval (LAB flood fill, local paper model, two-tier, feather, despeckle)
                      │                     │
                      │                     └─ fg < 2% ──▶ manual editor offer
                      ▼
