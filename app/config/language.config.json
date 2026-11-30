@@ -1,0 +1,9 @@
+{
+  "supported": ["ar", "en"],
+  "mode": "ar-en",
+  "default": "en",
+  "rtlLanguages": ["ar"],
+  "modesAvailable": ["ar-en", "ar-only", "en-only"],
+  "persistChoice": true,
+  "_notes": "mode 'ar-en' enables the toggle and ships both locales; 'ar-only'/'en-only' lock the interface to one language (mode must be listed in modesAvailable). Default configuration = Arabic + English."
+}

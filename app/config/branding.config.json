@@ -1,0 +1,25 @@
+{
+  "businessName": { "en": "Doodle World", "ar": "دودل وورلد" },
+  "logo": {
+    "header": "assets/branding/logo.svg",
+    "loading": "assets/branding/logo.svg"
+  },
+  "colors": {
+    "primary": "#5B5FE9",
+    "accent": "#FF6B6B",
+    "sunny": "#FFC93C",
+    "teal": "#2EC4B6",
+    "ink": "#1F2937",
+    "paper": "#FFFDF7",
+    "deep": "#2B2158"
+  },
+  "typography": {
+    "latin": "Baloo 2",
+    "arabic": "Baloo Bhaijaan 2"
+  },
+  "welcomeScreen": { "enabled": true, "style": "doodles" },
+  "loadingScreen": { "enabled": true, "style": "bouncing-doodles" },
+  "appIcon": "assets/icons/icon-512.png",
+  "poweredByVisible": true,
+  "_notes": "Standard Edition defaults. For a Custom Branded Edition, replace businessName, logo, colors, typography and screens — never duplicate the codebase. Capacity policy lives in capacity.config.json and CANNOT be overridden here (enforced by core/config.js)."
+}

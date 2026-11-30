@@ -1,0 +1,225 @@
+{
+  "common": {
+    "appName": "Doodle World",
+    "poweredBy": "Powered by Vortigate",
+    "loading": "Loading…",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "retry": "Try again",
+    "close": "Close",
+    "apply": "Apply",
+    "language": "Language",
+    "english": "English",
+    "arabic": "العربية"
+  },
+  "dashboard": {
+    "title": "Operator Dashboard",
+    "subtitle": "Select a world to begin the session",
+    "selectWorld": "Select a world",
+    "startSession": "Start session",
+    "settings": "Settings",
+    "cameraStatus": "Camera",
+    "offlineReady": "Offline ready",
+    "offlineChecking": "Checking offline readiness…",
+    "offlineNotReady": "Offline not ready",
+    "offlineRepair": "Repair offline files",
+    "characters": "Characters",
+    "capacity": "Capacity",
+    "sessionStatus": "Session",
+    "noSession": "No active session",
+    "active": "Active",
+    "noWorlds": "No worlds available. Check the worlds folder.",
+    "version": "Version"
+  },
+  "worldCard": {
+    "start": "Start",
+    "selected": "Selected"
+  },
+  "session": {
+    "enterName": "Enter the child's name",
+    "namePlaceholder": "Child's name (optional)",
+    "confirmName": "Continue",
+    "skipName": "Skip name entry",
+    "nameNote": "The name is used only for this session and is never stored.",
+    "waitingDrawing": "Waiting for a drawing…",
+    "drawHint": "Place the drawing in front of the camera",
+    "manualCapture": "Capture now",
+    "endSession": "End session",
+    "confirmEnd": "End this session? All characters will be removed.",
+    "backToDashboard": "Back to dashboard",
+    "sessionEnded": "Session ended. Everything has been cleaned up.",
+    "characterCount": "{count} of {max} characters",
+    "openEditor": "Edit image",
+    "cameraPanel": "Camera",
+    "worldPanel": "World",
+    "fullscreen": "Full screen",
+    "exitFullscreen": "Exit full screen",
+    "hidePanel": "Hide panel",
+    "showPanel": "Show panel"
+  },
+  "captureStatus": {
+    "waiting": "Waiting for a drawing",
+    "detected": "Drawing detected",
+    "stabilizing": "Stabilizing image",
+    "capturing": "Capturing drawing",
+    "cropping": "Cropping paper",
+    "straightening": "Correcting perspective",
+    "removingBg": "Removing background",
+    "optimizing": "Optimizing image",
+    "creating": "Creating character",
+    "adding": "Adding character to world",
+    "added": "Character successfully added",
+    "readyNext": "Ready for the next drawing",
+    "error": "Something went wrong — please try again"
+  },
+  "editor": {
+    "title": "Edit character image",
+    "hint": "Clean up the drawing, then confirm to add it to the world.",
+    "crop": "Crop",
+    "rotate": "Rotate 90°",
+    "eraser": "Eraser",
+    "restore": "Restore",
+    "brushSize": "Brush size",
+    "undo": "Undo",
+    "redo": "Redo",
+    "reset": "Reset",
+    "applyAdd": "Add to world",
+    "cropHint": "Drag on the image to select the area to keep."
+  },
+  "settings": {
+    "title": "Settings",
+    "camera": "Camera",
+    "selectCamera": "Camera device",
+    "testCamera": "Test camera",
+    "detection": "Drawing detection",
+    "sensitivity": "Sensitivity",
+    "sensitivityLow": "Low (calm rooms)",
+    "sensitivityBalanced": "Balanced",
+    "sensitivityHigh": "High (bright venues)",
+    "captureDelay": "Capture delay",
+    "stability": "Stability required",
+    "autoCapture": "Automatic capture",
+    "manualFallback": "Manual capture button",
+    "audio": "Audio",
+    "masterVolume": "Master volume",
+    "ambient": "Ambient sound",
+    "sfx": "Sound effects",
+    "experience": "Experience",
+    "askName": "Ask for child's name",
+    "nameLabels": "Show name labels",
+    "spawnEffects": "Spawn sparkle effect",
+    "sectorPreset": "Sector preset",
+    "presetNone": "None (default)",
+    "applyPreset": "Apply preset",
+    "offline": "Offline & storage",
+    "storageUsed": "Storage used: {used} of {quota}",
+    "repairCache": "Repair offline files",
+    "about": "About",
+    "edition": "Edition",
+    "editionStandard": "Standard Edition",
+    "editionCustom": "Custom Branded Edition",
+    "capacityLocked": "Character capacity: 30 (product rule, locked)",
+    "diagnostics": "Diagnostics",
+    "exportLogs": "Export diagnostics",
+    "privacyNote": "No drawings or names leave this computer. Names are kept in memory only and cleared when the session ends."
+  },
+  "pwa": {
+    "installHint": "Install Doodle World",
+    "installed": "Installed",
+    "onlineFirstVisit": "First visit: files are being cached for offline use.",
+    "offlineReadyFull": "All files ready — the experience runs without internet."
+  },
+  "errors": {
+    "CAMERA_PERMISSION_DENIED": {
+      "title": "Camera access blocked",
+      "detail": "Allow camera access for this site in the browser address bar, then retry."
+    },
+    "CAMERA_UNAVAILABLE": {
+      "title": "No camera found",
+      "detail": "Connect a webcam to this computer and retry."
+    },
+    "CAMERA_DISCONNECTED": {
+      "title": "Camera disconnected",
+      "detail": "The camera was unplugged or stopped. Reconnect it and retry."
+    },
+    "CAMERA_IN_USE": {
+      "title": "Camera busy",
+      "detail": "Another program is using the camera. Close it and retry."
+    },
+    "PAPER_NOT_DETECTED": {
+      "title": "No drawing detected",
+      "detail": "Bring the paper closer to the camera so it fills more of the frame."
+    },
+    "DRAWING_UNSTABLE": {
+      "title": "Hold it steady",
+      "detail": "The paper is moving. Hold it still until the capture completes."
+    },
+    "POOR_LIGHTING": {
+      "title": "Lighting too low",
+      "detail": "Increase the lighting around the drawing and try again."
+    },
+    "BLURRY_IMAGE": {
+      "title": "Image too blurry",
+      "detail": "Hold the paper steady and slightly farther from the camera."
+    },
+    "CROP_FAILED": {
+      "title": "Could not isolate the drawing",
+      "detail": "Use a plain, light paper and keep the drawing inside the frame."
+    },
+    "BG_REMOVAL_FAILED": {
+      "title": "Background removal failed",
+      "detail": "Try again, or open the editor to clean the image manually."
+    },
+    "BG_REMOVAL_LOW_QUALITY": {
+      "title": "Result may be incomplete",
+      "detail": "The drawing looks faint. Review it in the editor before adding."
+    },
+    "WEBP_FAILED_PNG_FALLBACK": {
+      "title": "Used PNG format",
+      "detail": "Efficient image encoding is unavailable — a PNG was used instead. The character was added successfully."
+    },
+    "IMAGE_TIMEOUT": {
+      "title": "Processing took too long",
+      "detail": "Try again. If it repeats, close other heavy programs."
+    },
+    "CHARACTER_CREATE_FAILED": {
+      "title": "Could not create the character",
+      "detail": "Nothing was lost — the world is unchanged. Please try again."
+    },
+    "RENDER_FAILED": {
+      "title": "Could not display the character",
+      "detail": "The world could not show the new character. Please try again."
+    },
+    "WORLD_ASSET_MISSING": {
+      "title": "World files missing",
+      "detail": "Some files of this world could not be found. Repair offline files or reinstall."
+    },
+    "WORLD_INVALID": {
+      "title": "World package invalid",
+      "detail": "This world's files failed validation. See the world creation guide."
+    },
+    "CACHE_CORRUPTED": {
+      "title": "Offline files corrupted",
+      "detail": "Click 'Repair offline files' to re-download everything for offline use."
+    },
+    "STORAGE_LOW": {
+      "title": "Storage nearly full",
+      "detail": "Free space on this computer to keep offline files working."
+    },
+    "OFFLINE_ASSET_MISSING": {
+      "title": "Missing offline files",
+      "detail": "Connect to the internet once and click 'Repair offline files'."
+    },
+    "UNKNOWN": {
+      "title": "Unexpected problem",
+      "detail": "An unexpected error occurred. The world is safe — please try again."
+    }
+  },
+  "a11y": {
+    "cameraPreview": "Live camera preview",
+    "worldCanvas": "3D world view",
+    "statusRegion": "Session status",
+    "settingsDialog": "Settings dialog",
+    "editorDialog": "Image editor dialog"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "id": "underwater-adventure",
+  "version": "1.0.0",
+  "name": { "ar": "مغامرة أعماق البحار", "en": "Underwater Adventure" },
+  "description": {
+    "ar": "عالم تحت الماء ذو شعاب مرجانية وأعشاب بحرية وفقاعات وأسماك — الشخصيات تسبح وتطفو بلطف.",
+    "en": "An underwater world of coral, seaweed, bubbles and fish — characters swim and float gently."
+  },
+  "preview": "preview.webp",
+  "environment": { "type": "procedural", "builder": "underwater" },
+  "lighting": {
+    "background": "#0f4d6e",
+    "fog": { "color": "#12628c", "near": 8, "far": 46 },
+    "ambient": { "color": "#bfe9ff", "intensity": 0.65 },
+    "hemisphere": { "sky": "#4db6e2", "ground": "#8a7a5a", "intensity": 0.45 },
+    "directional": { "color": "#aee6ff", "intensity": 0.95, "position": [2, 12, 4], "shadows": true }
+  },
+  "camera": { "position": [0, 3.6, 11], "target": [0, 1.6, 0], "fov": 58 },
+  "spawnPoints": [
+    [-3.4, 1.2, -1.6], [3.4, 1.4, -1.6], [0, 1.0, -3.4], [-5.4, 1.6, 1.2], [5.4, 1.2, 1.2], [-1.8, 1.8, 2.4], [1.8, 1.0, 2.4]
+  ],
+  "boundaries": { "min": [-8.5, 0.4, -6], "max": [8.5, 4.4, 6] },
+  "characterScale": [1.8, 1.8],
+  "movement": {
+    "profile": "swim",
+    "speed": 0.45,
+    "waypointPause": [1.5, 4],
+    "verticalBob": { "amplitude": 0.12, "frequency": 1.0 }
+  },
+  "animation": { "profile": "gentle-drift", "tilt": { "amplitude": 5, "frequency": 0.7 } },
+  "audio": {
+    "ambient": { "type": "synth", "chord": [146.83, 174.61, 220.0, 261.63], "character": "deep" },
+    "volume": 0.4,
+    "sfx": true
+  },
+  "interactions": { "clickCharacter": "bounce" },
+  "assets": [],
+  "compatibility": { "minAppVersion": "1.0.0" }
+}

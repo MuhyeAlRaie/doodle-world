@@ -1,0 +1,339 @@
+/**
+ * Doodle World — session orchestrator (spec §5, §6, §8).
+ *
+ * Runs the complete continuous loop on the Host computer:
+ *   camera start → detection loop → automatic capture → image pipeline →
+ *   character creation → world placement → render confirmation → FIFO (≤30) →
+ *   pipeline reset → ready for the next drawing.
+ *
+ * The ONLY recurring operator action is entering the next child's name.
+ * Nothing here ever uploads data; names live in session memory only and are
+ * wiped at session end (spec §20).
+ */
+
+import { getConfig } from './config.js';
+import { audio } from './audio.js';
+import { emit } from './events.js';
+import { DoodleError, ErrorCode, handleError, logDiagnostic } from './errors.js';
+import { CameraManager } from '../camera/cameraManager.js';
+import { detectPaper } from '../camera/paperDetector.js';
+import { createMachine, step, CaptureState, referenceGrid, gridDiff } from '../camera/captureController.js';
+import { processCapture } from '../imaging/pipeline.js';
+import { WorldEngine, registerBuilder } from '../world/worldEngine.js';
+import { CharacterManager } from '../world/characterManager.js';
+import { loadWorldManifest } from '../world/worldLoader.js';
+import { optimizeToWebp } from '../imaging/optimizer.js';
+import { removeBackground } from '../imaging/backgroundRemoval.js';
+import { ManualEditor } from '../imaging/manualEditor.js';
+import '../worlds/index.js'; // register procedural builders
+
+const LOW_RES_WIDTH = 240; // detection works on a small frame; capture stays full-res
+
+export class SessionManager {
+  constructor() {
+    this.engine = null;
+    this.characters = null;
+    this.camera = new CameraManager();
+    this.machine = createMachine();
+    this.active = false;
+    this.worldId = null;
+    this.currentName = null;
+    this.lastGray = null;
+    this._detectTimer = null;
+    this._lastFrameImageData = null; // for manual editor fallback
+    this._processing = false;
+    this._unsubs = [];
+    this.editor = new ManualEditor();
+    this._loopCanvas = document.createElement('canvas');
+  }
+
+  /** Must be called once after configs are loaded. */
+  init() {
+    this._applyMachineParams();
+  }
+
+  _applyMachineParams() {
+    const cfg = getConfig();
+    const d = cfg.camera.detection;
+    const dp = cfg.camera.duplicatePrevention;
+    this.machine.params = {
+      stabilityFrames: d.stabilityFrames,
+      stabilityDiffThreshold: d.stabilityDiffThreshold,
+      captureDelayMs: d.captureDelayMs,
+      cooldownMs: d.cooldownMs,
+      removalDiffThreshold: dp.removalDiffThreshold,
+      maxLockMs: dp.maxLockMs,
+    };
+  }
+
+  /** Step 1+2: load world and start everything (spec §5 workflow). */
+  async start(worldId, container) {
+    const cfg = getConfig();
+    this.worldId = worldId;
+    emit('session:status', { key: 'loading' });
+
+    this.engine = new WorldEngine(container, { quality: cfg.experience.visualEffects?.quality || 'auto' });
+    await this.engine.init();
+    const manifest = await loadWorldManifest(worldId, cfg.worlds);
+    await this.engine.loadWorld(manifest);
+
+    this.characters = new CharacterManager(this.engine, cfg.capacity);
+    this.characters.attach(this.engine.scene);
+
+    this.engine.start();
+    this._unsubs.push(this.engine.onFrame(() => {}));
+
+    // Audio ambient (config-driven; silent if audio disabled).
+    audio.setVolume(cfg.experience.audio?.masterVolume ?? 0.7);
+    audio.ambientEnabled = cfg.experience.audio?.ambientEnabled ?? true;
+    audio.sfxEnabled = cfg.experience.audio?.sfxEnabled ?? true;
+    audio.playAmbient(worldId, manifest.audio || {});
+
+    this.active = true;
+    emit('session:started', { worldId, worldName: manifest.name });
+    emit('session:status', { key: 'waiting' });
+    return manifest;
+  }
+
+  /** Start the camera + automatic detection loop (called by UI after session start). */
+  async startCamera(preferredDeviceId = null) {
+    const cfg = getConfig();
+    const res = cfg.camera.resolution;
+    await this.camera.start({ deviceId: preferredDeviceId || cfg.camera.preferredCameraId, width: res.width, height: res.height });
+    this._beginDetectionLoop();
+    emit('camera:ready', {});
+  }
+
+  _beginDetectionLoop() {
+    const cfg = getConfig();
+    const interval = cfg.camera.detection.detectionIntervalMs || 90;
+    clearInterval(this._detectTimer);
+    this._detectTimer = setInterval(() => this._detectionTick(), interval);
+    logDiagnostic('info', 'session', `Detection loop running every ${interval}ms`);
+  }
+
+  _detectionTick() {
+    if (!this.active || !this.camera.active) return;
+    if (this._processing) return;
+
+    const now = performance.now();
+    const cfg = getConfig();
+    const d = cfg.camera.detection;
+
+    // Low-res frame for detection.
+    const video = this.camera.video;
+    if (!video?.videoWidth) return;
+    const scale = LOW_RES_WIDTH / video.videoWidth;
+    const lw = LOW_RES_WIDTH;
+    const lh = Math.round(video.videoHeight * scale);
+    const c = this._loopCanvas;
+    if (c.width !== lw || c.height !== lh) { c.width = lw; c.height = lh; }
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(video, 0, 0, lw, lh);
+    const imageData = ctx.getImageData(0, 0, lw, lh);
+
+    // Stability signal.
+    const gray = new Float32Array(lw * lh);
+    for (let i = 0, p = 0; i < gray.length; i++, p += 4) {
+      gray[i] = 0.299 * imageData.data[p] + 0.587 * imageData.data[p + 1] + 0.114 * imageData.data[p + 2];
+    }
+    const fdiff = this.lastGray ? (this._meanDiff(this.lastGray, gray)) : 255;
+    this.lastGray = gray;
+
+    // Duplicate-prevention signal: is the SAME paper still present?
+    let removedDiff = null;
+    if (this.machine.state === CaptureState.LOCKED && this.machine.referenceGrid) {
+      removedDiff = gridDiff(this.machine.referenceGrid, referenceGrid(imageData, 32));
+    }
+
+    // Detection only matters in active states.
+    let detection = null;
+    if ([CaptureState.IDLE, CaptureState.PRESENT, CaptureState.COUNTDOWN].includes(this.machine.state)) {
+      detection = detectPaper(imageData, {
+        minPaperAreaRatio: d.minPaperAreaRatio,
+        maxPaperAreaRatio: d.maxPaperAreaRatio,
+        minBrightness: d.brightnessMin,
+        maxBrightness: d.brightnessMax,
+        minBlurVariance: d.blurVarianceMin,
+      });
+      emit('camera:detection', { detection, lowResSize: [lw, lh] });
+    }
+
+    // Feed the pure state machine.
+    const { machine, events } = step(this.machine, {
+      type: 'frame',
+      present: detection ? detection.present : this.machine.state !== CaptureState.IDLE,
+      frameDiff: fdiff,
+      now,
+      removedDiff,
+    });
+    this.machine = machine;
+
+    for (const ev of events) {
+      if (ev.type === 'status') emit('capture:status', { key: ev.key });
+      if (ev.type === 'capture') this._doCapture(!!ev.manual, { lw, lh, detection });
+      if (ev.type === 'success') { audio.playSfx('success'); }
+      if (ev.type === 'failure') { audio.playSfx('error'); }
+      if (ev.type === 'released') emit('capture:released', {});
+    }
+  }
+
+  _meanDiff(a, b) {
+    const n = Math.min(a.length, b.length);
+    let sum = 0;
+    for (let i = 0; i < n; i++) sum += Math.abs(a[i] - b[i]);
+    return n ? sum / n : 255;
+  }
+
+  /** Automatic (or manual) capture → pipeline → character (spec §8.1). */
+  async _doCapture(manual, { lh, detection }) {
+    if (this._processing) return;
+    this._processing = true;
+    emit('capture:status', { key: 'capturing' });
+    audio.playSfx('shutter');
+    try {
+      const fullFrame = this.camera.grabFrame();
+      if (!fullFrame) throw new DoodleError(ErrorCode.CAMERA_DISCONNECTED, { details: 'no frame available' });
+
+      // Re-run detection at low-res scale for corners if missing (manual captures).
+      let det = detection;
+      const video = this.camera.video;
+      const scaleFactor = video.videoWidth ? LOW_RES_WIDTH / video.videoWidth : 1;
+      if (!det?.corners) {
+        const c = this._loopCanvas;
+        const ctx = c.getContext('2d', { willReadFrequently: true });
+        const img = ctx.getImageData(0, 0, c.width, c.height);
+        const cfg = getConfig();
+        det = detectPaper(img, {
+          minPaperAreaRatio: cfg.camera.detection.minPaperAreaRatio,
+          maxPaperAreaRatio: cfg.camera.detection.maxPaperAreaRatio,
+        });
+      }
+      det._detectScale = det._detectScale || (1 / scaleFactor);
+      this._lastFrameImageData = fullFrame;
+
+      // Duplicate prevention lock begins at grab (spec §6.4).
+      const ref = referenceGrid(this._loopCanvas.getContext('2d').getImageData(0, 0, this._loopCanvas.width, this._loopCanvas.height), 32);
+      const { machine } = step(this.machine, { type: 'captureDone', refGrid: ref, now: performance.now() });
+      this.machine = machine;
+
+      // Pipeline (all local): warp → rotate → BG removal → WebP/PNG.
+      emit('capture:status', { key: 'removingBg' });
+      const result = await processCapture(fullFrame, det);
+
+      if (result.pngFallback) {
+        handleError(new DoodleError(ErrorCode.WEBP_FAILED_PNG_FALLBACK, { recoverable: true }), { area: 'pipeline' });
+      }
+
+      // Character creation + world placement (§8.1) — success only after render.
+      emit('capture:status', { key: 'creating' });
+      const cfg = getConfig();
+      const { id } = await this.characters.add(result.blob, {
+        name: this.currentName,
+        showLabel: cfg.experience.session?.showNameLabels,
+        spawnBurst: cfg.experience.visualEffects?.spawnBurst,
+      });
+      emit('capture:status', { key: 'adding', id });
+      logDiagnostic('info', 'session', `Character ${id} added (${result.mime}, ${Math.round(result.bytes / 1024)} KB)`);
+
+      // Render confirmation comes via engine frames → machine 'processOk'.
+      this._awaitRenderConfirmation(id);
+      this.currentName = null; // name consumed (session-only)
+      emit('capture:consumedName', {});
+    } catch (err) {
+      const payload = handleError(err, { area: 'session' });
+      const { machine } = step(this.machine, { type: 'processFail', error: payload.code, now: performance.now() });
+      this.machine = machine;
+      if (err?.offerEditor) {
+        emit('editor:offer', { frame: this._lastFrameImageData, detection: null });
+      }
+    } finally {
+      this._processing = false;
+    }
+  }
+
+  _awaitRenderConfirmation(id) {
+    const un = this.engine.onFrame(() => {
+      // By the next rendered frame the sprite exists → confirm success.
+      un();
+      const { machine } = step(this.machine, { type: 'processOk', now: performance.now() });
+      this.machine = machine;
+      emit('capture:confirmed', { id });
+    });
+  }
+
+  /** Manual capture fallback (spec §6.3). */
+  manualCapture() {
+    const { machine, events } = step(this.machine, { type: 'forceCapture', now: performance.now() });
+    this.machine = machine;
+    for (const ev of events) {
+      if (ev.type === 'capture') this._doCapture(true, { lh: 0, detection: null });
+    }
+  }
+
+  /** Operator entered the child's name (session memory only). */
+  setChildName(name) {
+    this.currentName = name?.trim()?.slice(0, getConfig().experience.session?.nameMaxLength || 24) || null;
+    emit('session:name', { hasName: !!this.currentName });
+  }
+
+  /** Manual editor path: apply edited image without re-capture (spec §7.3). */
+  async addFromEditedImage() {
+    if (!this.editor.current) throw new DoodleError(ErrorCode.UNKNOWN, { details: 'editor empty' });
+    this._processing = true;
+    try {
+      const trimmed = this.editor.exportTrimmed();
+      const optimized = await optimizeToWebp(trimmed);
+      const cfg = getConfig();
+      const { id } = await this.characters.add(optimized.blob, {
+        name: this.currentName,
+        showLabel: cfg.experience.session?.showNameLabels,
+        spawnBurst: cfg.experience.visualEffects?.spawnBurst,
+      });
+      this.currentName = null;
+      const { machine } = step(this.machine, { type: 'processOk', now: performance.now() });
+      this.machine = machine;
+      audio.playSfx('success');
+      emit('capture:confirmed', { id, viaEditor: true });
+      return id;
+    } catch (err) {
+      const payload = handleError(err, { area: 'editor' });
+      const { machine } = step(this.machine, { type: 'processFail', error: payload.code, now: performance.now() });
+      this.machine = machine;
+      throw err;
+    } finally {
+      this._processing = false;
+    }
+  }
+
+  /** Give the UI the editor source (paper crop of the last frame). */
+  prepareEditorSource() {
+    if (!this._lastFrameImageData) return false;
+    // Reuse pipeline result if present; otherwise crop center region.
+    const img = this._lastFrameImageData;
+    this.editor.load({ data: new Uint8ClampedArray(img.data), width: img.width, height: img.height });
+    return true;
+  }
+
+  /** End session: full cleanup (spec §20). */
+  async endSession() {
+    this.active = false;
+    clearInterval(this._detectTimer);
+    this._detectTimer = null;
+    this.camera.stop();                     // webcam released
+    this.characters?.clearAll();            // characters + textures disposed
+    this.characters?.dispose();
+    this.engine?.stop();
+    this.engine?.dispose();
+    audio.stopAmbient();
+    this.currentName = null;                // names wiped
+    this.lastGray = null;
+    this._lastFrameImageData = null;
+    this.machine = step(this.machine, { type: 'reset' }).machine;
+    for (const un of this._unsubs.splice(0)) un?.();
+    emit('session:ended', {});
+    logDiagnostic('info', 'session', 'Session ended — all temporary data cleared');
+  }
+}
+
+export const session = new SessionManager();

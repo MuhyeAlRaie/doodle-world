@@ -1,0 +1,22 @@
+{
+  "_template": "Copy values into app/config/branding.config.json for this customer.",
+  "businessName": { "en": "YOUR BUSINESS NAME", "ar": "اسم نشاطك" },
+  "logo": {
+    "header": "assets/branding/logo.svg",
+    "loading": "assets/branding/logo.svg"
+  },
+  "colors": {
+    "primary": "#5B5FE9",
+    "accent": "#FF6B6B",
+    "sunny": "#FFC93C",
+    "teal": "#2EC4B6",
+    "ink": "#1F2937",
+    "paper": "#FFFDF7",
+    "deep": "#2B2158"
+  },
+  "typography": { "latin": "Baloo 2", "arabic": "Baloo Bhaijaan 2" },
+  "welcomeScreen": { "enabled": true, "style": "doodles" },
+  "loadingScreen": { "enabled": true, "style": "bouncing-doodles" },
+  "appIcon": "assets/icons/icon-512.png",
+  "poweredByVisible": true
+}

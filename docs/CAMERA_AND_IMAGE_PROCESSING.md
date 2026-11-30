@@ -1,0 +1,139 @@
+# Camera & Image Processing Guide
+
+Everything about the capture side of Doodle World: camera setup, automatic paper
+detection, thresholds, the local background-removal engine, optimization, fallbacks
+and troubleshooting (spec §6, §7).
+
+## 1. Camera setup (Host computer)
+
+- Any UHD/HD **webcam** connected to the Host; the app uses the browser's
+  `getUserMedia` — HTTPS or `localhost` required (a plain LAN IP over HTTP will be
+  blocked by the browser; see deployment guide for HTTPS options).
+- Mount the camera looking at where children hold their paper; distance ~30–60 cm.
+- The camera stays active for the whole session — it is never restarted between
+  drawings. Tracks are released only when the session ends.
+- Operators can pick a camera device in Settings (`preferredCameraId`).
+
+## 2. How automatic detection works (spec §6.2)
+
+Every ~90 ms the app analyses a **240 px-wide** copy of the live frame:
+
+1. **Grayscale + Otsu threshold** (plateau-midpoint variant) → paper-vs-background mask.
+2. **Largest connected bright region** → paper candidate.
+3. Gates: area ratio within `[minPaperAreaRatio, maxPaperAreaRatio]` (default 6%–92%),
+   bbox aspect sanity, brightness ≥ 30, Laplacian blur variance ≥ 15.
+4. **Corner estimation** via diagonal extremes of the region → 4 paper corners +
+   top-edge rotation estimate.
+5. **Stability**: mean absolute frame difference below
+   `stabilityDiffThreshold` for `stabilityFrames` consecutive frames → short
+   `captureDelayMs` countdown → automatic capture. The operator never clicks.
+
+Detection parameters (defaults in `camera.config.json`, live-tunable in Settings):
+
+| Parameter | Default | Meaning |
+|---|---|---|
+| `minPaperAreaRatio` | 0.06 | paper must fill ≥ 6% of the frame |
+| `maxPaperAreaRatio` | 0.92 | and ≤ 92% (otherwise likely too close) |
+| `stabilityFrames` | 10 | consecutive stable frames required |
+| `stabilityDiffThreshold` | 7.0 | mean gray diff considered "stable" |
+| `captureDelayMs` | 700 | extra settle time after stability |
+| `cooldownMs` | 4000 | pause before re-arming after success/failure |
+| `brightnessMin/Max` | 30/245 | lighting gates |
+| `blurVarianceMin` | 15 | blur gate |
+| `detectionIntervalMs` | 90 | detection cadence |
+
+Sensitivity profiles (Settings): **Low** (calm rooms: more stability, longer delay),
+**Balanced** (default), **High** (bright venues: faster capture).
+
+## 3. Duplicate prevention & the sequential loop (spec §6.4, §8.3)
+
+After a successful capture the state machine **locks**:
+- a 32×32 grayscale reference grid of the frame is stored;
+- while the same paper is still in front of the camera (grid diff < 16), the machine
+  stays locked — one drawing can never create two characters;
+- when the paper is **removed** (diff > threshold) or after `maxLockMs` (15 s safety
+  valve), a 4 s cooldown runs, then the system announces **"Ready for the next
+  drawing"** and automatically detects the next one. No clicks, no refresh, no camera
+  restart — for the entire session.
+
+## 4. Perspective + orientation
+
+The 4 detected corners drive a **homography** (DLT solve, 8-parameter) mapping the
+paper quad to an upright rectangle; bilinear inverse-mapping resamples at full
+resolution. The top-edge angle is corrected afterwards (rotation), and the manual
+editor's 90° rotate covers upside-down papers.
+
+## 5. Background removal engine (local, no models)
+
+Purpose-built for the product's core case — **marker/crayon drawings on plain paper**:
+
+1. Background colour estimated as the median of the border ring.
+2. **Two-tier alpha classification**: pixels within `strictTolerance` (42) of the
+   background → transparent; within the `relaxTolerance` band (78) → feathered alpha.
+3. **Border flood-fill (BFS)**: only paper-coloured pixels *connected to the border*
+   are removed. Strokes act as walls, so **coloured regions enclosed by drawing
+   strokes are preserved**; paper-coloured gaps (inside outlines) become transparent
+   cutout gaps — the intended sprite look.
+4. Edge feathering + **despeckle** (isolated islands < 24 px removed).
+
+Properties: pure JS on a ≤ 1024 px buffer (≈ 50 ms), zero downloads, offline by
+construction, no third-party licensing concerns.
+
+**Why no neural model by default:** bundling an ONNX segmentation model (e.g. U2Net,
+~170 MB fp32 / ~4.7 MB quantised) would either bloat every deployment or require a
+first-run model download — which breaks the *guaranteed offline* requirement and adds
+redistribution/licensing review. The heuristic engine covers the target input (child
+drawings on paper) with high quality; the manual editor covers the rest.
+
+**Optional upgrade path (documented, not bundled):** U2Net-P / ISNet via
+`onnxruntime-web` (WASM, local files, MIT/Apache-2 licensed runtime; model licenses —
+U2Net is Apache-2.0, check ISNet terms). Steps: obtain weights → quantise (fp16/int8)
+→ place under `app/vendor/onnx/` → add a `NeuralBackgroundRemover` implementing the
+same `removeBackground(pixels, opts)` contract in `imaging/backgroundRemoval.js` →
+select it in config → regenerate precache. The pipeline is provider-agnostic, so the
+rest of the product does not change.
+
+## 6. Optimization: WebP with PNG fallback (spec §7.5)
+
+`imaging/optimizer.js`:
+1. Trim transparent margins (alpha bbox + breathing pad).
+2. Cap the max side at 1024 px.
+3. Encode **WebP** (alpha preserved) down a quality ladder (0.92 → 0.35) until the
+   file lands in the **100–150 KB** target band; a 300 KB preferred max applies, and
+   a half-resolution retry runs if needed. Quality is never destroyed just to hit the
+   size cap — the ladder floor wins.
+4. If WebP is unsupported or fails → **PNG fallback** with transparency, operator
+   informed by a notice; character creation continues normally.
+
+## 7. Manual editing fallback (spec §7.3)
+
+Opens automatically when a result looks empty/faint (foreground < 2%) or via the
+operator: crop (drag), rotate 90°, eraser, restore, brush size, undo/redo, reset,
+re-run automatic background removal, then add to the world. The default experience
+remains fully automatic.
+
+## 8. Memory management (spec §7.6)
+
+- Camera frames are reused canvases; detection frames are 240 px.
+- The pipeline releases large buffers (`releasePixels`) after use.
+- Character textures/materials/labels are disposed on FIFO eviction; object URLs are
+  revoked; the world is never rebuilt.
+
+## 9. Troubleshooting matrix
+
+| Symptom | Likely cause | Fix |
+|---|---|---|
+| "Camera access blocked" | permission denied | allow camera in the address bar → retry |
+| "No camera found" | device missing / HTTPS absent | connect camera; use HTTPS or localhost |
+| "Camera busy" | another app holds it | close the other app → retry |
+| Never detects paper | dark paper, poor lighting | use plain light paper; raise lighting; increase sensitivity |
+| Captures too eagerly (hands) | High profile in a busy venue | switch to Balanced/Low; raise `minPaperAreaRatio` |
+| Background keeps paper corners | uneven lighting/shadows | even light; use the editor eraser |
+| Drawing arrives faint/empty | pale crayons | editor → Restore brush / re-draw with darker crayons |
+| Same drawing re-captured | paper left > 15 s lock timeout | remove the paper; it is intentional only as a safety valve |
+
+## 10. Diagnostic flow
+
+Settings → **Export diagnostics** writes a bounded local log (camera errors, pipeline
+timings, world loads — no names, no images). Support reads it to pinpoint failing
+gates (`POOR_LIGHTING`, `BLURRY_IMAGE`, `CROP_FAILED`, …).
