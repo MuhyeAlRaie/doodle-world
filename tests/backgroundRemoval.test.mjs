@@ -39,7 +39,7 @@ test('a drawn stroke survives background removal', () => {
   assert.ok(out.metrics.foregroundRatio > 0.01 && out.metrics.foregroundRatio < 0.2);
 });
 
-test('enclosed regions: colored fill survives, enclosed white gap stays transparent (spec §7.2)', () => {
+test("enclosedPaper:'transparent' → colored fill survives, enclosed white gap is a cut-out (spec §7.2)", () => {
   const img = makeImage(120, 90, (x, y) => {
     // Square outline in dark crayon; left half colored red, right half white.
     const onRing =
@@ -50,14 +50,13 @@ test('enclosed regions: colored fill survives, enclosed white gap stays transpar
     if (inside) return x < 65 ? [210, 80, 70] : PAPER;
     return PAPER;
   });
-  const out = removeBackground(img);
+  const out = removeBackground(img, { enclosedPaper: 'transparent' });
   const colored = (45 * 120 + 52) * 4;
   assert.ok(out.data[colored + 3] > 180, `enclosed colored alpha=${out.data[colored + 3]}`);
   // Paper outside the ring is gone.
   const outside = (5 * 120 + 5) * 4;
   assert.equal(out.data[outside + 3], 0);
-  // Enclosed white gap remains a transparent gap (documented behavior:
-  // strokes are kept, paper-colored gaps are transparent — like a cutout).
+  // Cut-out mode: paper-colored gaps inside the outline are transparent.
   const gap = (45 * 120 + 78) * 4;
   assert.equal(out.data[gap + 3], 0);
 });
@@ -221,4 +220,113 @@ test('performance: 1400×1000 paper processes in a sane time', () => {
   const ms = performance.now() - t0;
   assert.ok(out.metrics.foregroundRatio > 0.15);
   assert.ok(ms < 4000, `took ${ms.toFixed(0)}ms`);
+});
+
+/* ---------- real-world robustness (default 'auto' behaviour) ---------- */
+
+const DARKINK = [45, 45, 55];
+const ringAt = (x, y, cx, cy, r, t) => { const d = Math.hypot(x - cx, y - cy); return d >= r - t / 2 && d <= r + t / 2; };
+
+test("default: a white face inside its outline stays SOLID (character is not hollow)", () => {
+  const W = 200, H = 150;
+  const img = makeImage(W, H, (x, y) => {
+    if (ringAt(x, y, 100, 75, 55, 5)) return DARKINK;
+    if ((x - 85) ** 2 + (y - 65) ** 2 < 25 || (x - 115) ** 2 + (y - 65) ** 2 < 25) return [30, 30, 30];
+    return PAPER;
+  });
+  const out = removeBackground(img);
+  assert.equal(out.data[(90 * W + 100) * 4 + 3], 255, 'white interior must be opaque');
+  assert.equal(out.data[(5 * W + 5) * 4 + 3], 0, 'outside paper must be transparent');
+  assert.ok(out.metrics.foregroundRatio > 0.3, `fg=${out.metrics.foregroundRatio}`);
+});
+
+test('default: gaps in a hand-drawn outline do not hollow the shape (adaptive gapClose)', () => {
+  const W = 200, H = 150;
+  const img = makeImage(W, H, (x, y) => {
+    const gap = x > 97 && x < 102 && y < 40;       // 4px gap in the top of the outline (auto closes ≤ 2·round(1.2 % of 150 px))
+    if (ringAt(x, y, 100, 75, 55, 5) && !gap) return DARKINK;
+    return PAPER;
+  });
+  const out = removeBackground(img);
+  assert.equal(out.data[(90 * W + 100) * 4 + 3], 255, 'interior survived the gap');
+  assert.equal(out.data[(5 * W + 5) * 4 + 3], 0);
+});
+
+test("default: a frame-sized enclosed area is background, not character ('auto' size guard)", () => {
+  const W = 200, H = 150;
+  const img = makeImage(W, H, (x, y) => (
+    (x > 40 && x < 44 && y > 5 && y < 145) || (x > 156 && x < 160 && y > 5 && y < 145) ||
+    (y > 5 && y < 9 && x > 40 && x < 160) || (y > 141 && y < 145 && x > 40 && x < 160)
+      ? DARKINK : PAPER));
+  // The enclosed rectangle is ~ 48 % of the image → kept in 'auto'; force a
+  // tight fraction to prove the guard works.
+  const strict = removeBackground(img, { maxEnclosedFraction: 0.3 });
+  assert.equal(strict.data[(75 * W + 100) * 4 + 3], 0, 'oversized enclosed area is background');
+  const loose = removeBackground(img);
+  assert.equal(loose.data[(75 * W + 100) * 4 + 3], 255);
+});
+
+test('dark table strip around the paper does not stop the removal', () => {
+  const W = 200, H = 150;
+  const img = makeImage(W, H, (x, y) => {
+    if (x < 5 || y < 5 || x >= W - 6 || y >= H - 4) return [70, 62, 55];
+    if ((x - 100) ** 2 + (y - 75) ** 2 < 1600) return [220, 70, 60];
+    return PAPER;
+  });
+  const out = removeBackground(img);
+  assert.equal(out.data[(30 * W + 30) * 4 + 3], 0, 'paper must be removed');
+  assert.equal(out.data[(2 * W + 100) * 4 + 3], 0, 'strip must be removed');
+  assert.ok(out.data[(75 * W + 100) * 4 + 3] > 200, 'drawing must stay');
+  assert.ok(out.metrics.seedInset > 0);
+  assert.ok(out.metrics.foregroundRatio < 0.2, `fg=${out.metrics.foregroundRatio}`);
+});
+
+test('notebook ruling (blue lines + red margin) is erased, drawing kept', () => {
+  const W = 200, H = 150;
+  const img = makeImage(W, H, (x, y) => {
+    if ((x - 120) ** 2 + (y - 75) ** 2 < 900) return [60, 150, 90];
+    if (x >= 30 && x < 32) return [220, 80, 90];
+    if (y % 20 < 2) return [175, 200, 235];
+    return PAPER;
+  });
+  const out = removeBackground(img);
+  assert.ok(out.metrics.rulingErased > 0);
+  assert.ok(out.metrics.foregroundRatio < 0.2, `fg=${out.metrics.foregroundRatio}`);
+  assert.equal(out.data[(40 * W + 60) * 4 + 3], 0, 'line pixel gone'); // y=40 is a ruled row
+  assert.equal(out.data[(80 * W + 30) * 4 + 3], 0, 'margin line gone');
+  assert.ok(out.data[(75 * W + 120) * 4 + 3] > 200);
+  const keep = removeBackground(img, { removeRuling: false });
+  assert.ok(keep.metrics.foregroundRatio > out.metrics.foregroundRatio, 'removeRuling:false keeps the lines');
+});
+
+test('a big colored blob (50 % of the page) is not mistaken for the paper', () => {
+  const W = 200, H = 150;
+  const img = makeImage(W, H, (x, y) => ((x - 100) ** 2 + (y - 75) ** 2 < 70 * 70 ? [90, 160, 230] : PAPER));
+  const out = removeBackground(img);
+  assert.equal(out.metrics.backgroundSource, 'cluster');
+  assert.ok(out.metrics.background.r > 230, `paper estimate r=${out.metrics.background.r}`);
+  assert.ok(out.data[(75 * W + 100) * 4 + 3] > 200);
+  assert.equal(out.data[(3 * W + 3) * 4 + 3], 0);
+});
+
+test('camera noise + blur does not break the cut-out', () => {
+  const W = 200, H = 150;
+  let s = 7; const rnd = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296 - 0.5; };
+  const img = makeImage(W, H, (x, y) => {
+    const n = () => rnd() * 12;
+    if (ringAt(x, y, 100, 75, 50, 5)) return [DARKINK[0] + n(), DARKINK[1] + n(), DARKINK[2] + n()];
+    return [PAPER[0] + n(), PAPER[1] + n(), PAPER[2] + n()];
+  });
+  const out = removeBackground(img);
+  assert.equal(out.data[(75 * W + 100) * 4 + 3], 255);
+  assert.equal(out.data[(5 * W + 5) * 4 + 3], 0);
+  assert.ok(out.metrics.foregroundRatio > 0.25 && out.metrics.foregroundRatio < 0.6, `fg=${out.metrics.foregroundRatio}`);
+});
+
+test('a deliberate thin frame (two long lines) is NOT mistaken for notebook ruling', () => {
+  const W = 200, H = 150;
+  const img = makeImage(W, H, (x, y) => (y > 70 && y < 73 ? DARKINK : PAPER)); // one long ground line
+  const out = removeBackground(img);
+  assert.equal(out.metrics.rulingErased, 0);
+  assert.equal(out.data[(71 * W + 100) * 4 + 3], 255, 'ground line kept');
 });

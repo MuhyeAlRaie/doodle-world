@@ -172,7 +172,7 @@
     },
     "BG_REMOVAL_LOW_QUALITY": {
       "title": "Result may be incomplete",
-      "detail": "The drawing looks faint. Review it in the editor before adding."
+      "detail": "The cut-out may not be clean (too faint or too much paper kept). Review it in the editor before adding."
     },
     "WEBP_FAILED_PNG_FALLBACK": {
       "title": "Used PNG format",

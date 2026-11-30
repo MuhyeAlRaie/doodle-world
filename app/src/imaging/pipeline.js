@@ -74,7 +74,9 @@ export async function processCapture(fullFrame, detection, opts = {}) {
 
     // 7) Quality gate — faint/empty results go to the manual editor instead of
     //    being silently accepted (spec §7.2/§7.3).
-    if (fg < (o.br.minForegroundRatio ?? 0.02)) {
+    //    Too faint (almost nothing kept) AND too full (almost the whole paper kept,
+    //    e.g. a polluted border) are both flagged.
+    if (fg < (o.br.minForegroundRatio ?? 0.02) || fg > (o.br.maxForegroundRatio ?? 0.85)) {
       const err = new DoodleError(ErrorCode.BG_REMOVAL_LOW_QUALITY, { details: { fgRatio: fg }, recoverable: true });
       err.offerEditor = true;
       err.result = { pixels: brResult, metrics: brResult.metrics };

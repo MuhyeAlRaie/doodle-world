@@ -6,26 +6,29 @@
  * uploads, no cloud APIs, no model downloads (fully offline).
  *
  * Smart flood-fill in CIELAB:
- *   1. Convert the image to CIE L*a*b* (D65). Distances there track perceived
- *      colour difference, and lightness can be down-weighted so soft shadows
- *      and lighting gradients on the paper are not mistaken for drawing.
- *   2. Pass A — *adaptive* paper seeding. Flood-fill (BFS) from the border.
- *      A pixel joins the paper region if it is close to the global paper
- *      colour OR if it differs only slightly from the neighbour it was reached
- *      from (relative difference, so smooth shading is followed) while staying
- *      within a drift cap. Sharp stroke edges have large neighbour steps, so
- *      the fill does not walk into the drawing.
- *   3. Pass B — local paper model. The paper pixels from pass A are averaged
- *      per grid cell and bilinearly interpolated, giving the expected paper
- *      colour at every pixel (vignetting, shadows, tinted light). Every pixel
- *      then gets its ΔE to ITS OWN local paper colour.
- *   4. Pass C — final flood-fill from the border over pixels whose local ΔE is
- *      below the relax tolerance. Strokes act as walls (dilated by `gapClose`
- *      pixels so tiny gaps in a drawn outline do not leak into the shape).
- *   5. Two-tier alpha ramp (strict → relax) for soft edges, 1px feather, and
- *      despeckle of tiny isolated islands.
- *   6. Metrics (foreground ratio, estimated paper colour, shading range) so the
- *      pipeline can flag low-quality results and offer the manual editor.
+ *   0. Paper colour = the brightest DOMINANT colour cluster of the whole image
+ *      (robust to a dark table strip or shadow on the border), not a border median.
+ *   1. Convert to CIE L*a*b* (D65). Distances there track perceived colour
+ *      difference; lightness is down-weighted so soft shadows and lighting
+ *      gradients are not mistaken for drawing.
+ *   2. Pass A — adaptive paper seeding. Flood-fill (BFS) from a seed ring
+ *      (the image border, or an inset ring when the border is contaminated).
+ *      A pixel joins the paper if it is close to the global paper colour OR
+ *      differs only slightly from the neighbour it was reached from (relative
+ *      difference — follows smooth shading, refuses sharp stroke edges).
+ *   3. Pass B — local paper model: paper pixels are averaged per grid cell and
+ *      bilinearly interpolated, so every pixel gets its ΔE to the paper colour
+ *      expected AT that pixel (vignetting, shadows, tinted light).
+ *   4. Printed ruling (notebook lines / margin) — thin, long, straight lines on
+ *      the paper — is detected and erased so it is not mistaken for drawing.
+ *   5. Pass C — final flood-fill from the seed ring. Strokes are walls, dilated
+ *      by `gapClose` px (auto-scaled) so gaps in a drawn outline do not leak.
+ *   6. Paper-coloured areas ENCLOSED by strokes (a white face inside its
+ *      outline) are kept opaque in 'auto' mode, unless they are page-sized
+ *      (a frame drawn around the page), so characters are solid, not hollow.
+ *   7. Two-tier alpha ramp, border-strip cleanup, 1px feather, despeckle.
+ *   8. Metrics (foreground ratio, paper colour, shading range) feed the
+ *      pipeline's quality gate (too faint AND too full).
  *
  * Pure functions on {data,width,height} buffers — node-testable. A thin HTML5
  * Canvas wrapper (`removeBackgroundFromCanvas`) is provided for browser use.
@@ -40,11 +43,15 @@ export const DEFAULT_BR_OPTS = {
   stepTolerance: 2.5,      // pass A: max ΔE vs the neighbour we came from
   driftTolerance: 30,      // pass A: hard cap from global colour for step growth
   shadingGrid: 16,         // local paper model resolution (cells along short side)
-  gapClose: 1,             // close outline gaps up to 2*gapClose px (0 = off)
-  enclosedPaper: 'transparent', // paper-coloured areas ENCLOSED by strokes:
-                                // 'transparent' (cut-out look) | 'keep' (opaque)
+  gapClose: 'auto',        // close outline gaps up to 2*gapClose px: number | 'auto' (≈1.2% of the short side, 1–8 px) | 0 = off
+  enclosedPaper: 'auto',   // paper-coloured areas ENCLOSED by strokes:
+                           //   'auto' keep them opaque unless page-sized,
+                           //   'keep' always opaque, 'transparent' cut-out look
+  maxEnclosedFraction: 0.85, // 'auto': enclosed areas bigger than this share of the image are background
+  removeRuling: true,      // erase printed notebook lines / margins
   minSpeckArea: 24,        // opaque islands smaller than this many px are noise
   minForegroundRatio: 0.02,
+  maxForegroundRatio: 0.85, // above this the result is almost certainly "paper kept" → pipeline flags it
   borderSampleStep: 3,
   maxSide: 1024,           // pipeline downsizes before calling for speed
 };
@@ -103,8 +110,8 @@ function medianOf(arr) {
   return arr[Math.floor(arr.length / 2)];
 }
 
-/** Robust (median) paper colour from the border ring, in RGB and LAB. */
-function estimateBackground(pixels, step) {
+/** Median colour of the border ring (fallback when no dominant cluster exists). */
+function borderMedian(pixels, step) {
   const { data, width, height } = pixels;
   const rs = [], gs = [], bs = [];
   const push = (x, y) => {
@@ -113,16 +120,141 @@ function estimateBackground(pixels, step) {
   };
   for (let x = 0; x < width; x += step) { push(x, 0); push(x, height - 1); }
   for (let y = 0; y < height; y += step) { push(0, y); push(width - 1, y); }
-  const r = medianOf(rs), g = medianOf(gs), b = medianOf(bs);
-  const [L, a, bb] = rgbToLab(r, g, b);
-  return { r, g, b, L, a, b_: bb };
+  return { r: medianOf(rs), g: medianOf(gs), b: medianOf(bs) };
+}
+
+/**
+ * Paper colour = the BRIGHTEST dominant colour cluster in the whole image.
+ * Coarse LAB histogram (5-unit bins, 3×3×3 smoothing so sensor noise does not
+ * split the paper across bins); clusters under 12 % of the image are ignored.
+ * This ignores a dark table strip / shadow on the border that would poison a
+ * border median.
+ */
+function estimateBackground(pixels, planes, o) {
+  const { data, width, height } = pixels;
+  const n = width * height;
+  const { L, A, B } = planes;
+  const BL = 5, BAB = 5, NL = 21, NAB = 26, OFF = 64;
+  const bins = NL * NAB * NAB;
+  const cnt = new Uint32Array(bins);
+  const sL = new Float64Array(bins), sA = new Float64Array(bins), sB = new Float64Array(bins);
+  const sR = new Float64Array(bins), sG = new Float64Array(bins), sBl = new Float64Array(bins);
+  const bin = new Int32Array(n);
+  for (let i = 0, p = 0; i < n; i++, p += 4) {
+    const li = Math.min(NL - 1, Math.max(0, Math.floor(L[i] / BL)));
+    const ai = Math.min(NAB - 1, Math.max(0, Math.floor((A[i] + OFF) / BAB)));
+    const bi = Math.min(NAB - 1, Math.max(0, Math.floor((B[i] + OFF) / BAB)));
+    const k = (li * NAB + ai) * NAB + bi;
+    bin[i] = k; cnt[k]++;
+    sL[k] += L[i]; sA[k] += A[i]; sB[k] += B[i];
+    sR[k] += data[p]; sG[k] += data[p + 1]; sBl[k] += data[p + 2];
+  }
+  const score = new Uint32Array(bins);
+  const used = [];
+  for (let li = 0; li < NL; li++) for (let ai = 0; ai < NAB; ai++) for (let bi = 0; bi < NAB; bi++) {
+    const k = (li * NAB + ai) * NAB + bi;
+    if (!cnt[k]) continue;
+    let sc = 0;
+    for (let dl = -1; dl <= 1; dl++) for (let da = -1; da <= 1; da++) for (let db = -1; db <= 1; db++) {
+      const l2 = li + dl, a2 = ai + da, b2 = bi + db;
+      if (l2 < 0 || a2 < 0 || b2 < 0 || l2 >= NL || a2 >= NAB || b2 >= NAB) continue;
+      sc += cnt[(l2 * NAB + a2) * NAB + b2];
+    }
+    score[k] = sc; used.push(k);
+  }
+  used.sort((x, y) => score[y] - score[x]);
+  const thr = n * 0.12;
+  const peaks = [];
+  const suppressed = new Set();
+  const decode = (k) => { const bi = k % NAB; const r = (k - bi) / NAB; const ai = r % NAB; return [(r - ai) / NAB, ai, bi]; };
+  for (const k of used) {
+    if (score[k] < thr || peaks.length >= 4) break;
+    if (suppressed.has(k)) continue;
+    peaks.push(k);
+    const [l0, a0, b0] = decode(k);
+    for (let dl = -2; dl <= 2; dl++) for (let da = -2; da <= 2; da++) for (let db = -2; db <= 2; db++) {
+      suppressed.add(((l0 + dl) * NAB + (a0 + da)) * NAB + (b0 + db));
+    }
+  }
+  if (!peaks.length) {
+    const m = borderMedian(pixels, o.borderSampleStep);
+    const [l, a, b] = rgbToLab(m.r, m.g, m.b);
+    return { r: m.r, g: m.g, b: m.b, L: l, a, b_: b, source: 'border' };
+  }
+  // Pick the paper among the dominant clusters. Paper is (a) bright and (b) what
+  // the border mostly shows; a big pale fill (yellow highlighter) can match the
+  // paper's lightness, so border presence breaks the tie, and clusters far darker
+  // than the brightest one (table, ink) are never candidates.
+  const peakL = peaks.map((k) => sL[k] / cnt[k]);
+  const maxL = Math.max(...peakL);
+  const ringCount = peaks.map(() => 0);
+  let ringTotal = 0;
+  const peakCells = peaks.map(decode);
+  forEachRingPixel(width, height, 0, (x, y) => {
+    const k = bin[y * width + x];
+    const [l1, a1, b1] = decode(k);
+    ringTotal++;
+    for (let pi = 0; pi < peaks.length; pi++) {
+      const [l0, a0, b0] = peakCells[pi];
+      if (Math.abs(l1 - l0) <= 2 && Math.abs(a1 - a0) <= 2 && Math.abs(b1 - b0) <= 2) { ringCount[pi]++; break; }
+    }
+  });
+  let best = -1, bestFrac = 0.25;
+  for (let pi = 0; pi < peaks.length; pi++) {
+    if (peakL[pi] < maxL - 25) continue;
+    const f = ringTotal ? ringCount[pi] / ringTotal : 0;
+    if (f >= bestFrac) { bestFrac = f; best = pi; }
+  }
+  if (best < 0) best = peakL.indexOf(maxL);
+  best = peaks[best];
+  const [l0, a0, b0] = decode(best);
+  let c = 0, tl = 0, ta = 0, tb = 0, tr = 0, tg = 0, tbl = 0;
+  for (let dl = -1; dl <= 1; dl++) for (let da = -1; da <= 1; da++) for (let db = -1; db <= 1; db++) {
+    const l2 = l0 + dl, a2 = a0 + da, b2 = b0 + db;
+    if (l2 < 0 || a2 < 0 || b2 < 0 || l2 >= NL || a2 >= NAB || b2 >= NAB) continue;
+    const k = (l2 * NAB + a2) * NAB + b2;
+    c += cnt[k]; tl += sL[k]; ta += sA[k]; tb += sB[k]; tr += sR[k]; tg += sG[k]; tbl += sBl[k];
+  }
+  return { r: Math.round(tr / c), g: Math.round(tg / c), b: Math.round(tbl / c), L: tl / c, a: ta / c, b_: tb / c, source: 'cluster' };
+}
+
+/**
+ * Choose the inset (px) of the seed ring. Normally 0 (the very border). When
+ * the border is polluted (table strip, paper edge, shadow) the ring moves
+ * inward to the first depth where most of it looks like paper.
+ */
+function chooseSeedInset(planes, width, height, bg, o) {
+  const { L, A, B } = planes;
+  const m = Math.min(width, height);
+  const depths = [0, Math.ceil(m * 0.015), Math.ceil(m * 0.03), Math.ceil(m * 0.06), Math.ceil(m * 0.1)];
+  let bestD = 0, bestF = -1;
+  for (const d of depths) {
+    if (d * 2 >= m - 2) break;
+    let tot = 0, ok = 0;
+    const test = (x, y) => {
+      const i = y * width + x; tot++;
+      if (deltaE(L[i], A[i], B[i], bg.L, bg.a, bg.b_, o.lightnessWeight) <= o.seedTolerance) ok++;
+    };
+    for (let x = d; x < width - d; x++) { test(x, d); test(x, height - 1 - d); }
+    for (let y = d; y < height - d; y++) { test(d, y); test(width - 1 - d, y); }
+    const f = tot ? ok / tot : 0;
+    if (f >= 0.6) return d;
+    if (f > bestF) { bestF = f; bestD = d; }
+  }
+  return bestD;
+}
+
+/** Visit every pixel of the seed ring at inset d. */
+function forEachRingPixel(width, height, d, fn) {
+  for (let x = d; x < width - d; x++) { fn(x, d); fn(x, height - 1 - d); }
+  for (let y = d; y < height - d; y++) { fn(d, y); fn(width - 1 - d, y); }
 }
 
 /* ------------------------------------------------------------------ */
 /* Pass A — adaptive paper seeding (relative-difference flood fill)     */
 /* ------------------------------------------------------------------ */
 
-function seedPaperMask(planes, width, height, bg, o) {
+function seedPaperMask(planes, width, height, bg, o, inset) {
   const { L, A, B } = planes;
   const n = width * height;
   const wL = o.lightnessWeight;
@@ -141,8 +273,7 @@ function seedPaperMask(planes, width, height, bg, o) {
     if (ok) { mask[i] = 1; queue[qt++] = i; }
   };
 
-  for (let x = 0; x < width; x++) { tryJoin(x, -1); tryJoin((height - 1) * width + x, -1); }
-  for (let y = 0; y < height; y++) { tryJoin(y * width, -1); tryJoin(y * width + width - 1, -1); }
+  forEachRingPixel(width, height, inset, (x, y) => tryJoin(y * width + x, -1));
 
   while (qh < qt) {
     const idx = queue[qh++];
@@ -292,6 +423,160 @@ function dilate(mask, width, height, r) {
   return out;
 }
 
+/**
+ * Erase printed ruling (notebook lines, margins): thin, long, straight bands.
+ * A band is a run of consecutive rows (or columns) in which at least half of
+ * the pixels are "wall" and whose thickness is small. Only band pixels whose
+ * outside neighbours are paper are cleared, so a drawing crossing a line keeps
+ * its ink. Cleared pixels are repainted from the paper on both sides.
+ * @returns {number} number of ruling pixels erased
+ */
+function eraseRuling(src, wall, width, height) {
+  const m = Math.min(width, height);
+  const maxThick = Math.max(3, Math.round(m * 0.007));
+  let erased = 0;
+
+  // Ruled paper = several parallel lines. One or two long thin lines are a
+  // deliberate drawing (frame, ground line) and are left alone.
+  const MIN_PARALLEL = 3;
+
+  const erase = (horizontal, minBands) => {
+    const major = horizontal ? height : width;   // number of rows (or columns)
+    const span = horizontal ? width : height;    // pixels per row (or column)
+    const at = (u, v) => (horizontal ? u * width + v : v * width + u); // u = row/col, v = along it
+    const qualifies = new Uint8Array(major);
+    for (let u = 0; u < major; u++) {
+      let c = 0;
+      for (let v = 0; v < span; v++) if (wall[at(u, v)]) c++;
+      if (c >= span * 0.5) qualifies[u] = 1;
+    }
+    // Collect the thin bands first; erase only when they form a ruled pattern.
+    const bands = [];
+    for (let r = 0; r < major;) {
+      if (!qualifies[r]) { r++; continue; }
+      let e2 = r;
+      while (e2 + 1 < major && qualifies[e2 + 1]) e2++;
+      if (e2 - r + 1 <= maxThick) bands.push([r, e2]);
+      r = e2 + 1;
+    }
+    if (bands.length < minBands) return bands.length;
+    let u = 0;
+    while (u < major) {
+      if (!qualifies[u]) { u++; continue; }
+      let e = u;
+      while (e + 1 < major && qualifies[e + 1]) e++;
+      const thick = e - u + 1;
+      // A band touching the image edge uses its single inner neighbour on both sides.
+      const before = u - 1 >= 0 ? u - 1 : e + 1;
+      const after = e + 1 < major ? e + 1 : u - 1;
+      if (thick <= maxThick && before >= 0 && before < major && after >= 0 && after < major) {
+        let lr = 0, lg = 0, lb = 0, ln = 0;   // mean ink colour of the clean line pixels
+        let pr = 0, pg = 0, pb = 0;           // mean repainted (paper) colour
+        for (let v = 0; v < span; v++) {
+          // Pass 1: erase where BOTH outer neighbours are paper → an isolated printed line.
+          if (wall[at(before, v)] || wall[at(after, v)]) continue;
+          for (let k = u; k <= e; k++) {
+            const idx = at(k, v);
+            if (!wall[idx]) continue;
+            lr += src[idx * 4]; lg += src[idx * 4 + 1]; lb += src[idx * 4 + 2]; ln++;
+            wall[idx] = 0; erased++;
+            const t = after === before ? 0 : (k - before) / (after - before);
+            const ib = at(before, v) * 4, ia = at(after, v) * 4, io = idx * 4;
+            for (let ch = 0; ch < 3; ch++) src[io + ch] = Math.round(src[ib + ch] * (1 - t) + src[ia + ch] * t);
+            pr += src[io]; pg += src[io + 1]; pb += src[io + 2];
+          }
+        }
+        if (ln > 0) {
+          // Pass 2: leftover band pixels (beside a drawing) that have the SAME ink colour
+          // as the line are the line too — erase them; real ink has a different colour.
+          lr /= ln; lg /= ln; lb /= ln; pr = Math.round(pr / ln); pg = Math.round(pg / ln); pb = Math.round(pb / ln);
+          for (let v = 0; v < span; v++) {
+            for (let k = u; k <= e; k++) {
+              const idx = at(k, v);
+              if (!wall[idx]) continue;
+              const dr = src[idx * 4] - lr, dg = src[idx * 4 + 1] - lg, db = src[idx * 4 + 2] - lb;
+              if (dr * dr + dg * dg + db * db > 28 * 28) continue;
+              wall[idx] = 0; erased++;
+              src[idx * 4] = pr; src[idx * 4 + 1] = pg; src[idx * 4 + 2] = pb;
+            }
+          }
+        }
+      }
+      u = e + 1;
+    }
+    return bands.length;
+  };
+
+  const horizontalBands = erase(true, MIN_PARALLEL);                       // rules
+  erase(false, horizontalBands >= MIN_PARALLEL ? 1 : MIN_PARALLEL);        // margin / grid
+  return erased;
+}
+
+/** Label non-connected, non-wall pixels into components; flag those to keep. */
+function markEnclosedPaper(connected, wall, width, height, mode, maxFraction) {
+  const n = width * height;
+  const keep = new Uint8Array(n);
+  if (mode === 'transparent') return keep;
+  const seen = new Uint8Array(n);
+  const stack = new Int32Array(n);
+  const members = new Int32Array(n);
+  for (let s0 = 0; s0 < n; s0++) {
+    if (seen[s0] || connected[s0] || wall[s0]) continue;
+    let sp = 0, cnt = 0;
+    stack[sp++] = s0; seen[s0] = 1;
+    while (sp > 0) {
+      const idx = stack[--sp];
+      members[cnt++] = idx;
+      const x = idx % width;
+      const y = (idx - x) / width;
+      const push = (j) => { if (!seen[j] && !connected[j] && !wall[j]) { seen[j] = 1; stack[sp++] = j; } };
+      if (x > 0) push(idx - 1);
+      if (x < width - 1) push(idx + 1);
+      if (y > 0) push(idx - width);
+      if (y < height - 1) push(idx + width);
+    }
+    if (mode === 'keep' || cnt <= maxFraction * n) {
+      for (let k = 0; k < cnt; k++) keep[members[k]] = 1;
+    }
+  }
+  return keep;
+}
+
+/**
+ * When the seed ring had to move inward (dark table strip / paper edge around
+ * the crop), opaque pixels inside that outer band that are NOT attached to the
+ * drawing are strip leftovers → remove them.
+ */
+function clearBorderStrip(out, width, height, inset) {
+  if (inset <= 0) return 0;
+  const n = width * height;
+  const dist = (x, y) => Math.min(x, y, width - 1 - x, height - 1 - y);
+  const reached = new Uint8Array(n);
+  const stack = new Int32Array(n);
+  let sp = 0;
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+    const i = y * width + x;
+    if (out[i * 4 + 3] > 128 && dist(x, y) >= inset) { reached[i] = 1; stack[sp++] = i; }
+  }
+  while (sp > 0) {
+    const idx = stack[--sp];
+    const x = idx % width;
+    const y = (idx - x) / width;
+    const push = (j) => { if (!reached[j] && out[j * 4 + 3] > 128) { reached[j] = 1; stack[sp++] = j; } };
+    if (x > 0) push(idx - 1);
+    if (x < width - 1) push(idx + 1);
+    if (y > 0) push(idx - width);
+    if (y < height - 1) push(idx + width);
+  }
+  let cleared = 0;
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+    if (dist(x, y) >= inset) continue;
+    const i = y * width + x;
+    if (out[i * 4 + 3] > 0 && !reached[i]) { out[i * 4 + 3] = 0; cleared++; }
+  }
+  return cleared;
+}
+
 /* ------------------------------------------------------------------ */
 /* Public API                                                           */
 /* ------------------------------------------------------------------ */
@@ -309,11 +594,18 @@ export function removeBackground(pixels, opts = {}) {
   const out = new Uint8ClampedArray(src.length);
   out.set(src);
 
-  const bg = estimateBackground(pixels, o.borderSampleStep);
   const planes = toLabPlanes(src, n);
+  const bg = estimateBackground(pixels, planes, o);
+
+  const m = Math.min(width, height);
+  const gap = o.gapClose === 'auto' ? Math.max(1, Math.min(8, Math.round(m * 0.012))) : (o.gapClose | 0);
+  // Seed ring depth: 0 on a clean border; otherwise just inside the polluted
+  // strip PLUS the wall-dilation radius (so the seeds are not walled in).
+  const baseInset = chooseSeedInset(planes, width, height, bg, o);
+  const inset = baseInset > 0 ? Math.min(baseInset + gap, Math.max(0, Math.floor(m / 2) - 2)) : 0;
 
   // Pass A + B: learn what the paper looks like at every pixel.
-  const paperMask = seedPaperMask(planes, width, height, bg, o);
+  const paperMask = seedPaperMask(planes, width, height, bg, o, inset);
   const { dLocal, shadingRange } = localPaperDeltaE(planes, paperMask, width, height, bg, o);
 
   const strict = o.strictTolerance;
@@ -322,9 +614,13 @@ export function removeBackground(pixels, opts = {}) {
   // Walls = pixels clearly different from the local paper (drawing).
   const wall = new Uint8Array(n);
   for (let i = 0; i < n; i++) if (dLocal[i] >= relax) wall[i] = 1;
-  const barrier = dilate(wall, width, height, o.gapClose | 0);
 
-  // Pass C: flood-fill from the border over non-barrier pixels.
+  // Printed ruling is paper, not drawing → erase before the fill.
+  const rulingErased = o.removeRuling ? eraseRuling(out, wall, width, height) : 0;
+
+  const barrier = dilate(wall, width, height, gap);
+
+  // Pass C: flood-fill from the seed ring over non-barrier pixels.
   const connected = new Uint8Array(n);
   const queue = new Int32Array(n);
   let qh = 0, qt = 0;
@@ -333,8 +629,7 @@ export function removeBackground(pixels, opts = {}) {
     connected[idx] = 1;
     queue[qt++] = idx;
   };
-  for (let x = 0; x < width; x++) { enqueue(x); enqueue((height - 1) * width + x); }
-  for (let y = 0; y < height; y++) { enqueue(y * width); enqueue(y * width + width - 1); }
+  forEachRingPixel(width, height, inset, (x, y) => enqueue(y * width + x));
   while (qh < qt) {
     const idx = queue[qh++];
     const x = idx % width;
@@ -344,11 +639,18 @@ export function removeBackground(pixels, opts = {}) {
     if (y > 0) enqueue(idx - width);
     if (y < height - 1) enqueue(idx + width);
   }
+  // Outside the seed ring (strip area) everything paper-like is background too.
+  if (inset > 0) {
+    for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+      if (Math.min(x, y, width - 1 - x, height - 1 - y) >= inset) continue;
+      const i = y * width + x;
+      if (!wall[i]) connected[i] = 1;
+    }
+  }
 
-  // Reclaim the paper band swallowed by the barrier dilation: walk back
-  // `gapClose` steps from the connected region through the REAL (undilated)
-  // non-wall pixels, so soft borders outside the drawing are still removed.
-  for (let step = 0; step < (o.gapClose | 0); step++) {
+  // Reclaim the paper band swallowed by the barrier dilation: walk back `gap`
+  // steps from the connected region through the REAL (undilated) non-wall pixels.
+  for (let step = 0; step < gap; step++) {
     const grow = [];
     for (let i = 0; i < n; i++) {
       if (connected[i] || wall[i]) continue;
@@ -360,22 +662,27 @@ export function removeBackground(pixels, opts = {}) {
     for (const i of grow) connected[i] = 1;
   }
 
+  const keepEnclosed = markEnclosedPaper(connected, wall, width, height, o.enclosedPaper, o.maxEnclosedFraction);
+
   // Final alpha.
-  const keepEnclosed = o.enclosedPaper === 'keep';
-  let fgCount = 0;
   for (let i = 0, p = 0; i < n; i++, p += 4) {
     const d = dLocal[i];
     let a;
     if (connected[i]) a = 0;
-    else if (d <= strict) a = keepEnclosed ? 255 : 0;
-    else if (d >= relax) a = 255;
-    else a = keepEnclosed ? 255 : ((d - strict) / (relax - strict)) * 255;
+    else if (wall[i] || d >= relax) a = 255;
+    else if (keepEnclosed[i]) a = 255;
+    else if (d <= strict) a = 0;
+    else a = ((d - strict) / (relax - strict)) * 255;
     out[p + 3] = a;
-    if (a > 128) fgCount++;
   }
+
+  const stripCleared = clearBorderStrip(out, width, height, inset);
 
   featherBoundary(out, width, height);
   const removed = removeSpecks(out, width, height, o.minSpeckArea);
+
+  let fgCount = 0;
+  for (let i = 0; i < n; i++) if (out[i * 4 + 3] > 128) fgCount++;
 
   return {
     data: out,
@@ -386,7 +693,12 @@ export function removeBackground(pixels, opts = {}) {
       specksRemoved: removed,
       background: { r: bg.r, g: bg.g, b: bg.b },
       backgroundLab: { L: bg.L, a: bg.a, b: bg.b_ },
+      backgroundSource: bg.source,
       shadingRange,
+      seedInset: inset,
+      borderStripCleared: stripCleared,
+      rulingErased,
+      gapClose: gap,
     },
   };
 }
