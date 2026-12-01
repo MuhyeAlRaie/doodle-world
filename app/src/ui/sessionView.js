@@ -173,17 +173,25 @@ export function renderSessionView(app, { worldId, manifest, settings, onExit }) 
 
   // — Detection overlay drawing —
   track(on('camera:detection', ({ detection, lowResSize }) => {
+    // Overlay coordinates are the low-res detection frame's, whatever its aspect ratio.
+    if (lowResSize && (overlay.width !== lowResSize[0] || overlay.height !== lowResSize[1])) {
+      overlay.width = lowResSize[0]; overlay.height = lowResSize[1];
+    }
     const ctx = overlay.getContext('2d');
     ctx.clearRect(0, 0, overlay.width, overlay.height);
-    if (!detection?.present) return;
-    const { bbox, corners } = detection;
+    if (!detection?.present || !detection.corners) return;
+    const { tl, tr, br, bl } = detection.corners;
+    const coasting = !!detection.coasting;
+    // The tracked paper outline (follows rotation/perspective, steady while the paper is still).
     ctx.lineWidth = 2;
-    ctx.strokeStyle = '#FFC93C';
-    ctx.setLineDash([6, 4]);
-    ctx.strokeRect(bbox.x, bbox.y, bbox.w, bbox.h);
+    ctx.strokeStyle = coasting ? 'rgba(255, 201, 60, 0.55)' : '#FFC93C';
+    ctx.setLineDash(coasting ? [3, 5] : []);
+    ctx.beginPath();
+    ctx.moveTo(tl.x, tl.y); ctx.lineTo(tr.x, tr.y); ctx.lineTo(br.x, br.y); ctx.lineTo(bl.x, bl.y); ctx.closePath();
+    ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle = '#2EC4B6';
-    for (const c of Object.values(corners)) {
+    ctx.fillStyle = coasting ? 'rgba(46, 196, 182, 0.55)' : '#2EC4B6';
+    for (const c of [tl, tr, br, bl]) {
       ctx.beginPath();
       ctx.arc(c.x, c.y, 3.5, 0, Math.PI * 2);
       ctx.fill();

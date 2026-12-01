@@ -24,6 +24,8 @@ import { CharacterManager } from '../world/characterManager.js';
 import { loadWorldManifest } from '../world/worldLoader.js';
 import { optimizeToWebp } from '../imaging/optimizer.js';
 import { removeBackground } from '../imaging/backgroundRemoval.js';
+import { PaperTracker } from '../camera/paperTracker.js';
+import { refineQuad, scaleQuad } from '../camera/cornerRefiner.js';
 import { ManualEditor } from '../imaging/manualEditor.js';
 import '../worlds/index.js'; // register procedural builders
 
@@ -45,6 +47,7 @@ export class SessionManager {
     this._unsubs = [];
     this.editor = new ManualEditor();
     this._loopCanvas = document.createElement('canvas');
+    this.tracker = new PaperTracker(); // steady quad + flicker tolerance between detectPaper() and the state machine
   }
 
   /** Must be called once after configs are loaded. */
@@ -95,6 +98,7 @@ export class SessionManager {
       .then((m) => m.warmUp(cfg.experience.imaging?.backgroundRemoval || {}))
       .catch(() => {});
 
+    this.tracker.reset();
     this.active = true;
     emit('session:started', { worldId, worldName: manifest.name });
     emit('session:status', { key: 'waiting' });
@@ -168,6 +172,24 @@ export class SessionManager {
         maxBrightness: d.brightnessMax,
         minBlurVariance: d.blurVarianceMin,
       });
+      // Temporal tracking: smooth the corners, ride out 1–3 lost frames, ignore one-frame jumps.
+      const tracked = this.tracker.update(detection, now);
+      if (tracked.present && tracked.corners) {
+        const base = detection.present ? detection : (this.tracker.lastDetection || detection);
+        detection = {
+          ...base,
+          present: true,
+          corners: tracked.corners,
+          rawCorners: base.corners,
+          coasting: tracked.coasting,
+          confidence: tracked.confidence,
+          problems: detection.problems,
+          brightness: detection.brightness,
+          blurVariance: detection.blurVariance,
+        };
+      } else if (detection.present) {
+        detection = { ...detection, present: false };
+      }
       emit('camera:detection', { detection, lowResSize: [lw, lh] });
     }
 
@@ -186,7 +208,7 @@ export class SessionManager {
       if (ev.type === 'capture') this._doCapture(!!ev.manual, { lw, lh, detection });
       if (ev.type === 'success') { audio.playSfx('success'); }
       if (ev.type === 'failure') { audio.playSfx('error'); }
-      if (ev.type === 'released') emit('capture:released', {});
+      if (ev.type === 'released') { this.tracker.reset(); emit('capture:released', {}); }
     }
   }
 
@@ -224,7 +246,24 @@ export class SessionManager {
         });
       }
       // Detection ran on the low-res loop canvas; map its corners onto THIS capture (any size).
-      det._detectScale = fullFrame.width / this._loopCanvas.width;
+      const scale = fullFrame.width / this._loopCanvas.width;
+      det = { ...det, _detectScale: scale };
+      // Sub-pixel corner refinement on the full-resolution capture (edge line fitting).
+      if (det.corners) {
+        const refined = refineQuad(fullFrame, scaleQuad(det.corners, scale));
+        if (refined.ok) {
+          // Pull the quad in a hair so the warped page excludes the paper's own edge fringe.
+          const q = refined.corners;
+          const cx = (q.tl.x + q.tr.x + q.br.x + q.bl.x) / 4, cy = (q.tl.y + q.tr.y + q.br.y + q.bl.y) / 4;
+          const diag = Math.hypot(q.br.x - q.tl.x, q.br.y - q.tl.y);
+          const k = 1 - (0.004 * diag) / Math.max(1, diag / 2);
+          const inset = Object.fromEntries(Object.entries(q).map(([key, p]) => [key, { x: cx + (p.x - cx) * k, y: cy + (p.y - cy) * k }]));
+          det = { ...det, corners: scaleQuad(inset, 1 / scale), refined: true };
+        }
+        logDiagnostic('info', 'session', 'paper corners', {
+          refined: refined.ok, reason: refined.reason, shiftPx: refined.maxShift ? Math.round(refined.maxShift) : undefined,
+        });
+      }
       this._lastFrameImageData = fullFrame;
 
       // Duplicate prevention lock begins at grab (spec §6.4).

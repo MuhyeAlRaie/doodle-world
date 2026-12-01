@@ -59,6 +59,30 @@ Detection parameters (defaults in `camera.config.json`, live-tunable in Settings
 Sensitivity profiles (Settings): **Low** (calm rooms: more stability, longer delay),
 **Balanced** (default), **High** (bright venues: faster capture).
 
+### 2a. Paper tracking and corner refinement
+
+Raw per-frame detection is noisy, so two stages sit on top of it:
+
+**Temporal tracker** (`camera/paperTracker.js`) — between `detectPaper()` and the state machine:
+- **One-Euro filter** on every corner coordinate: a still paper is heavily smoothed (the overlay
+  and the capture corners stop jittering), a moving paper is followed with almost no lag.
+- **Coasting:** if the paper disappears for 1–3 frames (a hand, a reflection) the last quad is
+  kept and reported as present, so a flicker no longer resets the stability countdown. The
+  overlay shows a dashed, dimmer outline while coasting.
+- **Outlier rejection:** a one-frame jump of the quad (> 18 % of its diagonal) is ignored; if it
+  persists for 3 frames the tracker re-acquires at the new place (the paper really moved).
+- The overlay draws the tracked quad (it follows rotation/perspective) instead of a bounding box.
+
+**Sub-pixel corner refinement** (`camera/cornerRefiner.js`) — at capture, on the full-resolution
+photo: detection corners come from a 240 px copy (a 1 px error = 15–35 px on a 12 MP photo).
+For each paper edge the refiner samples points along it, finds the strongest paper/background
+luminance step along the inward normal (parabola-interpolated), fits a line with a deterministic
+**RANSAC** (a finger or curl spoiling a third of the samples is ignored), and intersects the four
+lines. The result is rejected — and the original corners kept — if an edge has too few inliers,
+a corner moved more than 4 % of the diagonal, the quad is not convex, or its area changed by
+more than 20 %. Accepted quads are pulled in by 0.4 % so the warped page excludes the paper's
+own edge fringe. Typical accuracy on synthetic tests: < 1 px, also with a finger over an edge.
+
 ## 3. Duplicate prevention & the sequential loop (spec §6.4, §8.3)
 
 After a successful capture the state machine **locks**:

@@ -4,7 +4,7 @@ Automated suite + manual acceptance scripts mapping to spec §24.
 
 ## 1. Automated tests (run: `npm test`)
 
-98 tests, zero dependencies (`node --test`):
+112 tests, zero dependencies (`node --test`):
 
 | Suite | Covers |
 |---|---|
@@ -15,6 +15,8 @@ Automated suite + manual acceptance scripts mapping to spec §24.
 | `backgroundRemoval.test.mjs` | Plain paper → transparent; strokes survive; enclosed colored regions survive; enclosed white gaps transparent; despeckling; metrics; CIELAB conversion; uneven lighting & cast shadows; pale crayon; outline-gap leak control; `keep` mode; solid white faces; adaptive gap closing; dark table strip; notebook ruling; big-blob paper estimate; noise + blur; Canvas wrapper; performance |
 | `mlRemoval.test.mjs` | `isnet_quint8` config (model, local publicPath, PNG), matte → alpha sharpening, hole fill, engine selection and graceful fallback (missing model, empty matte), warm-up |
 | `cameraCapture.test.mjs` | phone-size request (4032×3024, 4:3), fallback ladder, permission errors, exact device, `takePhoto` still capture, aspect-mismatch / failure / no-ImageCapture fallbacks, `maxSide` scaling |
+| `paperTracker.test.mjs` | One-Euro smoothing (jitter cut > 50 %), low lag while moving, coasting through 1–3 lost frames, outlier-frame rejection, re-acquisition after a real move, reset |
+| `cornerRefiner.test.mjs` | sub-pixel corners (< 1 px) from 5 px-off estimates, finger occluding an edge (RANSAC), phone-scale input, refusal when no edge / implausible result |
 | `magicWand.test.mjs` | remove / restore / keep, contiguous vs global, tolerance and soft edge, works on transparent pixels, undo/redo, performance |
 | `optimizer.test.mjs` | Alpha bbox, quality ladder, target-band selection (100–150 KB), hard-cap fallback, quality floor |
 | `configAndI18n.test.mjs` | AR/EN key parity, all 12 capture states + 20 error codes bilingual, locked capacity config, four valid world manifests with per-world movement profiles, 7 complete sector presets, precache completeness |
