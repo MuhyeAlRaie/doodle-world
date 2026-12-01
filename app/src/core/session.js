@@ -89,6 +89,12 @@ export class SessionManager {
     audio.sfxEnabled = cfg.experience.audio?.sfxEnabled ?? true;
     audio.playAmbient(worldId, manifest.audio || {});
 
+    // Pre-load the neural background-removal model in the background (offline,
+    // vendored). Never blocks the session; falls back to flood-fill if absent.
+    import('../imaging/mlRemoval.js')
+      .then((m) => m.warmUp(cfg.experience.imaging?.backgroundRemoval || {}))
+      .catch(() => {});
+
     this.active = true;
     emit('session:started', { worldId, worldName: manifest.name });
     emit('session:status', { key: 'waiting' });
@@ -219,10 +225,20 @@ export class SessionManager {
 
       // Pipeline (all local): warp → rotate → BG removal → WebP/PNG.
       emit('capture:status', { key: 'removingBg' });
-      const result = await processCapture(fullFrame, det);
+      const result = await processCapture(fullFrame, det, { ml: getConfig().experience.imaging?.backgroundRemoval || {} });
 
       if (result.pngFallback) {
         handleError(new DoodleError(ErrorCode.WEBP_FAILED_PNG_FALLBACK, { recoverable: true }), { area: 'pipeline' });
+      }
+
+      // Review mode: let the operator tidy the cut-out with the Magic Wand before adding.
+      const exp = getConfig().experience;
+      if (exp.reviewBeforeAdd ?? exp.session?.reviewBeforeAdd) {
+        this.editor.load(result.pixels);
+        this._reviewPending = true;
+        emit('capture:status', { key: 'reviewing' });
+        emit('editor:offer', { review: true });
+        return; // machine stays in PROCESSING until addFromEditedImage() / cancelReview()
       }
 
       // Character creation + world placement (§8.1) — success only after render.
@@ -245,7 +261,10 @@ export class SessionManager {
       const { machine } = step(this.machine, { type: 'processFail', error: payload.code, now: performance.now() });
       this.machine = machine;
       if (err?.offerEditor) {
-        emit('editor:offer', { frame: this._lastFrameImageData, detection: null });
+        // The pipeline's perspective-corrected paper is a far better editor source
+        // than the raw camera frame (RGB is intact, only alpha was edited).
+        if (err.result?.pixels) this.editor.load(err.result.pixels);
+        emit('editor:offer', { frame: this._lastFrameImageData, detection: null, preloaded: !!err.result?.pixels });
       }
     } finally {
       this._processing = false;
@@ -281,6 +300,7 @@ export class SessionManager {
   async addFromEditedImage() {
     if (!this.editor.current) throw new DoodleError(ErrorCode.UNKNOWN, { details: 'editor empty' });
     this._processing = true;
+    this._reviewPending = false;
     try {
       const trimmed = this.editor.exportTrimmed();
       const optimized = await optimizeToWebp(trimmed);
@@ -306,8 +326,17 @@ export class SessionManager {
     }
   }
 
+  /** Operator closed the review editor without adding → back to waiting. */
+  cancelReview() {
+    if (!this._reviewPending) return;
+    this._reviewPending = false;
+    this.machine = step(this.machine, { type: 'reset' }).machine;
+    emit('capture:status', { key: 'waiting' });
+  }
+
   /** Give the UI the editor source (paper crop of the last frame). */
-  prepareEditorSource() {
+  prepareEditorSource(preloaded = false) {
+    if (preloaded && this.editor.current) return true;
     if (!this._lastFrameImageData) return false;
     // Reuse pipeline result if present; otherwise crop center region.
     const img = this._lastFrameImageData;

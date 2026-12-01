@@ -24,7 +24,7 @@ characters** share the world; drawing 31 gracefully replaces the oldest one (FIF
 | `app/worlds/` | World packages (Magical Garden, Underwater Adventure, Outer Space, Enchanted Forest). |
 | `customers/` | Customer edition template + a completed sample (Café). |
 | `docs/` | All guides: architecture, world creation, customization, camera/imaging, assets, deployment, commercial operations, testing, privacy. |
-| `tests/` | Automated test suite (`npm test` — 65 tests covering FIFO capacity, capture state machine, paper detection, homography, background removal, optimizer, config/i18n). |
+| `tests/` | Automated test suite (`npm test` — 88 tests covering FIFO capacity, capture state machine, paper detection, homography, background removal, optimizer, config/i18n). |
 | `tools/` | Dev server, precache generator, icon generator, release packager. |
 
 ## Quick start (2 minutes)
@@ -81,6 +81,7 @@ The capacity rule is enforced by code (`src/core/config.js` validates
 7. `docs/COMMERCIAL_OPERATIONS_GUIDE.md` — customer repositories, releases, update strategy, rollbacks.
 8. `docs/TESTING_AND_ACCEPTANCE.md` — acceptance criteria mapping + manual test scripts (incl. the 20-drawing sequential test and 30-character FIFO test).
 9. `docs/PRIVACY.md` — data handling statement for venues and parents.
+10. `docs/ML_BACKGROUND_REMOVAL.md` — optional IMG.LY `isnet_quint8` neural engine: setup, offline, config, license.
 
 ## Product rules baked into the engine
 
@@ -94,13 +95,13 @@ The capacity rule is enforced by code (`src/core/config.js` validates
 
 ## Implementation notes & honest limitations
 
-- **Background removal** uses a purpose-built local computer-vision engine tuned for
-  the product's core case (marker/crayon drawings on plain paper) — zero model
-  downloads, so offline operation is guaranteed and licensing is clean. Enclosed
-  regions are preserved (a white face inside its outline stays solid); `enclosedPaper:'transparent'` gives cut-out windows.
-  Dark/photographic paper is out of scope → the pipeline flags low-quality results and
-  offers the manual editor. An optional ONNX (U2Net-style) upgrade path is documented
-  in `docs/CAMERA_AND_IMAGE_PROCESSING.md` with licensing guidance.
+- **Background removal** has two engines. The built-in CIELAB flood-fill engine (tuned
+  for marker/crayon drawings on plain paper; zero downloads, always offline) is the
+  default and the fallback. Optionally, the **IMG.LY `isnet_quint8`** neural model can be
+  vendored into the app (`npm run vendor:imgly`) and is then used first — still fully
+  offline — see `docs/ML_BACKGROUND_REMOVAL.md` (**AGPL-3.0 license: read it before shipping
+  commercially**). Enclosed regions stay solid (a white face inside its outline). Low-quality
+  results open the manual editor, whose default tool is the **Magic Wand**.
 - **GLB world packages** are fully supported (loader + validator + guide). The four
   sample worlds ship as procedural builders so the ZIP has zero external asset
   dependencies.

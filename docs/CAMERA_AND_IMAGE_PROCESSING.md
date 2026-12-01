@@ -63,7 +63,7 @@ paper quad to an upright rectangle; bilinear inverse-mapping resamples at full
 resolution. The top-edge angle is corrected afterwards (rotation), and the manual
 editor's 90° rotate covers upside-down papers.
 
-## 5. Background removal engine (local, no models)
+## 5. Background removal engines (neural model optional, CIELAB flood-fill always available)
 
 Purpose-built for the product's core case — **marker/crayon drawings on plain paper**
 photographed under uneven light. It is a smart flood-fill in **CIELAB** (D65):
@@ -105,22 +105,31 @@ highlighter over most of the page) is ambiguous; a frame drawn exactly along the
 edge is treated like a table strip; very pale pencil on shaded paper may fall under the
 tolerance (raise `lightnessWeight` / lower `relaxTolerance`).
 
-Properties: pure JS (≈ 0.45 s for a 1400×1000 buffer), zero downloads, offline by
-construction, no third-party licensing concerns.
 
-**Why no neural model by default:** bundling an ONNX segmentation model (e.g. U2Net,
-~170 MB fp32 / ~4.7 MB quantised) would either bloat every deployment or require a
-first-run model download — which breaks the *guaranteed offline* requirement and adds
-redistribution/licensing review. The heuristic engine covers the target input (child
-drawings on paper) with high quality; the manual editor covers the rest.
+### 5a. Neural engine + Magic Wand (manual cleanup)
 
-**Optional upgrade path (documented, not bundled):** U2Net-P / ISNet via
-`onnxruntime-web` (WASM, local files, MIT/Apache-2 licensed runtime; model licenses —
-U2Net is Apache-2.0, check ISNet terms). Steps: obtain weights → quantise (fp16/int8)
-→ place under `app/vendor/onnx/` → add a `NeuralBackgroundRemover` implementing the
-same `removeBackground(pixels, opts)` contract in `imaging/backgroundRemoval.js` →
-select it in config → regenerate precache. The pipeline is provider-agnostic, so the
-rest of the product does not change.
+Engine order at capture: **IMG.LY `isnet_quint8`** (vendored, offline — see
+`ML_BACKGROUND_REMOVAL.md`; AGPL license!) → this CIELAB flood-fill engine if the
+model is absent, fails, or its result fails the quality gate.
+
+The manual editor's default tool is the **Magic Wand** (`imaging/magicWand.js`):
+tap an area, and pixels within a CIELAB ΔE *tolerance* of the tapped colour are
+selected — connected region only (default) or the whole image — with a soft edge.
+Actions: **Remove**, **Restore**, **Keep only**; everything is undoable. The wand
+reads RGB, so it works on a raw paper capture and on an already cut-out result.
+Enable *Settings → Review with Magic Wand before adding* to open the editor after
+every capture before the character enters the world.
+
+Properties of the flood-fill engine: pure JS (≈ 0.45 s for a 1400×1000 buffer), zero
+downloads, offline by construction, no third-party licensing concerns — which is why it
+stays as the always-available fallback.
+
+**The neural model is optional and vendored.** `isnet_quint8` (~40 MB) is *not* shipped in
+the repository: you add it with `npm run vendor:imgly` (see `ML_BACKGROUND_REMOVAL.md`),
+and it is then served from your own origin, so the guaranteed-offline requirement still
+holds. Two things to weigh: the ~45 MB added to the install, and the **AGPL-3.0**
+license of `@imgly/background-removal` (commercial license available from IMG.LY).
+`engine: "lab"` disables the model entirely.
 
 ## 6. Optimization: WebP with PNG fallback (spec §7.5)
 

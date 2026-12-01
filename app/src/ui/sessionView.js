@@ -186,14 +186,17 @@ export function renderSessionView(app, { worldId, manifest, settings, onExit }) 
   }));
 
   // — Editor offer on low-quality automatic results —
-  track(on('editor:offer', ({ frame }) => {
-    if (!session.prepareEditorSource()) return;
+  track(on('editor:offer', ({ preloaded, review }) => {
+    if (!session.prepareEditorSource(!!preloaded || !!review)) return;
+    let applied = false;
     openEditor({
       onApply: async () => {
         try {
           await session.addFromEditedImage();
+          applied = true;
         } catch { /* surfaced via app:error */ }
       },
+      onClose: () => { if (review && !applied) session.cancelReview(); },
     });
   }));
 

@@ -14,7 +14,7 @@
 import { DoodleError, ErrorCode, logDiagnostic } from '../core/errors.js';
 import { detectPaper } from '../camera/paperDetector.js';
 import { solveHomography, warpPerspective, rotatePixels } from './homography.js';
-import { removeBackground } from './backgroundRemoval.js';
+import { runRemoval } from './removalEngine.js';
 import { optimizeToWebp, fitWithin, alphaBBox } from './optimizer.js';
 
 export const PIPELINE_TIMEOUT_MS = 20000;
@@ -22,7 +22,7 @@ export const PIPELINE_TIMEOUT_MS = 20000;
 /**
  * @param {ImageData|{data,width,height}} fullFrame captured camera frame (full res)
  * @param {object} detection detection result from paperDetector.detectPaper at low res
- * @param {object} opts { detectScale, maxSide, br, optimizer, timeoutMs }
+ * @param {object} opts { detectScale, maxSide, br, ml, optimizer, timeoutMs } — `ml` selects the neural engine (see mlRemoval.js)
  * @returns {Promise<{pixels:{data,width,height}, blob:Blob, mime, ext, width, height, quality, bytes, metrics, usedEditor?}>}
  */
 export async function processCapture(fullFrame, detection, opts = {}) {
@@ -31,6 +31,7 @@ export async function processCapture(fullFrame, detection, opts = {}) {
     maxSide: 1400,
     timeoutMs: PIPELINE_TIMEOUT_MS,
     br: {},
+    ml: {},
     optimizer: {},
     ...opts,
   };
@@ -67,10 +68,13 @@ export async function processCapture(fullFrame, detection, opts = {}) {
     paper = fitWithin(paper, o.maxSide);
     logDiagnostic('info', 'pipeline', 'paper extracted', { w: paper.width, h: paper.height });
 
-    // 6) Background removal (local heuristic engine).
-    const brResult = removeBackground(paper, o.br);
+    // 6) Background removal — neural model (IMG.LY isnet_quint8, vendored/offline)
+    //    when available, otherwise the local CIELAB flood-fill engine.
+    const { result: brResult, engine, fallbackReason } = await runRemoval(paper, { br: o.br, ml: o.ml });
     const fg = brResult.metrics.foregroundRatio;
-    logDiagnostic('info', 'pipeline', 'background removed', { fgRatio: Number(fg.toFixed(4)) });
+    logDiagnostic('info', 'pipeline', 'background removed', {
+      engine, fallbackReason, fgRatio: Number(fg.toFixed(4)),
+    });
 
     // 7) Quality gate — faint/empty results go to the manual editor instead of
     //    being silently accepted (spec §7.2/§7.3).

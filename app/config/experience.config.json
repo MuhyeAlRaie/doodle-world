@@ -19,7 +19,8 @@
     "nameMaxLength": 24,
     "storeNames": false,
     "showNameLabels": true,
-    "nameLabelStyle": "ribbon"
+    "nameLabelStyle": "ribbon",
+    "reviewBeforeAdd": false
   },
   "audio": {
     "enabled": true,
@@ -35,5 +36,13 @@
     "clickCharacter": "bounce"
   },
   "sectorPreset": null,
-  "_notes": "sectorPreset: id from config/sectors/presets.json, e.g. 'cafe'. Presets only seed defaults (colors, welcome, world, volume); they never alter capacity or camera safety limits."
+  "_notes": "sectorPreset: id from config/sectors/presets.json, e.g. 'cafe'. Presets only seed defaults (colors, welcome, world, volume); they never alter capacity or camera safety limits.",
+  "imaging": {
+    "backgroundRemoval": {
+      "engine": "auto",
+      "model": "isnet_quint8",
+      "device": "cpu",
+      "fillHoles": true
+    }
+  }
 }

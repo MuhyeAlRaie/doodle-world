@@ -22,6 +22,7 @@ const DEFAULT_SETTINGS = {
     askChildName: null,
     showNameLabels: null,
     spawnBurst: null,
+    reviewBeforeAdd: null,
     masterVolume: null,
     ambientEnabled: null,
     sfxEnabled: null,

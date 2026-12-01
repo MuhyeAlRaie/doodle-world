@@ -328,3 +328,14 @@ body.in-session .session-panel.collapsed {
 @media (max-width: 960px) {
   body.in-session .world-stage { min-height: 0; }
 }
+
+/* ---------- Editor: Magic Wand ---------- */
+.wand-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.seg { display: inline-flex; border: 1.5px solid var(--c-line); border-radius: 12px; overflow: hidden; }
+.seg-btn {
+  padding: 8px 14px; border: 0; background: #fff; cursor: pointer;
+  font: inherit; font-size: 14px; color: var(--c-ink);
+}
+.seg-btn + .seg-btn { border-inline-start: 1.5px solid var(--c-line); }
+.seg-btn.active { background: var(--c-primary); color: #fff; }
+.wand-row .hidden, .brush-row.hidden, .wand-row.hidden { display: none; }

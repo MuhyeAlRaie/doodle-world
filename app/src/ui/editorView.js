@@ -5,6 +5,7 @@
  */
 
 import { session } from '../core/session.js';
+import { getConfig } from '../core/config.js';
 import { t } from '../core/i18n.js';
 import { el, icon, openModal } from './components.js';
 
@@ -12,8 +13,11 @@ export function openEditor({ onApply, onClose } = {}) {
   const editor = session.editor;
   if (!editor.current) return;
 
-  let mode = 'erase';
+  let mode = 'wand';
   let brushSize = 26;
+  let wandTolerance = 24;
+  let wandContiguous = true;
+  let wandAction = 'remove';
   let cropMode = false;
   let cropStart = null;
   let cropRect = null;
@@ -45,10 +49,14 @@ export function openEditor({ onApply, onClose } = {}) {
     mode = m;
     cropMode = m === 'crop';
     tools.querySelectorAll('.tool-btn').forEach((b) => b.classList.toggle('active', b.dataset.mode === m));
-    canvas.style.cursor = cropMode ? 'crosshair' : mode === 'crop' ? 'crosshair' : 'cell';
+    canvas.style.cursor = m === 'wand' || cropMode ? 'crosshair' : 'cell';
+    if (typeof wandRow !== 'undefined') wandRow.classList.toggle('hidden', m !== 'wand');
+    if (typeof brushRow !== 'undefined') brushRow.classList.toggle('hidden', m !== 'erase' && m !== 'restore');
+    if (typeof hintEl !== 'undefined') hintEl.textContent = m === 'wand' ? t('editor.wandHint') : m === 'crop' ? t('editor.cropHint') : t('editor.hint');
   }
 
   const toolDefs = [
+    { mode: 'wand', icon: 'wand', label: t('editor.wand') },
     { mode: 'erase', icon: 'eraser', label: t('editor.eraser') },
     { mode: 'restore', icon: 'brush', label: t('editor.restore') },
     { mode: 'crop', icon: 'crop', label: t('editor.crop') },
@@ -86,6 +94,31 @@ export function openEditor({ onApply, onClose } = {}) {
     })()
   );
 
+  const wandRow = (() => {
+    const seg = el('div', { class: 'seg' });
+    const actions = [['remove', t('editor.wandRemove')], ['restore', t('editor.wandRestore')], ['keep', t('editor.wandKeep')]];
+    for (const [key, label] of actions) {
+      const b = el('button', { type: 'button', class: `seg-btn${key === wandAction ? ' active' : ''}`, 'data-action': key }, label);
+      b.addEventListener('click', () => {
+        wandAction = key;
+        seg.querySelectorAll('.seg-btn').forEach((x) => x.classList.toggle('active', x.dataset.action === key));
+      });
+      seg.appendChild(b);
+    }
+    const v = el('span', { class: 'slider-value' }, String(wandTolerance));
+    const sl = el('input', { type: 'range', min: 2, max: 80, value: wandTolerance, class: 'slider', 'aria-label': t('editor.tolerance') });
+    sl.addEventListener('input', () => { wandTolerance = Number(sl.value); v.textContent = String(wandTolerance); });
+    const contigId = `wand-contig-${Math.random().toString(36).slice(2, 7)}`;
+    const contig = el('label', { class: 'check-row', for: contigId },
+      el('input', { type: 'checkbox', id: contigId, checked: true, onchange: (e) => { wandContiguous = e.target.checked; } }),
+      el('span', {}, t('editor.contiguous')));
+    return el('div', { class: 'wand-row' },
+      seg,
+      el('label', { class: 'settings-label' }, t('editor.tolerance')),
+      el('div', { class: 'slider-row' }, sl, v),
+      contig);
+  })();
+
   const toImageCoords = (e) => {
     const rect = canvas.getBoundingClientRect();
     const x = e.clientX - rect.left, y = e.clientY - rect.top;
@@ -107,6 +140,12 @@ export function openEditor({ onApply, onClose } = {}) {
     if (cropMode) {
       cropStart = { nx: p.nx, ny: p.ny };
       cropRect = { x0: p.nx, y0: p.ny, x1: p.nx, y1: p.ny };
+      redraw();
+      return;
+    }
+    if (mode === 'wand') {
+      editor.magicWand(p.x, p.y, { tolerance: wandTolerance, contiguous: wandContiguous, action: wandAction });
+      cropRect = null;
       redraw();
       return;
     }
@@ -134,10 +173,15 @@ export function openEditor({ onApply, onClose } = {}) {
     }
   });
 
-  const autoBtn = el('button', { class: 'btn btn-secondary btn-sm' }, icon('zap', 15), t('captureStatus.removingBg'));
-  autoBtn.addEventListener('click', () => {
-    editor.autoRemoveBackground();
-    redraw();
+  const autoBtn = el('button', { class: 'btn btn-secondary btn-sm' }, icon('zap', 15), t('editor.autoRemove'));
+  autoBtn.addEventListener('click', async () => {
+    autoBtn.disabled = true;
+    try {
+      await editor.autoRemoveBackgroundSmart({ ml: getConfig().experience.imaging?.backgroundRemoval || {} });
+      redraw();
+    } finally {
+      autoBtn.disabled = false;
+    }
   });
 
   const applyBtn = el('button', { class: 'btn btn-primary' }, icon('check', 16), t('editor.applyAdd'));
@@ -158,10 +202,12 @@ export function openEditor({ onApply, onClose } = {}) {
   };
   applyBtn.addEventListener('click', applyHandler);
 
+  const hintEl = el('p', { class: 'editor-hint' }, t('editor.wandHint'));
   const body = el('div', { class: 'editor-body' },
-    el('p', { class: 'editor-hint' }, t('editor.hint')),
+    hintEl,
     el('div', { class: 'editor-stage' }, canvas),
     tools,
+    wandRow,
     brushRow,
     el('div', { class: 'btn-row editor-actions' },
       autoBtn,
@@ -171,6 +217,7 @@ export function openEditor({ onApply, onClose } = {}) {
   );
 
   const modal = openModal({ title: t('editor.title'), content: body, wide: true, onClose });
+  setMode('wand');
   requestAnimationFrame(redraw);
   window.addEventListener('resize', redraw);
   const origClose = modal.close;

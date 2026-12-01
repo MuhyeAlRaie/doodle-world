@@ -10,6 +10,8 @@
 import { removeBackground } from './backgroundRemoval.js';
 import { alphaBBox } from './optimizer.js';
 import { rotatePixels } from './homography.js';
+import { wandSelect, applyWand } from './magicWand.js';
+import { runRemoval } from './removalEngine.js';
 
 export class ManualEditor {
   constructor() {
@@ -104,6 +106,18 @@ export class ManualEditor {
     return this.current;
   }
 
+  /**
+   * Magic Wand: click a pixel, select similar colour (CIELAB), then remove /
+   * restore it or keep only it. Returns the number of pixels changed.
+   * @param {{tolerance?:number,contiguous?:boolean,action?:'remove'|'restore'|'keep'}} opts
+   */
+  magicWand(x, y, opts = {}) {
+    const selection = wandSelect(this.current, x, y, opts);
+    if (!selection || selection.count === 0) return 0;
+    this._pushUndo();
+    return applyWand(this.current, selection, opts.action || 'remove');
+  }
+
   /** Rectangular crop (normalized 0..1 coords). */
   crop(x0, y0, x1, y1) {
     this._pushUndo();
@@ -131,6 +145,17 @@ export class ManualEditor {
     const result = removeBackground(this.current, opts);
     this.current = { data: result.data, width: result.width, height: result.height };
     return { ...this.current, metrics: result.metrics };
+  }
+
+  /**
+   * Same as autoRemoveBackground but uses the configured engine (neural model
+   * when vendored, CIELAB flood-fill otherwise). Async.
+   */
+  async autoRemoveBackgroundSmart(cfg = {}) {
+    const { result, engine } = await runRemoval(this.current, cfg);
+    this._pushUndo();
+    this.current = { data: result.data, width: result.width, height: result.height };
+    return { ...this.current, metrics: result.metrics, engine };
   }
 
   /** Final output for the pipeline: trimmed transparent buffer. */

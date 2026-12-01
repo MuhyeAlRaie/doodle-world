@@ -282,6 +282,10 @@ function buildSettingsContent(settings, persist) {
     settings.experience.spawnBurst = v; expCfg.visualEffects.spawnBurst = v; persist();
   }, t('settings.spawnEffects'));
 
+  const review = checkbox(settings.experience.reviewBeforeAdd ?? expCfg.session.reviewBeforeAdd, (v) => {
+    settings.experience.reviewBeforeAdd = v; expCfg.session.reviewBeforeAdd = v; expCfg.reviewBeforeAdd = v; persist();
+  }, t('settings.reviewBeforeAdd'));
+
   const presetSelect = el('select', { class: 'input' },
     el('option', { value: '' }, t('settings.presetNone')),
     ...(cfg.presets?.presets || []).map((p) => el('option', { value: p.id }, bi(p.name)))
@@ -297,6 +301,7 @@ function buildSettingsContent(settings, persist) {
     row('', askName),
     row('', labels),
     row('', burst),
+    row('', review),
     row(t('settings.sectorPreset'), presetSelect),
   ]));
 

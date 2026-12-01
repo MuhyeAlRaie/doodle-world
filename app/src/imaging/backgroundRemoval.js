@@ -81,7 +81,7 @@ export function rgbToLab(r, g, b) {
 }
 
 /** Whole-image conversion into three planar Float32 arrays. */
-function toLabPlanes(data, n) {
+export function toLabPlanes(data, n) {
   const L = new Float32Array(n), A = new Float32Array(n), B = new Float32Array(n);
   for (let i = 0, p = 0; i < n; i++, p += 4) {
     const lr = SRGB_TO_LINEAR[data[p]], lg = SRGB_TO_LINEAR[data[p + 1]], lb = SRGB_TO_LINEAR[data[p + 2]];
@@ -735,7 +735,7 @@ function featherBoundary(data, width, height) {
   }
 }
 
-function removeSpecks(data, width, height, minArea) {
+export function removeSpecks(data, width, height, minArea) {
   const visited = new Uint8Array(width * height);
   const stack = new Int32Array(width * height);
   let removed = 0;
