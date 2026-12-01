@@ -4,7 +4,7 @@ Automated suite + manual acceptance scripts mapping to spec §24.
 
 ## 1. Automated tests (run: `npm test`)
 
-88 tests, zero dependencies (`node --test`):
+98 tests, zero dependencies (`node --test`):
 
 | Suite | Covers |
 |---|---|
@@ -14,6 +14,7 @@ Automated suite + manual acceptance scripts mapping to spec §24.
 | `homography.test.mjs` | Exact 4-point mapping, perspective quad rectification, matrix inversion, 90° rotation |
 | `backgroundRemoval.test.mjs` | Plain paper → transparent; strokes survive; enclosed colored regions survive; enclosed white gaps transparent; despeckling; metrics; CIELAB conversion; uneven lighting & cast shadows; pale crayon; outline-gap leak control; `keep` mode; solid white faces; adaptive gap closing; dark table strip; notebook ruling; big-blob paper estimate; noise + blur; Canvas wrapper; performance |
 | `mlRemoval.test.mjs` | `isnet_quint8` config (model, local publicPath, PNG), matte → alpha sharpening, hole fill, engine selection and graceful fallback (missing model, empty matte), warm-up |
+| `cameraCapture.test.mjs` | phone-size request (4032×3024, 4:3), fallback ladder, permission errors, exact device, `takePhoto` still capture, aspect-mismatch / failure / no-ImageCapture fallbacks, `maxSide` scaling |
 | `magicWand.test.mjs` | remove / restore / keep, contiguous vs global, tolerance and soft edge, works on transparent pixels, undo/redo, performance |
 | `optimizer.test.mjs` | Alpha bbox, quality ladder, target-band selection (100–150 KB), hard-cap fallback, quality floor |
 | `configAndI18n.test.mjs` | AR/EN key parity, all 12 capture states + 20 error codes bilingual, locked capacity config, four valid world manifests with per-world movement profiles, 7 complete sector presets, precache completeness |

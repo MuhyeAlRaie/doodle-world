@@ -17,6 +17,9 @@ const DEFAULT_SETTINGS = {
     captureDelayMs: null,
     stabilityFrames: null,
     autoCapture: null,
+    resolution: undefined,
+    resolutionFallbacks: undefined,
+    aspectRatio: undefined,
   },
   experience: {
     askChildName: null,

@@ -105,7 +105,13 @@ export class SessionManager {
   async startCamera(preferredDeviceId = null) {
     const cfg = getConfig();
     const res = cfg.camera.resolution;
-    await this.camera.start({ deviceId: preferredDeviceId || cfg.camera.preferredCameraId, width: res.width, height: res.height });
+    await this.camera.start({
+      deviceId: preferredDeviceId || cfg.camera.preferredCameraId,
+      width: res.width,
+      height: res.height,
+      aspectRatio: cfg.camera.aspectRatio ?? (res.width / res.height),
+      fallbacks: cfg.camera.resolutionFallbacks,
+    });
     this._beginDetectionLoop();
     emit('camera:ready', {});
   }
@@ -198,13 +204,15 @@ export class SessionManager {
     emit('capture:status', { key: 'capturing' });
     audio.playSfx('shutter');
     try {
-      const fullFrame = this.camera.grabFrame();
+      // Phone-style capture: a full-resolution still when the camera supports it.
+      const camCfg = getConfig().camera;
+      const shot = await this.camera.grabPhoto({ stillCapture: camCfg.stillCapture ?? 'auto', maxSide: camCfg.maxCaptureSide ?? 4032 });
+      const fullFrame = shot?.imageData;
       if (!fullFrame) throw new DoodleError(ErrorCode.CAMERA_DISCONNECTED, { details: 'no frame available' });
+      logDiagnostic('info', 'session', 'frame captured', { source: shot.source, w: fullFrame.width, h: fullFrame.height });
 
       // Re-run detection at low-res scale for corners if missing (manual captures).
       let det = detection;
-      const video = this.camera.video;
-      const scaleFactor = video.videoWidth ? LOW_RES_WIDTH / video.videoWidth : 1;
       if (!det?.corners) {
         const c = this._loopCanvas;
         const ctx = c.getContext('2d', { willReadFrequently: true });
@@ -215,7 +223,8 @@ export class SessionManager {
           maxPaperAreaRatio: cfg.camera.detection.maxPaperAreaRatio,
         });
       }
-      det._detectScale = det._detectScale || (1 / scaleFactor);
+      // Detection ran on the low-res loop canvas; map its corners onto THIS capture (any size).
+      det._detectScale = fullFrame.width / this._loopCanvas.width;
       this._lastFrameImageData = fullFrame;
 
       // Duplicate prevention lock begins at grab (spec §6.4).
@@ -268,6 +277,7 @@ export class SessionManager {
       }
     } finally {
       this._processing = false;
+      this._lastFrameImageData = null; // a 12 MP frame is ~48 MB — release it (editor uses the pipeline's paper)
     }
   }
 

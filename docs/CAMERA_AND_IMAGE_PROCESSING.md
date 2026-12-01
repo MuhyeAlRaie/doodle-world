@@ -6,13 +6,27 @@ and troubleshooting (spec §6, §7).
 
 ## 1. Camera setup (Host computer)
 
-- Any UHD/HD **webcam** connected to the Host; the app uses the browser's
+- Any camera the browser can open — a phone/tablet camera (best), or a UHD/HD **webcam** — connected to the Host; the app uses the browser's
   `getUserMedia` — HTTPS or `localhost` required (a plain LAN IP over HTTP will be
   blocked by the browser; see deployment guide for HTTPS options).
 - Mount the camera looking at where children hold their paper; distance ~30–60 cm.
 - The camera stays active for the whole session — it is never restarted between
   drawings. Tracks are released only when the session ends.
 - Operators can pick a camera device in Settings (`preferredCameraId`).
+- **Phone-photo capture size.** The camera is requested at **4032×3024 (12 MP, 4:3)**,
+  not webcam size. These are *ideal* values: every device returns its best mode, and the
+  app steps down `resolutionFallbacks` (2592×1944 → 1920×1440 → 1280×960 → 1280×720) if a
+  driver rejects the request. On browsers with `ImageCapture` (Chrome/Edge, Android) the
+  capture itself is a real **still photo** (`takePhoto`, sensor resolution) instead of a
+  video frame; it falls back to the video frame if the still's aspect differs from the
+  preview (different field of view) or if `takePhoto` fails. The preview frame follows the
+  stream's real aspect, so you see exactly what is captured.
+  Settings → *Capture quality* offers Phone (12 MP) / High (8 MP) / Standard (2 MP) /
+  Webcam (HD 16:9); config keys: `resolution`, `aspectRatio`, `resolutionFallbacks`,
+  `stillCapture` (`auto` | `frame`), `maxCaptureSide`.
+- Detection still runs on the 240 px low-res copy; its corners are scaled onto the big
+  capture, and the paper is warped straight to a bounded size (`warpMaxSide` 2200 px) so a
+  12 MP photo stays fast and memory-light. The raw frame is released after processing.
 
 ## 2. How automatic detection works (spec §6.2)
 

@@ -26,6 +26,11 @@ export function renderSessionView(app, { worldId, manifest, settings, onExit }) 
   const overlay = el('canvas', { class: 'camera-overlay', width: 240, height: 180, 'aria-hidden': 'true' });
   const video = el('video', { class: 'camera-preview', autoplay: '', playsinline: '', muted: '', 'aria-label': t('a11y.cameraPreview') });
   session.camera.attachVideo(video);
+  // The preview frame takes the stream's real aspect (4:3 phone-style, or 16:9 webcams)
+  // so what the operator sees is exactly what gets captured.
+  video.addEventListener('loadedmetadata', () => {
+    if (video.videoWidth && video.videoHeight) video.parentElement?.style.setProperty('aspect-ratio', `${video.videoWidth} / ${video.videoHeight}`);
+  });
 
   const statusPill = el('div', { class: 'status-pill', id: 'status-pill', role: 'status' },
     icon('camera', 16), el('span', {}, t('captureStatus.waiting'))

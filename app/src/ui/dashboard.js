@@ -200,8 +200,38 @@ function buildSettingsContent(settings, persist) {
     persist();
   });
 
+  // Capture size: phone-photo by default; lower presets for slow devices / old webcams.
+  const QUALITY = {
+    phone: { w: 4032, h: 3024, fb: [[2592, 1944], [1920, 1440], [1280, 960], [1280, 720]] },
+    high: { w: 3264, h: 2448, fb: [[1920, 1440], [1280, 960], [1280, 720]] },
+    standard: { w: 1920, h: 1440, fb: [[1280, 960], [1280, 720]] },
+    webcam: { w: 1280, h: 720, fb: [] },
+  };
+  const currentQuality = () => {
+    const w = camCfg.resolution?.width || 4032;
+    return Object.entries(QUALITY).find(([, q]) => q.w === w)?.[0] || 'phone';
+  };
+  const qualitySelect = el('select', { class: 'input' },
+    el('option', { value: 'phone' }, t('settings.qualityPhone')),
+    el('option', { value: 'high' }, t('settings.qualityHigh')),
+    el('option', { value: 'standard' }, t('settings.qualityStandard')),
+    el('option', { value: 'webcam' }, t('settings.qualityWebcam'))
+  );
+  qualitySelect.value = currentQuality();
+  qualitySelect.addEventListener('change', () => {
+    const q = QUALITY[qualitySelect.value];
+    const resolution = { width: q.w, height: q.h };
+    settings.camera.resolution = resolution;
+    settings.camera.resolutionFallbacks = q.fb;
+    settings.camera.aspectRatio = qualitySelect.value === 'webcam' ? 16 / 9 : 4 / 3;
+    camCfg.resolution = resolution; camCfg.resolutionFallbacks = q.fb; camCfg.aspectRatio = settings.camera.aspectRatio;
+    persist();
+    toast(t('settings.qualityApplied'), { type: 'info' });
+  });
+
   content.appendChild(fieldset(t('settings.camera'), [
     row(t('settings.selectCamera'), cameraSelect),
+    row(t('settings.captureQuality'), qualitySelect),
   ]));
 
   // Detection section

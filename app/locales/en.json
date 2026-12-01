@@ -131,7 +131,13 @@
     "diagnostics": "Diagnostics",
     "exportLogs": "Export diagnostics",
     "privacyNote": "No drawings or names leave this computer. Names are kept in memory only and cleared when the session ends.",
-    "reviewBeforeAdd": "Review with Magic Wand before adding"
+    "reviewBeforeAdd": "Review with Magic Wand before adding",
+    "captureQuality": "Capture quality",
+    "qualityPhone": "Phone photo (12 MP, 4:3) — default",
+    "qualityHigh": "High (8 MP, 4:3)",
+    "qualityStandard": "Standard (2 MP, 4:3)",
+    "qualityWebcam": "Webcam (HD, 16:9)",
+    "qualityApplied": "Capture quality saved — applies the next time the camera starts."
   },
   "pwa": {
     "installHint": "Install Doodle World",

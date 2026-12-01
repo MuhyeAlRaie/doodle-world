@@ -16,6 +16,8 @@ export class CameraManager {
     this.devices = [];
     this.currentDeviceId = null;
     this.grabCanvas = null;
+    this.photoCanvas = null;
+    this.imageCapture = null;
     this.active = false;
     this._deviceChangeHandler = null;
   }
@@ -33,40 +35,55 @@ export class CameraManager {
   }
 
   /**
-   * Start the camera. Maps every failure to a bilingual ErrorCode.
+   * Start the camera at PHONE-PHOTO size (default 4032×3024, 4:3, 12 MP) instead
+   * of webcam size. Browsers treat these as "ideal" values, so a device that
+   * cannot reach them simply returns its best mode; a ladder of smaller rungs
+   * covers drivers that reject or choke on very large requests.
+   * Maps every failure to a bilingual ErrorCode.
    */
-  async start({ deviceId = null, width = 1280, height = 720 } = {}) {
+  async start({
+    deviceId = null,
+    width = 4032,
+    height = 3024,
+    aspectRatio = 4 / 3,
+    fallbacks = [[2592, 1944], [1920, 1440], [1280, 960], [1280, 720]],
+  } = {}) {
     this.stop({ keepDevices: true });
     if (!navigator.mediaDevices?.getUserMedia) {
       throw new DoodleError(ErrorCode.CAMERA_UNAVAILABLE, { details: 'getUserMedia unsupported — HTTPS context required' });
     }
-    const constraints = {
-      audio: false,
-      video: deviceId
-        ? { deviceId: { exact: deviceId }, width: { ideal: width }, height: { ideal: height } }
-        : { facingMode: 'environment', width: { ideal: width }, height: { ideal: height } },
-    };
-    let stream;
-    try {
-      stream = await navigator.mediaDevices.getUserMedia(constraints);
-    } catch (err) {
-      logDiagnostic('error', 'camera', 'getUserMedia failed', { name: err?.name, message: String(err?.message) });
-      // Retry once without facingMode (desktops often have no environment camera).
-      if (!deviceId) {
+    const rungs = [[width, height], ...fallbacks.filter(([w]) => w < width)];
+    let stream = null;
+    let lastErr = null;
+    for (const [w, h] of rungs) {
+      const base = { width: { ideal: w }, height: { ideal: h }, ...(aspectRatio ? { aspectRatio: { ideal: aspectRatio } } : {}) };
+      // Desktops often have no "environment" camera → retry the same size without facingMode.
+      const attempts = deviceId ? [{ deviceId: { exact: deviceId }, ...base }] : [{ facingMode: 'environment', ...base }, base];
+      for (const video of attempts) {
         try {
-          stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { width: { ideal: width }, height: { ideal: height } } });
-        } catch (err2) {
-          throw this._mapCameraError(err2);
+          stream = await navigator.mediaDevices.getUserMedia({ audio: false, video });
+          break;
+        } catch (err) {
+          lastErr = err;
+          logDiagnostic('warn', 'camera', 'getUserMedia attempt failed', { w, h, name: err?.name, message: String(err?.message) });
+          if (err?.name === 'NotAllowedError' || err?.name === 'SecurityError') throw this._mapCameraError(err);
         }
-      } else {
-        throw this._mapCameraError(err);
       }
+      if (stream) break;
     }
+    if (!stream) throw this._mapCameraError(lastErr);
 
     this.stream = stream;
     this.track = stream.getVideoTracks()[0] || null;
     const settings = this.track?.getSettings?.() || {};
     this.currentDeviceId = settings.deviceId || deviceId || null;
+    this.imageCapture = null;
+    try {
+      if (this.track && typeof ImageCapture !== 'undefined') this.imageCapture = new ImageCapture(this.track);
+    } catch { this.imageCapture = null; }
+    logDiagnostic('info', 'camera', 'stream started', {
+      w: settings.width, h: settings.height, fps: settings.frameRate, still: !!this.imageCapture,
+    });
 
     if (this.track) {
       this.track.addEventListener('ended', () => {
@@ -114,6 +131,54 @@ export class CameraManager {
     return ctx.getImageData(0, 0, w, h);
   }
 
+  /**
+   * Capture a full-resolution STILL like a phone photo. Uses ImageCapture.takePhoto()
+   * (sensor resolution, Chrome/Android and most desktop Chromium) when available and
+   * consistent with the preview; otherwise falls back to the current video frame.
+   * @param {{stillCapture?:'auto'|'frame', maxSide?:number}} opts
+   * @returns {Promise<{imageData:ImageData, source:'photo'|'frame'}|null>}
+   */
+  async grabPhoto({ stillCapture = 'auto', maxSide = 4032 } = {}) {
+    if (!this.video || !this.active || !this.video.videoWidth) return null;
+    if (stillCapture !== 'frame' && this.imageCapture) {
+      try {
+        let opts;
+        try {
+          const caps = await this.imageCapture.getPhotoCapabilities();
+          const mw = caps?.imageWidth?.max, mh = caps?.imageHeight?.max;
+          if (mw && mh) opts = { imageWidth: Math.min(mw, maxSide), imageHeight: Math.min(mh, Math.round(maxSide * (mh / mw))) };
+        } catch { /* capabilities unavailable → default photo size */ }
+        const blob = await this.imageCapture.takePhoto(opts);
+        const bitmap = await createImageBitmap(blob); // honours EXIF orientation
+        try {
+          const vAspect = this.video.videoWidth / this.video.videoHeight;
+          const pAspect = bitmap.width / bitmap.height;
+          // A still with a different aspect/orientation than the preview has a
+          // different field of view → detected corners would not map. Use the frame.
+          if (Math.abs(pAspect / vAspect - 1) <= 0.03) {
+            const k = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+            const w = Math.round(bitmap.width * k), h = Math.round(bitmap.height * k);
+            if (!this.photoCanvas) this.photoCanvas = document.createElement('canvas');
+            const c = this.photoCanvas;
+            c.width = w; c.height = h;
+            const ctx = c.getContext('2d', { willReadFrequently: true });
+            ctx.drawImage(bitmap, 0, 0, w, h);
+            const imageData = ctx.getImageData(0, 0, w, h);
+            c.width = c.height = 1; // release the big backing store
+            return { imageData, source: 'photo' };
+          }
+          logDiagnostic('info', 'camera', 'still aspect differs from preview — using video frame', { vAspect, pAspect });
+        } finally {
+          bitmap.close?.();
+        }
+      } catch (err) {
+        logDiagnostic('warn', 'camera', 'takePhoto failed — using video frame', { error: String(err?.message || err) });
+      }
+    }
+    const imageData = this.grabFrame();
+    return imageData ? { imageData, source: 'frame' } : null;
+  }
+
   async switchToDevice(deviceId) {
     await this.start({ deviceId });
   }
@@ -124,6 +189,7 @@ export class CameraManager {
       this.stream = null;
       this.track = null;
     }
+    this.imageCapture = null;
     if (this.video) this.video.srcObject = null;
     this.active = false;
     if (!keepDevices) this.devices = [];

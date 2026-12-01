@@ -29,6 +29,7 @@ export async function processCapture(fullFrame, detection, opts = {}) {
   const o = {
     detectScale: detection?._detectScale || 1, // low-res → full-res multiplier
     maxSide: 1400,
+    warpMaxSide: 2200, // phone-size sources: warp straight to this bound instead of the full quad size
     timeoutMs: PIPELINE_TIMEOUT_MS,
     br: {},
     ml: {},
@@ -50,8 +51,12 @@ export async function processCapture(fullFrame, detection, opts = {}) {
     const bottom = dist(corners.bl, corners.br);
     const left = dist(corners.tl, corners.bl);
     const right = dist(corners.tr, corners.br);
-    const outW = Math.max(64, Math.round((top + bottom) / 2));
-    const outH = Math.max(64, Math.round((left + right) / 2));
+    let outW = Math.max(64, Math.round((top + bottom) / 2));
+    let outH = Math.max(64, Math.round((left + right) / 2));
+    // A 12 MP phone photo makes the paper quad ~3000 px wide. Sample it directly at a
+    // bounded size (still above the 1400 px working size): faster, less memory, same detail.
+    const shrink = Math.min(1, o.warpMaxSide / Math.max(outW, outH));
+    if (shrink < 1) { outW = Math.max(64, Math.round(outW * shrink)); outH = Math.max(64, Math.round(outH * shrink)); }
 
     // 3) Perspective correction (spec §7.1 step 3-4).
     const dst = [{ x: 0, y: 0 }, { x: outW, y: 0 }, { x: outW, y: outH }, { x: 0, y: outH }];

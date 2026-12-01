@@ -24,7 +24,7 @@ characters** share the world; drawing 31 gracefully replaces the oldest one (FIF
 | `app/worlds/` | World packages (Magical Garden, Underwater Adventure, Outer Space, Enchanted Forest). |
 | `customers/` | Customer edition template + a completed sample (Café). |
 | `docs/` | All guides: architecture, world creation, customization, camera/imaging, assets, deployment, commercial operations, testing, privacy. |
-| `tests/` | Automated test suite (`npm test` — 88 tests covering FIFO capacity, capture state machine, paper detection, homography, background removal, optimizer, config/i18n). |
+| `tests/` | Automated test suite (`npm test` — 98 tests covering FIFO capacity, capture state machine, paper detection, homography, background removal, optimizer, config/i18n). |
 | `tools/` | Dev server, precache generator, icon generator, release packager. |
 
 ## Quick start (2 minutes)
