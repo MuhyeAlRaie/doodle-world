@@ -1,0 +1,17 @@
+{
+  "supabaseUrl": "https://jcbzwevvvsccazqfrtox.supabase.co",
+  "supabaseAnonKey": "sb_publishable_CNwGdBXzNR-HTIO7l2GTGA_FT_P2EbZ",
+  "table": "doodle_uploads",
+  "channelPrefix": "doodle-world:",
+  "uploadPage": "upload.html",
+  "publicBaseUrl": null,
+  "pollIntervalMs": 6000,
+  "maxImageBytes": 1500000,
+  "mobile": {
+    "maxPhotoSide": 2400,
+    "backgroundRemoval": {
+      "engine": "lab"
+    }
+  },
+  "_notes": "Fill supabaseUrl (https://<project>.supabase.co) and supabaseAnonKey (Project Settings → API → anon / publishable key — public by design, protected by Row Level Security). Run supabase/setup.sql once in the Supabase SQL editor. publicBaseUrl: null = the address the screen is opened from (e.g. https://dw-app.vortigate.com/); set it only if phones must use a different address. mobile.backgroundRemoval.engine: 'lab' = built-in engine (fast, no download, default) | 'auto' = neural model when vendored (≈40 MB download on each phone). Drawings are deleted from Supabase as soon as the screen has saved them."
+}
