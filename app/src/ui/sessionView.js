@@ -1,0 +1,191 @@
+/**
+ * Doodle World — session view (client screen).
+ * Full-screen 3D world + a large QR code children scan with a phone +
+ * a small operator panel (connection status, character counter, clear, end).
+ */
+
+import { getConfig } from '../core/config.js';
+import { bi, t, currentLang } from '../core/i18n.js';
+import { on } from '../core/events.js';
+import { session } from '../core/session.js';
+import { el, icon, openModal, toast } from './components.js';
+import { qrSvg } from './qr.js';
+import { buildUploadUrl } from '../remote/protocol.js';
+import { isRemoteConfigured } from '../remote/remote.js';
+
+export function renderSessionView(app, { worldId, manifest, onExit }) {
+  const cfg = getConfig();
+  const offs = [];
+  const track = (off) => offs.push(off);
+  let worldName = manifest?.name || null;
+
+  // — World canvas —
+  const stage = el('div', { class: 'world-stage', id: 'world-stage', role: 'img', 'aria-label': t('a11y.worldCanvas') });
+
+  // Tap/click a character → it bounces.
+  stage.addEventListener('pointerdown', (e) => {
+    const r = stage.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    session.characters?.bounceAt(((e.clientX - r.left) / r.width) * 2 - 1, -(((e.clientY - r.top) / r.height) * 2 - 1));
+  });
+
+  // — QR card (what children see) —
+  const qrBox = el('div', { class: 'qr-box', 'aria-label': t('a11y.qrCode') });
+  const qrTitle = el('div', { class: 'qr-title' }, t('session.qrTitle'));
+  const qrSteps = el('div', { class: 'qr-steps' }, t('session.qrSteps'));
+  const qrWorld = el('div', { class: 'qr-world' });
+  const qrCard = el('div', { class: 'qr-card' }, qrTitle, qrBox, qrSteps, qrWorld);
+
+  const uploadUrl = () => buildUploadUrl({
+    base: cfg.remote.publicBaseUrl || window.location.href,
+    page: cfg.remote.uploadPage,
+    screenId: session.screenId,
+    worldId,
+    lang: currentLang(),
+    askName: cfg.experience.session?.askChildName !== false,
+  });
+
+  async function drawQr() {
+    qrBox.innerHTML = '';
+    qrWorld.textContent = worldName ? bi(worldName) : '';
+    if (!isRemoteConfigured(cfg.remote)) {
+      qrBox.classList.add('qr-missing');
+      qrBox.appendChild(el('p', {}, t('session.qrNotConfigured')));
+      return;
+    }
+    qrBox.classList.remove('qr-missing');
+    try {
+      const url = uploadUrl();
+      const svg = await qrSvg(url, { label: t('a11y.qrCode') });
+      qrBox.appendChild(svg);
+      qrBox.dataset.url = url;
+    } catch (err) {
+      qrBox.appendChild(el('p', {}, String(err?.message || err)));
+    }
+  }
+  drawQr();
+
+  // — Operator panel —
+  const statusPill = el('div', { class: 'status-pill', id: 'status-pill', role: 'status' });
+  const setStatus = (key, tone = 'busy') => {
+    statusPill.className = `status-pill ${tone}`;
+    statusPill.innerHTML = '';
+    statusPill.appendChild(icon(tone === 'error' ? 'alert' : tone === 'success' ? 'check' : 'wifi', 16));
+    statusPill.appendChild(el('span', {}, t(`remoteStatus.${key}`)));
+  };
+  setStatus(isRemoteConfigured(cfg.remote) ? 'connecting' : 'not-configured', isRemoteConfigured(cfg.remote) ? 'busy' : 'error');
+
+  const charCounter = el('div', { class: 'char-counter', id: 'char-counter' });
+  const setCount = (count) => {
+    charCounter.innerHTML = '';
+    charCounter.appendChild(icon('users', 16));
+    charCounter.appendChild(el('span', {}, t('session.characterCount', { count, max: cfg.capacity.maxActiveCharacters })));
+  };
+  setCount(0);
+
+  const confirm = (title, text, actionLabel, action) => {
+    const modal = openModal({
+      title,
+      content: el('div', { class: 'confirm-body' },
+        el('p', {}, text),
+        el('div', { class: 'btn-row' },
+          el('button', { class: 'btn btn-secondary', onclick: () => modal.close() }, t('common.cancel')),
+          el('button', { class: 'btn btn-danger', onclick: () => { modal.close(); action(); } }, actionLabel)
+        )
+      ),
+    });
+  };
+
+  const clearBtn = el('button', {
+    class: 'btn btn-secondary btn-sm',
+    onclick: () => confirm(t('session.clearWorld'), t('session.confirmClear'), t('session.clearWorld'), async () => {
+      await session.clearWorld();
+      toast(t('session.worldCleared'), { type: 'success' });
+    }),
+  }, icon('trash', 15), t('session.clearWorld'));
+
+  const endBtn = el('button', {
+    class: 'btn btn-danger btn-sm',
+    onclick: () => confirm(t('session.endSession'), t('session.confirmEnd'), t('session.endSession'), onExit),
+  }, icon('stop', 15), t('session.endSession'));
+
+  const panel = el('aside', { class: 'session-panel collapsed' },
+    el('div', { class: 'panel-card' },
+      el('div', { class: 'panel-label' }, t('session.controlPanel')),
+      statusPill,
+      charCounter,
+      el('div', { class: 'btn-col' }, clearBtn, endBtn)
+    )
+  );
+
+  // — Toolbar —
+  document.body.classList.add('in-session');
+  const fsBtn = el('button', { class: 'btn btn-secondary btn-sm', type: 'button' }, icon('world', 15), el('span', {}, t('session.fullscreen')));
+  const panelBtn = el('button', { class: 'btn btn-secondary btn-sm', type: 'button' }, icon('settings', 15), el('span', {}, t('session.showPanel')));
+  const qrBtn = el('button', { class: 'btn btn-secondary btn-sm', type: 'button' }, icon('phone', 15), el('span', {}, t('session.hideQr')));
+  const toolbar = el('div', { class: 'session-toolbar' }, qrBtn, panelBtn, fsBtn);
+
+  const isFs = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  const enterFs = () => {
+    const root = document.documentElement;
+    const req = root.requestFullscreen || root.webkitRequestFullscreen;
+    if (!req) return;
+    try { Promise.resolve(req.call(root)).catch(() => {}); } catch { /* not allowed */ }
+  };
+  const exitFs = () => {
+    const exit = document.exitFullscreen || document.webkitExitFullscreen;
+    if (!exit || !isFs()) return;
+    try { Promise.resolve(exit.call(document)).catch(() => {}); } catch { /* ignore */ }
+  };
+  const syncFsLabel = () => {
+    fsBtn.querySelector('span').textContent = isFs() ? t('session.exitFullscreen') : t('session.fullscreen');
+    window.dispatchEvent(new Event('resize'));
+  };
+  fsBtn.addEventListener('click', () => (isFs() ? exitFs() : enterFs()));
+  document.addEventListener('fullscreenchange', syncFsLabel);
+  document.addEventListener('webkitfullscreenchange', syncFsLabel);
+  track(() => {
+    document.removeEventListener('fullscreenchange', syncFsLabel);
+    document.removeEventListener('webkitfullscreenchange', syncFsLabel);
+  });
+
+  panelBtn.addEventListener('click', () => {
+    const collapsed = panel.classList.toggle('collapsed');
+    panelBtn.querySelector('span').textContent = collapsed ? t('session.showPanel') : t('session.hidePanel');
+  });
+  qrBtn.addEventListener('click', () => {
+    const hidden = qrCard.classList.toggle('hidden');
+    qrBtn.querySelector('span').textContent = hidden ? t('session.showQr') : t('session.hideQr');
+  });
+
+  app.appendChild(el('div', { class: 'session-layout' }, stage, qrCard, toolbar, panel));
+  enterFs();
+  requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+
+  // — Live updates —
+  const tones = { live: 'success', polling: 'success', connecting: 'busy', error: 'error', off: 'busy', 'not-configured': 'error' };
+  track(on('remote:status', ({ state }) => setStatus(state, tones[state] || 'busy')));
+  track(on('remote:receiving', () => { setStatus('receiving', 'busy'); qrCard.classList.add('pulse'); }));
+  track(on('remote:added', ({ name }) => {
+    setStatus('added', 'success');
+    qrCard.classList.remove('pulse');
+    toast(name ? t('session.arrived', { name }) : t('session.arrivedNoName'), { type: 'success' });
+    setTimeout(() => { if (session.inbox) setStatus(session.inbox.state, tones[session.inbox.state] || 'busy'); }, 2500);
+  }));
+  track(on('remote:rejected', () => { qrCard.classList.remove('pulse'); setStatus('rejected', 'error'); }));
+  track(on('characters:changed', ({ count }) => setCount(count)));
+  track(on('session:restored', ({ count }) => toast(t('session.restored', { count }), { type: 'info' })));
+  track(on('session:started', ({ worldName: wn }) => { worldName = wn; qrWorld.textContent = bi(wn); }));
+  track(on('remote:screenChanged', () => drawQr()));
+  track(on('i18n:changed', () => drawQr()));
+
+  const restorePage = () => {
+    document.body.classList.remove('in-session');
+    exitFs();
+  };
+  track(on('session:ended', () => { offs.forEach((off) => off()); restorePage(); }));
+
+  return {
+    cleanup: () => { offs.forEach((off) => off()); restorePage(); },
+  };
+}

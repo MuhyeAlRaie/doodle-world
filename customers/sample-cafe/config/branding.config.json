@@ -1,0 +1,19 @@
+{
+  "businessName": { "en": "Bloom Café", "ar": "مقهى بلوم" },
+  "logo": { "header": "assets/branding/logo.svg", "loading": "assets/branding/logo.svg" },
+  "colors": {
+    "primary": "#C0562B",
+    "accent": "#FFC93C",
+    "sunny": "#FFC93C",
+    "teal": "#2EC4B6",
+    "ink": "#2B1D14",
+    "paper": "#FFF9F2",
+    "deep": "#4A2E1D"
+  },
+  "typography": { "latin": "Baloo 2", "arabic": "Baloo Bhaijaan 2" },
+  "welcomeScreen": { "enabled": true, "style": "doodles" },
+  "loadingScreen": { "enabled": true, "style": "bouncing-doodles" },
+  "appIcon": "assets/icons/icon-512.png",
+  "poweredByVisible": true,
+  "_notes": "Warm café palette per the 'cafe' sector preset."
+}

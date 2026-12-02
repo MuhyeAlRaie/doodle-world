@@ -1,0 +1,13 @@
+{
+  "productName": "Doodle World",
+  "company": "Vortigate",
+  "edition": "standard",
+  "appVersion": "1.1.0",
+  "minSupportedWorldVersion": "1.0.0",
+  "tagline": {
+    "en": "Turn Every Child's Drawing Into a Living Adventure.",
+    "ar": "حوّل رسومات الأطفال إلى مغامرات تفاعلية تنبض بالحياة."
+  },
+  "poweredByVisible": true,
+  "_notes": "edition: 'standard' | 'custom-branded'. Both editions share ONE engine and ONE codebase; every difference is configuration."
+}

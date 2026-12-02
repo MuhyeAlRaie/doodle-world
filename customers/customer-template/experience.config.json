@@ -1,0 +1,17 @@
+{
+  "_template": "Copy values into app/config/experience.config.json for this customer.",
+  "defaultWorld": "magical-garden",
+  "enabledWorlds": ["magical-garden", "underwater-adventure", "outer-space", "enchanted-forest"],
+  "welcomeMessages": {
+    "en": "Welcome! Draw something on paper and watch it come to life!",
+    "ar": "أهلاً بك! ارسم شيئاً على الورق وشاهده ينبض بالحياة!"
+  },
+  "instructions": {
+    "en": "Scan the QR code with a phone, take a photo of your drawing and choose what it is.",
+    "ar": "امسح رمز QR بالهاتف، صوّر رسمتك واختر نوعها."
+  },
+  "session": { "askChildName": true, "showNameLabels": true },
+  "audio": { "enabled": true, "masterVolume": 0.7, "ambientEnabled": true, "sfxEnabled": true },
+  "visualEffects": { "spawnBurst": true, "quality": "auto" },
+  "sectorPreset": null
+}

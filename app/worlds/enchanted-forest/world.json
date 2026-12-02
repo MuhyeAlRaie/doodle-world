@@ -1,0 +1,242 @@
+{
+  "id": "enchanted-forest",
+  "version": "1.0.0",
+  "name": {
+    "ar": "الغابة المسحورة",
+    "en": "Enchanted Forest"
+  },
+  "description": {
+    "ar": "غابة قرمزية ساحرة ذات أشجار عالية وحشرات متوهجة وفطر مضيء وضباب خفيف — عالم القصص الخيالية.",
+    "en": "A twilight enchanted forest with tall trees, fireflies, glowing mushrooms and soft mist — a storytelling world."
+  },
+  "preview": "preview.webp",
+  "environment": {
+    "type": "procedural",
+    "builder": "forest"
+  },
+  "lighting": {
+    "background": "#1c2b3a",
+    "fog": {
+      "color": "#24354a",
+      "near": 9,
+      "far": 42
+    },
+    "ambient": {
+      "color": "#a9b8d0",
+      "intensity": 0.5
+    },
+    "hemisphere": {
+      "sky": "#3a5a7a",
+      "ground": "#1a2418",
+      "intensity": 0.4
+    },
+    "directional": {
+      "color": "#cfe0ff",
+      "intensity": 0.7,
+      "position": [
+        -6,
+        9,
+        4
+      ],
+      "shadows": true
+    }
+  },
+  "camera": {
+    "position": [
+      0,
+      4.0,
+      11.5
+    ],
+    "target": [
+      0,
+      1.5,
+      0
+    ],
+    "fov": 55
+  },
+  "spawnPoints": [
+    [
+      -3.0,
+      0,
+      -1.8
+    ],
+    [
+      3.0,
+      0,
+      -1.8
+    ],
+    [
+      0,
+      0,
+      -3.4
+    ],
+    [
+      -5.0,
+      0,
+      1.2
+    ],
+    [
+      5.0,
+      0,
+      1.2
+    ],
+    [
+      -1.5,
+      0,
+      2.4
+    ],
+    [
+      1.5,
+      0,
+      2.4
+    ]
+  ],
+  "boundaries": {
+    "min": [
+      -8,
+      0,
+      -5.5
+    ],
+    "max": [
+      8,
+      2.6,
+      5.5
+    ]
+  },
+  "characterScale": [
+    1.8,
+    1.8
+  ],
+  "movement": {
+    "profile": "hop",
+    "speed": 0.5,
+    "waypointPause": [
+      2,
+      5
+    ],
+    "verticalBob": {
+      "amplitude": 0.06,
+      "frequency": 1.2
+    }
+  },
+  "defaultCharacterType": "walker",
+  "characterTypes": [
+    {
+      "id": "walker",
+      "icon": "🧝",
+      "name": {
+        "ar": "يمشي في الغابة",
+        "en": "Walks in the forest"
+      },
+      "hint": {
+        "ar": "إنسان، أميرة، دب، ثعلب",
+        "en": "Person, princess, bear, fox"
+      },
+      "movement": {
+        "profile": "wander",
+        "speed": 0.5
+      }
+    },
+    {
+      "id": "hopper",
+      "icon": "🐸",
+      "name": {
+        "ar": "يقفز",
+        "en": "Hops"
+      },
+      "hint": {
+        "ar": "ضفدع، أرنب، سنجاب",
+        "en": "Frog, bunny, squirrel"
+      },
+      "movement": {
+        "profile": "hop",
+        "speed": 0.55,
+        "waypointPause": [
+          0.8,
+          2
+        ]
+      }
+    },
+    {
+      "id": "flyer",
+      "icon": "🧚",
+      "name": {
+        "ar": "يطير",
+        "en": "Flies"
+      },
+      "hint": {
+        "ar": "جنية، بومة، تنين، يراعة",
+        "en": "Fairy, owl, dragon, firefly"
+      },
+      "movement": {
+        "profile": "fly",
+        "speed": 0.9,
+        "verticalBob": {
+          "amplitude": 0.2,
+          "frequency": 2.8
+        }
+      },
+      "yRange": [
+        2.4,
+        4.2
+      ],
+      "scale": 0.85
+    },
+    {
+      "id": "plant",
+      "icon": "🍄",
+      "name": {
+        "ar": "ثابت في مكانه",
+        "en": "Stays in place"
+      },
+      "hint": {
+        "ar": "فطر، شجرة، بيت صغير",
+        "en": "Mushroom, tree, little house"
+      },
+      "movement": {
+        "profile": "sway",
+        "tilt": {
+          "amplitude": 3,
+          "frequency": 0.7
+        },
+        "verticalBob": {
+          "amplitude": 0,
+          "frequency": 1
+        }
+      },
+      "zRange": [
+        -5,
+        -2
+      ],
+      "scale": 1.15
+    }
+  ],
+  "animation": {
+    "profile": "storybook-idle",
+    "tilt": {
+      "amplitude": 3,
+      "frequency": 0.7
+    }
+  },
+  "audio": {
+    "ambient": {
+      "type": "synth",
+      "chord": [
+        174.61,
+        220.0,
+        261.63,
+        349.23
+      ],
+      "character": "mystic"
+    },
+    "volume": 0.35,
+    "sfx": true
+  },
+  "interactions": {
+    "clickCharacter": "bounce"
+  },
+  "assets": [],
+  "compatibility": {
+    "minAppVersion": "1.0.0"
+  }
+}

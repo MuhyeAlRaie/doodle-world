@@ -1,0 +1,230 @@
+{
+  "id": "outer-space",
+  "version": "1.0.0",
+  "name": {
+    "ar": "الفضاء الخارجي",
+    "en": "Outer Space"
+  },
+  "description": {
+    "ar": "مغامرة فضائية ملوّنة ذات نجوم وكواكب وسُدُم ونيازك — الشخصيات تطفو وتدور في مدارات.",
+    "en": "A colorful space adventure with stars, planets, nebulae and asteroids — characters float and orbit."
+  },
+  "preview": "preview.webp",
+  "environment": {
+    "type": "procedural",
+    "builder": "space"
+  },
+  "lighting": {
+    "background": "#0b0d2a",
+    "fog": null,
+    "ambient": {
+      "color": "#8a8fff",
+      "intensity": 0.55
+    },
+    "hemisphere": {
+      "sky": "#5b5fe9",
+      "ground": "#1a1030",
+      "intensity": 0.4
+    },
+    "directional": {
+      "color": "#ffffff",
+      "intensity": 1.0,
+      "position": [
+        -4,
+        8,
+        6
+      ],
+      "shadows": false
+    }
+  },
+  "camera": {
+    "position": [
+      0,
+      3.2,
+      12
+    ],
+    "target": [
+      0,
+      2.2,
+      0
+    ],
+    "fov": 58
+  },
+  "spawnPoints": [
+    [
+      -3.6,
+      2.0,
+      -1.4
+    ],
+    [
+      3.6,
+      2.4,
+      -1.4
+    ],
+    [
+      0,
+      1.6,
+      -3.0
+    ],
+    [
+      -5.6,
+      2.8,
+      1.0
+    ],
+    [
+      5.6,
+      1.8,
+      1.0
+    ],
+    [
+      -2.0,
+      3.0,
+      2.0
+    ],
+    [
+      2.0,
+      2.2,
+      2.0
+    ]
+  ],
+  "boundaries": {
+    "min": [
+      -8.5,
+      1.0,
+      -6
+    ],
+    "max": [
+      8.5,
+      4.8,
+      6
+    ]
+  },
+  "characterScale": [
+    1.8,
+    1.8
+  ],
+  "movement": {
+    "profile": "float",
+    "speed": 0.3,
+    "orbit": {
+      "radius": 2.6,
+      "speed": 0.22
+    },
+    "verticalBob": {
+      "amplitude": 0.14,
+      "frequency": 0.8
+    }
+  },
+  "defaultCharacterType": "floater",
+  "characterTypes": [
+    {
+      "id": "floater",
+      "icon": "🧑‍🚀",
+      "name": {
+        "ar": "يسبح في الفضاء",
+        "en": "Floats in space"
+      },
+      "hint": {
+        "ar": "رائد فضاء، كائن فضائي",
+        "en": "Astronaut, alien"
+      },
+      "movement": {
+        "profile": "float",
+        "orbit": {
+          "radius": 2.4,
+          "speed": 0.22
+        }
+      },
+      "yRange": [
+        1.6,
+        4.2
+      ]
+    },
+    {
+      "id": "rocket",
+      "icon": "🚀",
+      "name": {
+        "ar": "ينطلق بسرعة",
+        "en": "Zooms fast"
+      },
+      "hint": {
+        "ar": "صاروخ، صحن طائر، نيزك",
+        "en": "Rocket, UFO, comet"
+      },
+      "movement": {
+        "profile": "fly",
+        "speed": 1.8,
+        "waypointPause": [
+          0,
+          0.3
+        ],
+        "verticalBob": {
+          "amplitude": 0.08,
+          "frequency": 2.5
+        }
+      },
+      "yRange": [
+        1.4,
+        4.6
+      ],
+      "scale": 0.85
+    },
+    {
+      "id": "planet",
+      "icon": "🪐",
+      "name": {
+        "ar": "يدور في مكانه",
+        "en": "Spins in place"
+      },
+      "hint": {
+        "ar": "كوكب، نجمة، شمس، قمر",
+        "en": "Planet, star, sun, moon"
+      },
+      "movement": {
+        "profile": "sway",
+        "spin": 0.25,
+        "verticalBob": {
+          "amplitude": 0.12,
+          "frequency": 0.6
+        }
+      },
+      "yRange": [
+        3.0,
+        4.6
+      ],
+      "zRange": [
+        -6,
+        -3
+      ],
+      "scale": 1.2
+    }
+  ],
+  "animation": {
+    "profile": "gentle-rotation",
+    "tilt": {
+      "amplitude": 6,
+      "frequency": 0.5
+    }
+  },
+  "audio": {
+    "ambient": {
+      "type": "synth",
+      "chord": [
+        220.0,
+        277.18,
+        329.63,
+        415.3
+      ],
+      "character": "airy"
+    },
+    "volume": 0.35,
+    "sfx": true
+  },
+  "interactions": {
+    "clickCharacter": "bounce"
+  },
+  "assets": [],
+  "compatibility": {
+    "minAppVersion": "1.0.0"
+  }
+}

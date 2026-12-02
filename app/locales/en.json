@@ -1,0 +1,230 @@
+{
+  "common": {
+    "appName": "Doodle World",
+    "poweredBy": "Powered by Vortigate",
+    "loading": "Loading…",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "retry": "Try again",
+    "close": "Close",
+    "apply": "Apply",
+    "language": "Language",
+    "english": "English",
+    "arabic": "العربية"
+  },
+  "dashboard": {
+    "title": "Operator Dashboard",
+    "subtitle": "Select a world to begin the session",
+    "selectWorld": "Select a world",
+    "startSession": "Start session",
+    "settings": "Settings",
+    "offlineReady": "Offline ready",
+    "offlineChecking": "Checking offline readiness…",
+    "offlineNotReady": "Offline not ready",
+    "offlineRepair": "Repair offline files",
+    "characters": "Characters",
+    "capacity": "Capacity",
+    "sessionStatus": "Session",
+    "noSession": "No active session",
+    "active": "Active",
+    "noWorlds": "No worlds available. Check the worlds folder.",
+    "version": "Version"
+  },
+  "worldCard": {
+    "start": "Start",
+    "selected": "Selected"
+  },
+  "session": {
+    "endSession": "End session",
+    "confirmEnd": "End this session? Characters stay saved in this browser and come back next time.",
+    "backToDashboard": "Back to dashboard",
+    "sessionEnded": "Session ended. Characters are saved for next time.",
+    "characterCount": "{count} of {max} characters",
+    "worldPanel": "World",
+    "fullscreen": "Full screen",
+    "exitFullscreen": "Exit full screen",
+    "hidePanel": "Hide panel",
+    "showPanel": "Show panel",
+    "controlPanel": "Controls",
+    "qrTitle": "Scan me & send your drawing!",
+    "qrSteps": "1. Scan · 2. Photograph your drawing · 3. Choose what it is",
+    "qrNotConfigured": "Supabase is not set up yet — fill config/remote.config.json (see supabase/README.md).",
+    "hideQr": "Hide QR",
+    "showQr": "Show QR",
+    "clearWorld": "Clear characters",
+    "confirmClear": "Remove every character from this world? They are also deleted from this browser.",
+    "worldCleared": "All characters removed.",
+    "restored": "{count} saved characters are back in the world.",
+    "arrived": "{name} just joined the world!",
+    "arrivedNoName": "A new drawing just joined the world!"
+  },
+  "remoteStatus": {
+    "not-configured": "Phones: not set up",
+    "connecting": "Connecting…",
+    "live": "Ready for drawings",
+    "polling": "Ready (slow mode)",
+    "error": "No connection — retrying",
+    "off": "Not receiving",
+    "receiving": "Receiving a drawing…",
+    "added": "Drawing added!",
+    "rejected": "A drawing could not be used"
+  },
+  "mobile": {
+    "pageTitle": "Send your drawing",
+    "toWorld": "to {world}",
+    "step1": "Take a photo of your drawing",
+    "step1Hint": "Put the paper on a table and take the photo from straight above. Show the whole sheet.",
+    "takePhoto": "Take photo",
+    "pickPhoto": "Choose from gallery",
+    "processing": "Cutting out your drawing…",
+    "processingHint": "This happens on your phone — it takes a few seconds.",
+    "previewTitle": "Here is your character!",
+    "retake": "Take again",
+    "typeTitle": "What did you draw?",
+    "typeHint": "This decides where it lives and how it moves.",
+    "nameLabel": "Your name (optional)",
+    "namePlaceholder": "e.g. Sara",
+    "send": "Send to the world!",
+    "sending": "Sending…",
+    "chooseType": "Choose what you drew first",
+    "sentTitle": "Done! Look at the screen 👀",
+    "sentHint": "Your drawing is joining the world right now.",
+    "another": "Send another drawing",
+    "lowQuality": "Part of the paper may still show. You can send it anyway or take the photo again.",
+    "noPaper": "We used the whole photo. For a cleaner cut-out, show the whole sheet on a darker table.",
+    "empty": "We couldn't find a drawing in this photo. Try again with darker lines.",
+    "tooMany": "The screen is busy — wait a moment and try again.",
+    "unsupported": "This phone's browser is too old. Please update it or use another phone."
+  },
+  "settings": {
+    "title": "Settings",
+    "audio": "Audio",
+    "masterVolume": "Master volume",
+    "ambient": "Ambient sound",
+    "sfx": "Sound effects",
+    "experience": "Experience",
+    "askName": "Ask for the child's name on the phone",
+    "nameLabels": "Show name labels",
+    "spawnEffects": "Spawn sparkle effect",
+    "sectorPreset": "Sector preset",
+    "presetNone": "None (default)",
+    "applyPreset": "Apply preset",
+    "offline": "Offline & storage",
+    "storageUsed": "Storage used: {used} of {quota}",
+    "repairCache": "Repair offline files",
+    "about": "About",
+    "edition": "Edition",
+    "editionStandard": "Standard Edition",
+    "editionCustom": "Custom Branded Edition",
+    "capacityLocked": "Character capacity: 30 per world (locked product rule) — the oldest leaves when a new one arrives",
+    "diagnostics": "Diagnostics",
+    "exportLogs": "Export diagnostics",
+    "privacyNote": "Drawings pass through Supabase only for a few seconds: the screen saves them in this browser and deletes them from Supabase immediately.",
+    "connection": "Phones & QR code",
+    "screenCode": "Screen code",
+    "remoteOk": "Supabase is configured.",
+    "remoteMissing": "Supabase is not configured (config/remote.config.json).",
+    "newQr": "Generate a new QR code",
+    "confirmNewQr": "Create a new QR code? The old code (e.g. a printed one) will stop working.",
+    "newQrDone": "New QR code created.",
+    "savedCharacters": "Saved characters in this browser",
+    "savedCount": "{count} saved",
+    "clearSaved": "Delete all saved characters",
+    "confirmClearSaved": "Delete every saved character from all worlds in this browser?",
+    "savedCleared": "Saved characters deleted."
+  },
+  "pwa": {
+    "installHint": "Install Doodle World",
+    "installed": "Installed",
+    "onlineFirstVisit": "First visit: files are being cached for offline use.",
+    "offlineReadyFull": "All files ready — the experience runs without internet."
+  },
+  "errors": {
+    "PAPER_NOT_DETECTED": {
+      "title": "Paper edges not found",
+      "detail": "Photograph the whole sheet on a darker table, from straight above."
+    },
+    "POOR_LIGHTING": {
+      "title": "Too dark",
+      "detail": "Move to a brighter spot and take the photo again."
+    },
+    "BLURRY_IMAGE": {
+      "title": "Blurry photo",
+      "detail": "Hold the phone still and take the photo again."
+    },
+    "CROP_FAILED": {
+      "title": "Could not isolate the drawing",
+      "detail": "Use a plain, light paper and keep the drawing inside the frame."
+    },
+    "BG_REMOVAL_FAILED": {
+      "title": "Background removal failed",
+      "detail": "Take the photo again on a plain table."
+    },
+    "BG_REMOVAL_LOW_QUALITY": {
+      "title": "The cut-out may be incomplete",
+      "detail": "Check the preview — send it anyway or take the photo again."
+    },
+    "WEBP_FAILED_PNG_FALLBACK": {
+      "title": "Used PNG format",
+      "detail": "Efficient image encoding is unavailable — a PNG was used instead. The character was added successfully."
+    },
+    "IMAGE_TIMEOUT": {
+      "title": "Processing took too long",
+      "detail": "Try again. If it repeats, close other heavy programs."
+    },
+    "CHARACTER_CREATE_FAILED": {
+      "title": "Could not create the character",
+      "detail": "Nothing was lost — the world is unchanged. Please try again."
+    },
+    "RENDER_FAILED": {
+      "title": "Could not display the character",
+      "detail": "The world could not show the new character. Please try again."
+    },
+    "WORLD_ASSET_MISSING": {
+      "title": "World files missing",
+      "detail": "Some files of this world could not be found. Repair offline files or reinstall."
+    },
+    "WORLD_INVALID": {
+      "title": "World package invalid",
+      "detail": "This world's files failed validation. See the world creation guide."
+    },
+    "CACHE_CORRUPTED": {
+      "title": "Offline files corrupted",
+      "detail": "Click 'Repair offline files' to re-download everything for offline use."
+    },
+    "STORAGE_LOW": {
+      "title": "Storage nearly full",
+      "detail": "Free space on this computer to keep offline files working."
+    },
+    "OFFLINE_ASSET_MISSING": {
+      "title": "Missing offline files",
+      "detail": "Connect to the internet once and click 'Repair offline files'."
+    },
+    "UNKNOWN": {
+      "title": "Unexpected problem",
+      "detail": "An unexpected error occurred. The world is safe — please try again."
+    },
+    "REMOTE_NOT_CONFIGURED": {
+      "title": "Supabase not configured",
+      "detail": "Fill config/remote.config.json and run supabase/setup.sql."
+    },
+    "REMOTE_UNAVAILABLE": {
+      "title": "Cannot reach Supabase",
+      "detail": "Check the internet connection. The screen keeps retrying automatically."
+    },
+    "UPLOAD_FAILED": {
+      "title": "Sending failed",
+      "detail": "Check the phone's internet connection and try again."
+    },
+    "UPLOAD_INVALID": {
+      "title": "This link is not valid",
+      "detail": "Scan the QR code on the screen again."
+    }
+  },
+  "a11y": {
+    "worldCanvas": "3D world view",
+    "statusRegion": "Session status",
+    "settingsDialog": "Settings dialog",
+    "qrCode": "QR code to send a drawing from a phone"
+  }
+}

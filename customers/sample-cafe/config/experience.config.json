@@ -1,0 +1,17 @@
+{
+  "defaultWorld": "magical-garden",
+  "enabledWorlds": ["magical-garden", "enchanted-forest"],
+  "welcomeMessages": {
+    "en": "Welcome to Bloom Café! Draw your favorite treat and watch it come to life!",
+    "ar": "أهلاً بك في مقهى بلوم! ارسم مشروبك أو حلواك المفضل وشاهده ينبض بالحياة!"
+  },
+  "instructions": {
+    "en": "Scan the QR code with a phone, take a photo of your drawing and choose what it is.",
+    "ar": "امسح رمز QR بالهاتف، صوّر رسمتك واختر نوعها."
+  },
+  "session": { "askChildName": true, "showNameLabels": true },
+  "audio": { "enabled": true, "masterVolume": 0.55, "ambientEnabled": true, "sfxEnabled": true },
+  "visualEffects": { "spawnBurst": true, "quality": "auto" },
+  "sectorPreset": "cafe",
+  "_notes": "cafe preset: 8-minute experience hint, gentle interactions, warm ambient."
+}
