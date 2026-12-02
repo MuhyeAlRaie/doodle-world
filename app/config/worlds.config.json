@@ -1,9 +1,0 @@
-{
-  "worldsRoot": "worlds/",
-  "manifestFile": "world.json",
-  "validateOnLoad": true,
-  "previewMode": "carousel",
-  "preloadPolicy": "selected-only",
-  "defaultCharacterScale": 1.6,
-  "_notes": "worldsRoot points to world packages (see docs/WORLD_CREATION_GUIDE.md). validateOnLoad runs the world package validator before a world can be selected."
-}

@@ -1,8 +1,0 @@
-{
-  "maxActiveCharacters": 30,
-  "fifoReplacement": true,
-  "replacementPolicy": "successful-addition-order",
-  "removeBeforeAdd": false,
-  "locked": true,
-  "_notes": "COMMERCIAL PRODUCT RULE: 30 active characters maximum in BOTH editions. locked=true means the loader rejects any configuration that changes these values. removeBeforeAdd=false guarantees existing characters are only removed AFTER a new character has been processed and rendered successfully (spec §9.3)."
-}
