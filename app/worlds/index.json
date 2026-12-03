@@ -1,3 +1,10 @@
 {
-  "worlds": ["magical-garden", "underwater-adventure", "outer-space", "enchanted-forest"]
+  "worlds": [
+    "magical-garden",
+    "underwater-adventure",
+    "outer-space",
+    "enchanted-forest",
+    "candy-land",
+    "uno-cafe"
+  ]
 }

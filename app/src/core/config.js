@@ -11,6 +11,9 @@
  *   remote.config.json       — Supabase connection (phone → screen drawings)
  *   capacity.config.json     — LOCKED commercial rule (30 characters, FIFO)
  *   worlds.config.json       — world package root + validation policy
+ *
+ * Per-client overrides come from app/clients/<id>/client.json (see core/license.js):
+ * branding + experience are merged on top, the plan decides the worlds, capacity stays locked.
  */
 
 import { emit } from './events.js';
@@ -86,11 +89,15 @@ function applyPreset(exp, preset) {
   return seeded;
 }
 
-export async function loadConfigs({ settingsOverrides = null } = {}) {
+export async function loadConfigs({ settingsOverrides = null, client = null } = {}) {
   const keys = Object.keys(CONFIG_FILES);
   const values = await Promise.all(keys.map((k) => fetchJson(CONFIG_FILES[k])));
   const raw = Object.fromEntries(keys.map((k, i) => [k, values[i]]));
   validate(raw);
+
+  // Client overrides (app/clients/<id>/client.json → branding / experience). Never capacity.
+  if (client?.branding) raw.branding = deepMerge(raw.branding, client.branding);
+  if (client?.experience) raw.experience = deepMerge(raw.experience, client.experience);
 
   let experience = raw.experience;
   if (experience.sectorPreset && raw.presets?.presets) {
@@ -103,6 +110,9 @@ export async function loadConfigs({ settingsOverrides = null } = {}) {
     experience = deepMerge(experience, settingsOverrides.experience);
   }
 
+  // The client's plan decides which worlds exist on this screen (applied last — nothing overrides it).
+  if (client) experience = applyClientWorlds(experience, client);
+
   CONFIG = {
     product: raw.product,
     branding: raw.branding,
@@ -112,9 +122,27 @@ export async function loadConfigs({ settingsOverrides = null } = {}) {
     capacity: raw.capacity,
     worlds: raw.worlds,
     presets: raw.presets,
+    license: client ? {
+      clientId: client.id,
+      plan: client.plan,
+      demo: client.demo,
+      subscription: client.subscription,
+      contactUrl: client.contactUrl,
+      displayName: client.displayName,
+      requiresLogin: !!client.auth,
+    } : { clientId: null, plan: 'standard', demo: null, subscription: null, requiresLogin: false },
   };
   emit('config:loaded', CONFIG);
   return CONFIG;
+}
+
+/** Restrict worlds to the client's list (private-world = exactly one). */
+export function applyClientWorlds(experience, client) {
+  const exp = { ...experience };
+  if (Array.isArray(client.worlds) && client.worlds.length) exp.enabledWorlds = [...client.worlds];
+  const wanted = client.defaultWorld || exp.defaultWorld;
+  exp.defaultWorld = exp.enabledWorlds.includes(wanted) ? wanted : exp.enabledWorlds[0];
+  return exp;
 }
 
 export function getConfig() {

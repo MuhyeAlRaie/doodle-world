@@ -1,0 +1,23 @@
+{
+  "id": "demo",
+  "plan": "demo",
+  "displayName": {
+    "en": "Public demo",
+    "ar": "العرض التجريبي"
+  },
+  "worlds": [
+    "magical-garden",
+    "underwater-adventure",
+    "outer-space",
+    "enchanted-forest",
+    "candy-land",
+    "uno-cafe"
+  ],
+  "defaultWorld": "magical-garden",
+  "demo": {
+    "sessionMinutes": 5,
+    "maxDrawingsPerWorld": 2,
+    "ctaUrl": "https://doodleworld.vortigate.com/#contact"
+  },
+  "_notes": "Public demo opened by the marketing site's 'Launch Demo' button (https://dw-app.vortigate.com/?client=demo). No login. Each world session lasts demo.sessionMinutes and accepts demo.maxDrawingsPerWorld drawings; nothing is saved in the browser. List only PUBLIC worlds here — never a client's private world."
+}
