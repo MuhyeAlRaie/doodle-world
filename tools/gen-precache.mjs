@@ -12,8 +12,7 @@ import { fileURLToPath } from 'node:url';
 const appRoot = join(fileURLToPath(new URL('.', import.meta.url)), '..', 'app');
 
 const INCLUDE = /\.(html|js|mjs|css|json|webmanifest|webp|png|jpg|jpeg|svg|woff2?|ttf|ico|wav|mp3|ogg|webm|glb|gltf|bin)$/i;
-// clients/ = per-client licence files: fetched network-first by sw.js, never precached.
-const EXCLUDE_DIRS = new Set(['node_modules', '.git', 'tests', 'clients']);
+const EXCLUDE_DIRS = new Set(['node_modules', '.git', 'tests']);
 const WITH_MODELS = process.argv.includes('--with-models');
 const EXCLUDE_FILES = new Set(['precache.js', 'sw.js']); // sw.js caches itself implicitly; precache.js is fetched by sw via importScripts
 

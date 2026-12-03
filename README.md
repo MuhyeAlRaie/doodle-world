@@ -98,25 +98,8 @@ The capacity rule is enforced by code (`src/core/config.js` validates
 30). Customer configurations **cannot** override it — see
 `docs/CUSTOMIZATION_GUIDE.md`.
 
-## v1.2 — Clients, plans, demo & procedural worlds
-
-* **One deployment, many clients:** each client is `app/clients/<id>/client.json` and opens
-  `https://dw-app.vortigate.com/?client=<id>`. Plans: `demo` (5 min per world session,
-  2 drawings per world, nothing saved), `standard` (ready-made worlds, login, subscription
-  dates, 30 characters FIFO), `private-world` (one private world, login, dates, 30 FIFO).
-  Guide: [`docs/CLIENTS_AND_PLANS_GUIDE.md`](docs/CLIENTS_AND_PLANS_GUIDE.md).
-* **Launch Demo** on the marketing site → `?client=demo` (`app/clients/demo/client.json`).
-* **New worlds without code:** `npm run new-world -- <id> --en "…" --ar "…" --public` creates a
-  `recipe` world described entirely in `world.json`. Guide:
-  [`docs/PROCEDURAL_WORLD_GUIDE.md`](docs/PROCEDURAL_WORLD_GUIDE.md). Example: `candy-land`.
-* **Worlds from a stand-alone three.js HTML page:** `npm run new-world -- <id> --html worlds-source/<file>.html …`
-  runs the page unchanged as a world (builder `html-scene`, §9 of the guide). Example: `uno-cafe`.
-* Tools: `npm run new-client`, `npm run new-world`, `npm run hash-password`, `npm run check-clients`.
-
 ## Documentation
 
-0. `docs/CLIENTS_AND_PLANS_GUIDE.md` — **(AR)** clients, plans, subscriptions, passwords, demo.
-0. `docs/PROCEDURAL_WORLD_GUIDE.md` — **(AR)** adding procedural worlds with the recipe builder.
 1. `docs/ARCHITECTURE.md` — system design, module map, data flow, privacy model.
 2. `docs/WORLD_CREATION_GUIDE.md` — creating, exporting, packaging, validating and publishing new worlds (Blender/Maya/3ds Max/Unreal → GLB).
 3. `docs/CUSTOMIZATION_GUIDE.md` — the 4 customization levels, customer editions, sector presets.

@@ -34,10 +34,8 @@ async function fetchWorlds() {
   return worlds;
 }
 
-export function renderDashboard(app, opts) {
-  const { onStartSession, settings, onSettingsChanged, onSignOut = null, license = null } = opts;
+export function renderDashboard(app, { onStartSession, settings, onSettingsChanged }) {
   const cfg = getConfig();
-  const plan = cfg.license?.plan || 'standard';
   const offs = [
     on('i18n:changed', () => rerender()),
     on('readiness:changed', () => updateReadinessChip()),
@@ -94,8 +92,7 @@ export function renderDashboard(app, opts) {
     el('div', { class: 'dash-header-actions' },
       readinessChip,
       langToggle,
-      el('button', { class: 'btn btn-ghost', onclick: () => openSettings() }, icon('settings'), t('dashboard.settings')),
-      onSignOut ? el('button', { class: 'btn btn-ghost', onclick: () => onSignOut() }, icon('stop', 16), t('license.signOut')) : null
+      el('button', { class: 'btn btn-ghost', onclick: () => openSettings() }, icon('settings'), t('dashboard.settings'))
     )
   );
 
@@ -105,25 +102,9 @@ export function renderDashboard(app, opts) {
     statusChip({ tone: 'neutral', icon: 'globe', label: `${t('dashboard.version')} ${cfg.product.appVersion}` }),
     statusChip({
       tone: 'neutral', icon: 'shield',
-      label: t(`license.plan.${plan}`),
-    }),
-    plan !== 'demo' && cfg.license?.subscription
-      ? statusChip({
-          tone: license?.daysLeft != null && license.daysLeft <= 14 ? 'warn' : 'neutral',
-          icon: 'check',
-          label: t('license.validUntil', { end: cfg.license.subscription.end, days: license?.daysLeft ?? '—' }),
-        })
-      : null
+      label: cfg.product.edition === 'custom-branded' ? t('settings.editionCustom') : t('settings.editionStandard'),
+    })
   );
-
-  // — Demo banner —
-  const demoBanner = plan === 'demo' && cfg.license.demo
-    ? el('div', { class: 'demo-banner', role: 'note' },
-        icon('zap', 18),
-        el('span', {}, t('demo.banner', { minutes: cfg.license.demo.sessionMinutes, max: cfg.license.demo.maxDrawingsPerWorld })),
-        el('a', { class: 'btn btn-primary btn-sm', href: cfg.license.demo.ctaUrl, target: '_blank', rel: 'noopener' }, t('demo.getFull'))
-      )
-    : null;
 
   // — World cards —
   const grid = el('div', { class: 'world-grid', id: 'world-grid' });
@@ -134,7 +115,7 @@ export function renderDashboard(app, opts) {
 
   function rerender() {
     const scroll = window.scrollY;
-    renderDashboard(app, opts);
+    renderDashboard(app, { onStartSession, settings, onSettingsChanged });
     window.scrollTo(0, scroll);
   }
 
@@ -184,7 +165,6 @@ export function renderDashboard(app, opts) {
   }
 
   app.appendChild(header);
-  if (demoBanner) app.appendChild(demoBanner);
   app.appendChild(strip);
   app.appendChild(section);
   app.appendChild(el('footer', { class: 'dash-footer' },

@@ -8,7 +8,7 @@
  * → clients notified. Customer configurations are never touched by updates.
  */
 
-const APP_VERSION = 'v1.2.0';
+const APP_VERSION = 'v1.1.0';
 const CACHE_NAME = `doodle-world-${APP_VERSION}`;
 const PRECACHE_URL = 'precache.js';
 
@@ -56,22 +56,6 @@ self.addEventListener('fetch', (event) => {
   const precached = self.PRECACHE_URLS.includes(url.pathname.replace(/^\.?\//, '') ) ||
                     self.PRECACHE_URLS.includes(url.href) ||
                     self.PRECACHE_URLS.includes('./' + url.pathname.split('/').pop());
-
-  // Client files (subscription dates, passwords): network-first so changes apply at once,
-  // cached copy only when offline.
-  if (url.pathname.includes('/clients/')) {
-    event.respondWith((async () => {
-      const cache = await caches.open(CACHE_NAME);
-      try {
-        const fresh = await fetch(req, { cache: 'no-store' });
-        if (fresh.ok) cache.put(req, fresh.clone());
-        return fresh;
-      } catch {
-        return (await cache.match(req)) || new Response('Offline', { status: 503 });
-      }
-    })());
-    return;
-  }
 
   // Precached shell assets: cache-first (deterministic offline).
   if (precached) {

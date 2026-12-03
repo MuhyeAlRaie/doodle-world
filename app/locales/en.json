@@ -226,38 +226,5 @@
     "statusRegion": "Session status",
     "settingsDialog": "Settings dialog",
     "qrCode": "QR code to send a drawing from a phone"
-  },
-  "license": {
-    "loginTitle": "Sign in",
-    "loginHint": "Enter the username and password you received from Vortigate.",
-    "username": "Username",
-    "password": "Password",
-    "loginButton": "Sign in",
-    "loginFailed": "Wrong username or password.",
-    "signOut": "Sign out",
-    "expiredTitle": "Subscription ended",
-    "expiredText": "This screen's subscription ended on {end}. Contact us to renew and your worlds and saved drawings come back right away.",
-    "not-startedTitle": "Subscription not started yet",
-    "not-startedText": "This subscription starts on {start}. Please come back then or contact us.",
-    "suspendedTitle": "Account paused",
-    "suspendedText": "This account is paused. Please contact us.",
-    "contactUs": "Contact us",
-    "validUntil": "Valid until {end} · {days} days left",
-    "plan": {
-      "demo": "Demo",
-      "standard": "Ready-made worlds",
-      "private-world": "Private world"
-    }
-  },
-  "demo": {
-    "banner": "Demo mode — each world runs for {minutes} minutes and accepts up to {max} drawings.",
-    "badge": "Demo",
-    "drawingsUsed": "{count}/{max} drawings",
-    "limitReached": "Demo limit reached: {max} drawings in this world. Try another world or get the full version!",
-    "endedTitle": "Demo time is over",
-    "endedText": "That was {minutes} minutes of Doodle World. Try another world, or talk to us about the full version for your venue.",
-    "tryAnother": "Try another world",
-    "getFull": "Get the full version",
-    "sessionEnded": "Demo session ended."
   }
 }

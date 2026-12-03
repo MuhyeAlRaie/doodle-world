@@ -24,8 +24,6 @@ jobs:
           node-version: 20
       - name: Run tests
         run: npm test
-      - name: Check client files (plans, dates, private worlds)
-        run: npm run check-clients
       # Optional neural background removal (IMG.LY isnet_quint8). Enable with the repository
       # variable VENDOR_IMGLY=true — see docs/ML_BACKGROUND_REMOVAL.md (AGPL-3.0 license!).
       - name: Vendor neural model (optional)

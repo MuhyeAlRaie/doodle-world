@@ -4,9 +4,7 @@
     "magical-garden",
     "underwater-adventure",
     "outer-space",
-    "enchanted-forest",
-    "candy-land",
-    "uno-cafe"
+    "enchanted-forest"
   ],
   "welcomeMessages": {
     "en": "Welcome! Draw something, scan the code and watch it come to life!",

@@ -1,6 +1,6 @@
 {
   "name": "doodle-world",
-  "version": "1.2.0",
+  "version": "1.1.0",
   "description": "Doodle World by Vortigate \u2014 children send drawings from a phone (QR code) to living characters inside interactive 3D worlds. Static PWA + Supabase relay.",
   "private": true,
   "type": "module",
@@ -13,11 +13,7 @@
     "zip": "node tools/gen-precache.mjs && node tools/zip-release.mjs",
     "vendor:imgly": "node tools/vendor-imgly.mjs",
     "precache:gen:models": "node tools/gen-precache.mjs --with-models",
-    "vendor:supabase": "node tools/vendor-supabase.mjs",
-    "new-client": "node tools/new-client.mjs",
-    "new-world": "node tools/new-world.mjs",
-    "hash-password": "node tools/hash-password.mjs",
-    "check-clients": "node tools/check-clients.mjs"
+    "vendor:supabase": "node tools/vendor-supabase.mjs"
   },
   "engines": {
     "node": ">=18"

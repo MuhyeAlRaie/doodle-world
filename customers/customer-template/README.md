@@ -1,7 +1,3 @@
-> **v1.2:** regular clients are now added as `app/clients/<id>/client.json` on the shared
-> deployment — see `docs/CLIENTS_AND_PLANS_GUIDE.md`. Use this template only for a client
-> that gets a completely separate deployment on its own domain.
-
 # Customer Edition Template
 
 Copy this folder for every new customer (see `docs/CUSTOMIZATION_GUIDE.md`):
