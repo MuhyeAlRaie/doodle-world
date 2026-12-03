@@ -1,0 +1,225 @@
+{
+  "id": "uno-cafe",
+  "version": "1.0.0",
+  "name": {
+    "ar": "مقهى أونو لاونج",
+    "en": "UNO Cafe Lounge"
+  },
+  "description": {
+    "ar": "مبنى مقهى أونو لاونج — رسومات الأطفال تلعب في الساحة أمام المقهى.",
+    "en": "The UNO Cafe Lounge building — children's drawings come to play on the front terrace."
+  },
+  "preview": "preview.webp",
+  "environment": {
+    "type": "procedural",
+    "builder": "html-scene",
+    "file": "scene.html",
+    "useSceneCamera": true
+  },
+  "lighting": {
+    "background": "#d9e9f5",
+    "fog": null,
+    "ambient": false,
+    "directional": false,
+    "_notes": "html-scene: the lights, sky and fog come from scene.html. ambient/directional=false so the engine adds no extra lights."
+  },
+  "camera": {
+    "position": [
+      0,
+      4.4,
+      11.5
+    ],
+    "target": [
+      0,
+      1.3,
+      0
+    ],
+    "fov": 55
+  },
+  "spawnPoints": [
+    [
+      -6,
+      0,
+      7.5
+    ],
+    [
+      -2,
+      0,
+      7.5
+    ],
+    [
+      2,
+      0,
+      8
+    ],
+    [
+      -7,
+      0,
+      10.5
+    ],
+    [
+      -3.5,
+      0,
+      11
+    ],
+    [
+      0.5,
+      0,
+      10.5
+    ],
+    [
+      3.5,
+      0,
+      11.5
+    ]
+  ],
+  "boundaries": {
+    "min": [
+      -9,
+      0,
+      6
+    ],
+    "max": [
+      5,
+      3.5,
+      13
+    ]
+  },
+  "characterScale": [
+    2.4,
+    2.4
+  ],
+  "movement": {
+    "profile": "wander",
+    "speed": 0.55,
+    "waypointPause": [
+      1,
+      3
+    ],
+    "verticalBob": {
+      "amplitude": 0.05,
+      "frequency": 1.6
+    }
+  },
+  "defaultCharacterType": "walker",
+  "characterTypes": [
+    {
+      "id": "walker",
+      "icon": "🚶",
+      "name": {
+        "ar": "يمشي على الأرض",
+        "en": "Walks on the ground"
+      },
+      "hint": {
+        "ar": "إنسان، قطة، كلب، روبوت",
+        "en": "Person, cat, dog, robot"
+      },
+      "movement": {
+        "profile": "wander",
+        "speed": 0.55
+      }
+    },
+    {
+      "id": "hopper",
+      "icon": "🐰",
+      "name": {
+        "ar": "يقفز",
+        "en": "Hops"
+      },
+      "hint": {
+        "ar": "أرنب، ضفدع، كنغر",
+        "en": "Bunny, frog, kangaroo"
+      },
+      "movement": {
+        "profile": "hop",
+        "speed": 0.6,
+        "waypointPause": [
+          0.6,
+          1.6
+        ]
+      }
+    },
+    {
+      "id": "flyer",
+      "icon": "🦋",
+      "name": {
+        "ar": "يطير في السماء",
+        "en": "Flies in the sky"
+      },
+      "hint": {
+        "ar": "فراشة، عصفور، طائرة، نحلة",
+        "en": "Butterfly, bird, plane, bee"
+      },
+      "movement": {
+        "profile": "fly",
+        "speed": 1.1,
+        "verticalBob": {
+          "amplitude": 0.18,
+          "frequency": 3.4
+        }
+      },
+      "yRange": [
+        2.6,
+        4.2
+      ],
+      "scale": 0.8
+    },
+    {
+      "id": "plant",
+      "icon": "🌷",
+      "name": {
+        "ar": "ثابت في مكانه",
+        "en": "Stays in place"
+      },
+      "hint": {
+        "ar": "زهرة، شجرة، بيت، قلعة",
+        "en": "Flower, tree, house, castle"
+      },
+      "movement": {
+        "profile": "sway",
+        "tilt": {
+          "amplitude": 4,
+          "frequency": 0.9
+        },
+        "verticalBob": {
+          "amplitude": 0,
+          "frequency": 1
+        }
+      },
+      "zRange": [
+        6,
+        7
+      ],
+      "scale": 1.15
+    }
+  ],
+  "animation": {
+    "profile": "gentle-idle",
+    "tilt": {
+      "amplitude": 3,
+      "frequency": 0.9
+    }
+  },
+  "audio": {
+    "ambient": {
+      "type": "synth",
+      "chord": [
+        261.63,
+        329.63,
+        392,
+        493.88
+      ],
+      "character": "warm"
+    },
+    "volume": 0.35,
+    "sfx": true
+  },
+  "interactions": {
+    "clickCharacter": "bounce"
+  },
+  "assets": [],
+  "compatibility": {
+    "minAppVersion": "1.0.0"
+  },
+  "_notes": "UNO Cafe: characters play on the paved apron in front of the building (x -9..5, z 6..13), away from the outdoor tables and the car on the right."
+}

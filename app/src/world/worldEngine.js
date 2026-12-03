@@ -116,6 +116,15 @@ export class WorldEngine {
       if (!builder) throw new Error(`Unknown procedural builder: ${env.builder}`);
       const built = await builder(this.worldGroup, manifest, { THREE, renderer: this.renderer });
       this.worldUpdate = built?.update || null;
+      // A builder may bring its own camera (html-scene worlds use the page's camera).
+      if (built?.camera) {
+        const c = built.camera;
+        if (c.fov) this.camera.fov = c.fov;
+        if (c.far) this.camera.far = Math.max(this.camera.far, c.far);
+        this.camera.position.set(c.position[0], c.position[1], c.position[2]);
+        this.camera.lookAt(new THREE.Vector3(...c.target));
+        this.camera.updateProjectionMatrix();
+      }
       this.worldDisposables.push(...(built?.disposables || []));
     }
 

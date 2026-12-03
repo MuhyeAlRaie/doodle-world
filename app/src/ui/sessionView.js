@@ -45,8 +45,15 @@ export function renderSessionView(app, { worldId, manifest, onExit }) {
     askName: cfg.experience.session?.askChildName !== false,
   });
 
+  let demoLimitReached = false;
+
   async function drawQr() {
     qrBox.innerHTML = '';
+    if (demoLimitReached) {
+      qrBox.classList.add('qr-missing', 'qr-demo-limit');
+      qrBox.appendChild(el('p', {}, t('demo.limitReached', { max: cfg.license.demo.maxDrawingsPerWorld })));
+      return;
+    }
     qrWorld.textContent = worldName ? bi(worldName) : '';
     if (!isRemoteConfigured(cfg.remote)) {
       qrBox.classList.add('qr-missing');
@@ -125,6 +132,31 @@ export function renderSessionView(app, { worldId, manifest, onExit }) {
   const qrBtn = el('button', { class: 'btn btn-secondary btn-sm', type: 'button' }, icon('phone', 15), el('span', {}, t('session.hideQr')));
   const toolbar = el('div', { class: 'session-toolbar' }, qrBtn, panelBtn, fsBtn);
 
+  // — Demo badge (time left + drawings used) —
+  let demoBadge = null;
+  if (cfg.license?.plan === 'demo' && cfg.license.demo) {
+    const timeEl = el('strong', {}, '');
+    const countEl = el('span', {}, '');
+    demoBadge = el('div', { class: 'demo-badge', role: 'status' }, icon('zap', 15), el('span', {}, t('demo.badge')), timeEl, countEl);
+    let endsAt = Date.now() + cfg.license.demo.sessionMinutes * 60000;
+    let count = 0;
+    const max = cfg.license.demo.maxDrawingsPerWorld;
+    const paint = () => {
+      const left = Math.max(0, Math.round((endsAt - Date.now()) / 1000));
+      timeEl.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+      countEl.textContent = t('demo.drawingsUsed', { count, max });
+      demoBadge.classList.toggle('ending', left <= 60);
+    };
+    paint();
+    const tick = setInterval(paint, 1000);
+    track(() => clearInterval(tick));
+    track(on('demo:started', (d) => { endsAt = d.endsAt; count = d.count; paint(); }));
+    track(on('demo:count', (d) => { count = d.count; paint(); }));
+    track(on('demo:limit', () => {
+      if (!demoLimitReached) { demoLimitReached = true; drawQr(); toast(t('demo.limitReached', { max }), { type: 'warn' }); }
+    }));
+  }
+
   const isFs = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
   const enterFs = () => {
     const root = document.documentElement;
@@ -158,7 +190,7 @@ export function renderSessionView(app, { worldId, manifest, onExit }) {
     qrBtn.querySelector('span').textContent = hidden ? t('session.showQr') : t('session.hideQr');
   });
 
-  app.appendChild(el('div', { class: 'session-layout' }, stage, qrCard, toolbar, panel));
+  app.appendChild(el('div', { class: 'session-layout' }, stage, qrCard, toolbar, panel, demoBadge));
   enterFs();
   requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
 

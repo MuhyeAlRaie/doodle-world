@@ -1,0 +1,17 @@
+{
+  "id": "CLIENT-ID",
+  "plan": "private-world",
+  "active": true,
+  "displayName": { "en": "Client name", "ar": "اسم العميل" },
+  "subscription": { "start": "2026-12-01", "end": "2027-11-30" },
+  "auth": {
+    "username": "client-username",
+    "passwordSha256": "RUN: npm run hash-password -- CLIENT-ID 'the-password'"
+  },
+  "worlds": ["CLIENT-WORLD-ID"],
+  "contactUrl": "https://doodleworld.vortigate.com/#contact",
+  "branding": {
+    "businessName": { "en": "Client name", "ar": "اسم العميل" }
+  },
+  "_notes": "TEMPLATE. Plan 'private-world' = exactly ONE world made for this client (npm run new-world -- <world-id> ...), 30 characters (the 31st replaces the oldest), login + subscription dates. Do not add the private world to clients/demo or to other clients."
+}
