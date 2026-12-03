@@ -164,6 +164,8 @@ git add -A && git commit -m "Add world <world-id>" && git push
 
 ## 9. عالم من ملف HTML جاهز (مثل `uno-cafe.html`)
 
+> للطريقة اليدوية خطوة بخطوة (بدون أداة): [`MANUAL_HTML_WORLD_GUIDE.md`](MANUAL_HTML_WORLD_GUIDE.md)
+
 إذا عندك مشهد Three.js كامل في ملف HTML واحد (يفتح في المتصفح ويعرض العالم)، تقدر تحوّله لعالم في التطبيق **كما هو بدون أي تعديل على الملف**.
 
 ### الخطوات
