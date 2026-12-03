@@ -1,0 +1,21 @@
+{
+  "id": "CLIENT-ID",
+  "plan": "standard",
+  "active": true,
+  "displayName": { "en": "Client name", "ar": "اسم العميل" },
+  "subscription": { "start": "2026-12-01", "end": "2027-11-30" },
+  "auth": {
+    "username": "client-username",
+    "passwordSha256": "RUN: npm run hash-password -- CLIENT-ID 'the-password'"
+  },
+  "worlds": ["magical-garden", "underwater-adventure", "outer-space", "enchanted-forest", "candy-land"],
+  "defaultWorld": "magical-garden",
+  "contactUrl": "https://doodleworld.vortigate.com/#contact",
+  "branding": {
+    "businessName": { "en": "Client name", "ar": "اسم العميل" }
+  },
+  "experience": {
+    "sectorPreset": null
+  },
+  "_notes": "TEMPLATE (folders starting with _ can never be opened). Easiest: npm run new-client -- <id> --plan standard ... (docs/CLIENTS_AND_PLANS_GUIDE.md). Plan 'standard' = the ready-made worlds, 30 characters per world (the 31st replaces the oldest), login + subscription dates. 'branding' and 'experience' are optional overrides of app/config/*.json for this client only."
+}

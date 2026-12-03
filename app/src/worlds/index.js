@@ -10,8 +10,11 @@ import { buildGarden } from './garden.js';
 import { buildUnderwater } from './underwater.js';
 import { buildSpace } from './space.js';
 import { buildForest } from './forest.js';
+import { buildRecipe } from './recipe.js';
 
 registerBuilder('garden', buildGarden);
 registerBuilder('underwater', buildUnderwater);
 registerBuilder('space', buildSpace);
 registerBuilder('forest', buildForest);
+// v1.2: generic data-driven builder — new worlds need only a world.json (docs/PROCEDURAL_WORLD_GUIDE.md).
+registerBuilder('recipe', buildRecipe);

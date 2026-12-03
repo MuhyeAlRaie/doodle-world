@@ -21,6 +21,7 @@ import { loadWorldManifest } from '../world/worldLoader.js';
 import * as store from './characterStore.js';
 import { Inbox } from '../remote/inbox.js';
 import { isRemoteConfigured, getScreenId } from '../remote/remote.js';
+import { demoAllows } from './license.js';
 import '../worlds/index.js'; // register procedural builders
 
 export class SessionManager {
@@ -31,8 +32,11 @@ export class SessionManager {
     this.active = false;
     this.worldId = null;
     this.manifest = null;
+    this.demo = null; // demo plan only: { max, count, endsAt, timer }
     this._unsubs = [];
   }
+
+  get isDemo() { return !!this.demo; }
 
   init() { /* kept for boot-order compatibility */ }
 
@@ -65,9 +69,25 @@ export class SessionManager {
     this.active = true;
     emit('session:started', { worldId, worldName: manifest.name });
 
-    await this._restoreSaved();
+    // DEMO plan: a fresh, empty world for N minutes and at most M drawings. Nothing is saved
+    // in this browser (and the saved characters of a real client on this PC are never touched).
+    const demoCfg = cfg.license?.plan === 'demo' ? cfg.license.demo : null;
+    if (demoCfg) {
+      const ms = demoCfg.sessionMinutes * 60000;
+      this.demo = { max: demoCfg.maxDrawingsPerWorld, count: 0, endsAt: Date.now() + ms, timer: null };
+      this.demo.timer = setTimeout(() => this._demoTimeUp(), ms);
+      emit('demo:started', { endsAt: this.demo.endsAt, max: this.demo.max, count: 0 });
+    } else {
+      await this._restoreSaved();
+    }
     await this._openInbox();
     return manifest;
+  }
+
+  _demoTimeUp() {
+    if (!this.active || !this.demo) return;
+    logDiagnostic('info', 'session', 'Demo session time is up');
+    emit('demo:timeUp', { worldId: this.worldId });
   }
 
   async _restoreSaved() {
@@ -130,15 +150,23 @@ export class SessionManager {
   async receiveDrawing({ id, type, name, blob }) {
     if (!this.active) throw new Error('no active session');
     const cfg = getConfig();
+
+    if (this.demo && !demoAllows(this.demo.count, this.demo.max)) {
+      emit('demo:limit', { count: this.demo.count, max: this.demo.max });
+      throw new Error('demo drawing limit reached');
+    }
+
     const record = { id, worldId: this.worldId, type, name: cfg.experience.session?.storeNames === false ? null : name, blob, createdAt: Date.now() };
 
     let saved = false;
-    try {
-      await store.saveCharacter(record);
-      saved = true;
-    } catch (err) {
-      // Still show it — it just won't survive a reload.
-      handleError(new DoodleError(ErrorCode.STORAGE_LOW, { details: String(err?.message || err) }), { area: 'store' });
+    if (!this.demo) {
+      try {
+        await store.saveCharacter(record);
+        saved = true;
+      } catch (err) {
+        // Still show it — it just won't survive a reload.
+        handleError(new DoodleError(ErrorCode.STORAGE_LOW, { details: String(err?.message || err) }), { area: 'store' });
+      }
     }
 
     try {
@@ -152,6 +180,11 @@ export class SessionManager {
       if (!duplicate) {
         audio.playSfx('success');
         emit('remote:added', { id, name, type });
+        if (this.demo) {
+          this.demo.count++;
+          emit('demo:count', { count: this.demo.count, max: this.demo.max });
+          if (!demoAllows(this.demo.count, this.demo.max)) emit('demo:limit', { count: this.demo.count, max: this.demo.max });
+        }
       }
       logDiagnostic('info', 'session', `Character ${id} added from phone (${type || 'default'}, ${Math.round(blob.size / 1024)} KB, saved=${saved})`);
     } catch (err) {
@@ -165,13 +198,17 @@ export class SessionManager {
   /** Operator: remove every character of this world (screen + saved copies). */
   async clearWorld() {
     this.characters?.clearAll();
-    try { await store.clearWorld(this.worldId); } catch (err) { handleError(err, { area: 'store' }); }
+    if (!this.demo) {
+      try { await store.clearWorld(this.worldId); } catch (err) { handleError(err, { area: 'store' }); }
+    }
     emit('session:cleared', {});
   }
 
   /** End session: stop receiving, free GPU memory. Saved characters stay for next time. */
   async endSession() {
     this.active = false;
+    if (this.demo?.timer) clearTimeout(this.demo.timer);
+    this.demo = null;
     await this.inbox?.stop();
     this.inbox = null;
     this.characters?.dispose();
