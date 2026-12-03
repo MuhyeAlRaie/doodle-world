@@ -1,6 +1,7 @@
 {
   "id": "demo",
   "plan": "demo",
+<<<<<<< HEAD
   "displayName": {
     "en": "Public demo",
     "ar": "العرض التجريبي"
@@ -13,6 +14,10 @@
     "candy-land",
     "uno-cafe"
   ],
+=======
+  "displayName": { "en": "Public demo", "ar": "العرض التجريبي" },
+  "worlds": ["magical-garden", "underwater-adventure", "outer-space", "enchanted-forest", "candy-land"],
+>>>>>>> 1149a2ac325a99b581d0d044c8d8066cf8540f0a
   "defaultWorld": "magical-garden",
   "demo": {
     "sessionMinutes": 5,

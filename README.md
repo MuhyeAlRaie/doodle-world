@@ -109,8 +109,11 @@ The capacity rule is enforced by code (`src/core/config.js` validates
 * **New worlds without code:** `npm run new-world -- <id> --en "…" --ar "…" --public` creates a
   `recipe` world described entirely in `world.json`. Guide:
   [`docs/PROCEDURAL_WORLD_GUIDE.md`](docs/PROCEDURAL_WORLD_GUIDE.md). Example: `candy-land`.
+<<<<<<< HEAD
 * **Worlds from a stand-alone three.js HTML page:** `npm run new-world -- <id> --html worlds-source/<file>.html …`
   runs the page unchanged as a world (builder `html-scene`, §9 of the guide). Example: `uno-cafe`.
+=======
+>>>>>>> 1149a2ac325a99b581d0d044c8d8066cf8540f0a
 * Tools: `npm run new-client`, `npm run new-world`, `npm run hash-password`, `npm run check-clients`.
 
 ## Documentation

@@ -11,7 +11,10 @@ import { buildUnderwater } from './underwater.js';
 import { buildSpace } from './space.js';
 import { buildForest } from './forest.js';
 import { buildRecipe } from './recipe.js';
+<<<<<<< HEAD
 import { buildHtmlScene } from './htmlScene.js';
+=======
+>>>>>>> 1149a2ac325a99b581d0d044c8d8066cf8540f0a
 
 registerBuilder('garden', buildGarden);
 registerBuilder('underwater', buildUnderwater);
@@ -19,5 +22,8 @@ registerBuilder('space', buildSpace);
 registerBuilder('forest', buildForest);
 // v1.2: generic data-driven builder — new worlds need only a world.json (docs/PROCEDURAL_WORLD_GUIDE.md).
 registerBuilder('recipe', buildRecipe);
+<<<<<<< HEAD
 // v1.2: a stand-alone three.js HTML page used as a world (docs/PROCEDURAL_WORLD_GUIDE.md §9).
 registerBuilder('html-scene', buildHtmlScene);
+=======
+>>>>>>> 1149a2ac325a99b581d0d044c8d8066cf8540f0a

@@ -5,8 +5,12 @@
     "underwater-adventure",
     "outer-space",
     "enchanted-forest",
+<<<<<<< HEAD
     "candy-land",
     "uno-cafe"
+=======
+    "candy-land"
+>>>>>>> 1149a2ac325a99b581d0d044c8d8066cf8540f0a
   ],
   "welcomeMessages": {
     "en": "Welcome! Draw something, scan the code and watch it come to life!",
