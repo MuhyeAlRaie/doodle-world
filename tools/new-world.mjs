@@ -9,10 +9,7 @@
  *   --public            add it to the ready-made worlds (config/experience.config.json + the demo)
  *   --client <id>       make it the ONE world of that private-world client (clients/<id>/client.json)
  *   --desc-en "…"  --desc-ar "…"   card descriptions
-<<<<<<< HEAD
  *   --html <file.html>  use a stand-alone three.js HTML page as the world (builder "html-scene")
-=======
->>>>>>> 1149a2ac325a99b581d0d044c8d8066cf8540f0a
  *
  * Creates app/worlds/<world-id>/{world.json, preview.webp, README.md} and registers the id in
  * app/worlds/index.json. Then edit world.json → environment.recipe (docs/PROCEDURAL_WORLD_GUIDE.md).
@@ -22,10 +19,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync, copyFileSync } from
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { normalizeRecipe } from '../app/src/worlds/recipe.js';
-<<<<<<< HEAD
 import { transformSceneSource } from '../app/src/worlds/htmlScene.js';
-=======
->>>>>>> 1149a2ac325a99b581d0d044c8d8066cf8540f0a
 
 const root = join(fileURLToPath(new URL('.', import.meta.url)), '..');
 const app = join(root, 'app');
@@ -56,7 +50,6 @@ if (clientArg) {
 }
 
 const from = arg('from');
-<<<<<<< HEAD
 const htmlFile = arg('html');
 let html = null;
 if (htmlFile) {
@@ -73,18 +66,11 @@ const srcManifest = html ? join(root, 'tools/templates/world-html.json') : from 
 if (!existsSync(srcManifest)) fail(`cannot find ${srcManifest}`);
 const m = readJson(srcManifest);
 if (!html && m.environment?.builder !== 'recipe') fail(`--from ${from}: only "recipe" worlds can be copied (that one uses builder "${m.environment?.builder}")`);
-=======
-const srcManifest = from ? join(app, 'worlds', from, 'world.json') : join(root, 'tools/templates/world-recipe.json');
-if (!existsSync(srcManifest)) fail(`cannot find ${srcManifest}`);
-const m = readJson(srcManifest);
-if (m.environment?.builder !== 'recipe') fail(`--from ${from}: only "recipe" worlds can be copied (that one uses builder "${m.environment?.builder}")`);
->>>>>>> 1149a2ac325a99b581d0d044c8d8066cf8540f0a
 
 m.id = id;
 m.version = '1.0.0';
 m.name = { ar: arg('ar') || m.name?.ar || id, en: arg('en') || m.name?.en || id };
 m.description = { ar: arg('desc-ar') || m.description?.ar || '', en: arg('desc-en') || m.description?.en || '' };
-<<<<<<< HEAD
 if (!html) {
   m.environment.recipe.seed = Math.floor(Math.random() * 100000);
   normalizeRecipe(m.environment.recipe); // throws if the recipe is invalid
@@ -97,15 +83,6 @@ copyFileSync(from ? join(app, 'worlds', from, 'preview.webp') : join(root, 'tool
 writeFileSync(join(dir, 'README.md'), html
   ? `# World Package — ${m.name.en} / ${m.name.ar}\n\nThree.js HTML page used as a world (builder \`html-scene\`). The scene is \`scene.html\` — edit it like any web page.\nAdjust \`world.json → spawnPoints / boundaries / characterTypes\` so characters walk on the free ground — see docs/PROCEDURAL_WORLD_GUIDE.md §9.\nReplace \`preview.webp\` with a screenshot of the world (WebP).\n`
   : `# World Package — ${m.name.en} / ${m.name.ar}\n\nProcedural world built with the \`recipe\` builder (no 3D files).\nEdit \`world.json → environment.recipe\` — see docs/PROCEDURAL_WORLD_GUIDE.md.\nReplace \`preview.webp\` with a screenshot of the world (1280×800, WebP).\n`);
-=======
-m.environment.recipe.seed = Math.floor(Math.random() * 100000);
-normalizeRecipe(m.environment.recipe); // throws if the recipe is invalid
-
-mkdirSync(dir, { recursive: true });
-writeJson(join(dir, 'world.json'), m);
-copyFileSync(from ? join(app, 'worlds', from, 'preview.webp') : join(root, 'tools/templates/world-preview.webp'), join(dir, 'preview.webp'));
-writeFileSync(join(dir, 'README.md'), `# World Package — ${m.name.en} / ${m.name.ar}\n\nProcedural world built with the \`recipe\` builder (no 3D files).\nEdit \`world.json → environment.recipe\` — see docs/PROCEDURAL_WORLD_GUIDE.md.\nReplace \`preview.webp\` with a screenshot of the world (1280×800, WebP).\n`);
->>>>>>> 1149a2ac325a99b581d0d044c8d8066cf8540f0a
 
 const indexPath = join(app, 'worlds/index.json');
 const index = readJson(indexPath);
@@ -135,8 +112,4 @@ if (client) {
   console.log(`✓ set as the private world of client "${client}"`);
 }
 
-<<<<<<< HEAD
 console.log(`\nNext:\n  1. edit app/worlds/${id}/world.json  (${html ? 'spawnPoints, boundaries, characterTypes — where characters may walk' : 'environment.recipe, lighting, characterTypes'})\n  2. npm run serve  → open http://localhost:8080/?client=demo (or the client) and look at it\n  3. replace app/worlds/${id}/preview.webp with a screenshot\n  4. npm test  → git push`);
-=======
-console.log(`\nNext:\n  1. edit app/worlds/${id}/world.json  (environment.recipe, lighting, characterTypes)\n  2. npm run serve  → open http://localhost:8080/?client=demo (or the client) and look at it\n  3. replace app/worlds/${id}/preview.webp with a screenshot\n  4. npm test  → git push`);
->>>>>>> 1149a2ac325a99b581d0d044c8d8066cf8540f0a

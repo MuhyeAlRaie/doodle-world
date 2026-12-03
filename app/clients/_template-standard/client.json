@@ -8,11 +8,7 @@
     "username": "client-username",
     "passwordSha256": "RUN: npm run hash-password -- CLIENT-ID 'the-password'"
   },
-<<<<<<< HEAD
   "worlds": ["magical-garden", "underwater-adventure", "outer-space", "enchanted-forest", "candy-land", "uno-cafe"],
-=======
-  "worlds": ["magical-garden", "underwater-adventure", "outer-space", "enchanted-forest", "candy-land"],
->>>>>>> 1149a2ac325a99b581d0d044c8d8066cf8540f0a
   "defaultWorld": "magical-garden",
   "contactUrl": "https://doodleworld.vortigate.com/#contact",
   "branding": {
