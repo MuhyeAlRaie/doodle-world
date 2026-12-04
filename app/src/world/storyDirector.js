@@ -95,7 +95,7 @@ export class StoryDirector {
         this.onSubtitle({ title, text: narration });
         await this._speak(narration);
         if (this.cancelled) break;
-        await this._pause(700);
+        await this._pause(2500);
       }
       if (!this.cancelled) this.onState({ state: 'completed', count: this.cast.length });
     } finally {
@@ -179,7 +179,7 @@ export class StoryDirector {
       }
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = currentLang() === 'ar' ? 'ar-SA' : 'en-US';
-      utterance.rate = 0.9;
+      utterance.rate = 0.5;
       utterance.pitch = 1.04;
       utterance.volume = 1;
       utterance.onend = () => { this._utterance = null; resolve(); };
