@@ -87,12 +87,15 @@ export class CharacterManager {
     const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
       map: texture,
       transparent: true,
-      alphaTest: 0.08,
+      alphaTest: 0.01,
       depthWrite: false,
     }));
     sprite.scale.set(height * aspect, height, 1);
-    if (type.anchor === 'feet') sprite.center.set(0.5, 0.25); // feet near the ground point
-    else sprite.center.set(0.5, 0.5);
+    if (type.anchor === 'feet') {
+  sprite.center.set(0.5, 0.0);
+} else {
+  sprite.center.set(0.5, 0.5);
+}
 
     sprite.position.set(...pickSpawn(manifest, type, this.spawnOrder++));
 
@@ -189,19 +192,26 @@ export class CharacterManager {
   }
 
   async _makeTexture(source) {
-    let bitmap;
-    if (source instanceof Blob) {
-      bitmap = await createImageBitmap(source);
-    } else {
-      bitmap = source; // ImageBitmap or Canvas
-    }
-    const texture = new THREE.Texture(bitmap);
-    texture.colorSpace = THREE.SRGBColorSpace;
-    texture.needsUpdate = true;
-    texture.minFilter = THREE.LinearFilter;
-    texture.generateMipmaps = false;
-    return texture;
+  let bitmap;
+
+  if (source instanceof Blob) {
+    bitmap = await createImageBitmap(source, {
+      imageOrientation: 'flipY'
+    });
+  } else {
+    bitmap = source;
   }
+
+  const texture = new THREE.Texture(bitmap);
+
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.needsUpdate = true;
+  texture.minFilter = THREE.LinearFilter;
+  texture.magFilter = THREE.LinearFilter;
+  texture.generateMipmaps = false;
+
+  return texture;
+}
 
   _makeLabel(name) {
     const canvas = document.createElement('canvas');
