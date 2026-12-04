@@ -34,7 +34,6 @@ export class CharacterManager {
     this.group.name = 'characters';
     this._unframe = engine.onFrame((dt, t) => this.tick(dt, t));
     this.spawnOrder = 0;
-    this.storyMode = false;
   }
 
   attach(scene) {
@@ -88,12 +87,15 @@ export class CharacterManager {
     const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
       map: texture,
       transparent: true,
-      alphaTest: 0.08,
+      alphaTest: 0.01,
       depthWrite: false,
     }));
     sprite.scale.set(height * aspect, height, 1);
-    if (type.anchor === 'feet') sprite.center.set(0.5, 0.25); // feet near the ground point
-    else sprite.center.set(0.5, 0.5);
+    if (type.anchor === 'feet') {
+  sprite.center.set(0.5, 0.0);
+} else {
+  sprite.center.set(0.5, 0.5);
+}
 
     sprite.position.set(...pickSpawn(manifest, type, this.spawnOrder++));
 
@@ -144,7 +146,7 @@ export class CharacterManager {
     }
     for (const rec of this.characters.values()) {
       if (rec.dead) continue;
-      if (!this.storyMode) rec.mover?.update(dt, t);
+      rec.mover?.update(dt, t);
       if (rec.label) {
         const top = (1 - rec.sprite.center.y) * Math.abs(rec.sprite.scale.y);
         rec.label.position.set(rec.sprite.position.x, rec.sprite.position.y + top + 0.12, rec.sprite.position.z);
@@ -190,19 +192,26 @@ export class CharacterManager {
   }
 
   async _makeTexture(source) {
-    let bitmap;
-    if (source instanceof Blob) {
-      bitmap = await createImageBitmap(source);
-    } else {
-      bitmap = source; // ImageBitmap or Canvas
-    }
-    const texture = new THREE.Texture(bitmap);
-    texture.colorSpace = THREE.SRGBColorSpace;
-    texture.needsUpdate = true;
-    texture.minFilter = THREE.LinearFilter;
-    texture.generateMipmaps = false;
-    return texture;
+  let bitmap;
+
+  if (source instanceof Blob) {
+    bitmap = await createImageBitmap(source, {
+      imageOrientation: 'flipY'
+    });
+  } else {
+    bitmap = source;
   }
+
+  const texture = new THREE.Texture(bitmap);
+
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.needsUpdate = true;
+  texture.minFilter = THREE.LinearFilter;
+  texture.magFilter = THREE.LinearFilter;
+  texture.generateMipmaps = false;
+
+  return texture;
+}
 
   _makeLabel(name) {
     const canvas = document.createElement('canvas');

@@ -17,7 +17,6 @@ import { emit, on } from './events.js';
 import { DoodleError, ErrorCode, handleError, logDiagnostic } from './errors.js';
 import { WorldEngine } from '../world/worldEngine.js';
 import { CharacterManager } from '../world/characterManager.js';
-import { StoryDirector, assignStoryRoles, summarizeStoryCast } from '../world/storyDirector.js';
 import { loadWorldManifest } from '../world/worldLoader.js';
 import * as store from './characterStore.js';
 import { Inbox } from '../remote/inbox.js';
@@ -33,7 +32,6 @@ export class SessionManager {
     this.active = false;
     this.worldId = null;
     this.manifest = null;
-    this.story = null;
     this.demo = null; // demo plan only: { max, count, endsAt, timer }
     this._unsubs = [];
   }
@@ -197,40 +195,8 @@ export class SessionManager {
     }
   }
 
-  /** Current cast preview, recalculated from the active drawings. */
-  previewStoryCast() {
-    const cast = assignStoryRoles([...this.characters?.characters.values() || []].filter(r => !r.dead));
-    return { cast, counts: summarizeStoryCast(cast), count: cast.length };
-  }
-
-  /** Start a story package using every currently active drawing.
-   * Backward compatible: startStory(callbacks) starts the default story.
-   */
-  async startStory(storyIdOrCallbacks = 'magic-forest', callbacks = {}) {
-    const storyId = typeof storyIdOrCallbacks === 'string' ? storyIdOrCallbacks : 'magic-forest';
-    if (typeof storyIdOrCallbacks === 'object') callbacks = storyIdOrCallbacks || {};
-    if (!this.active || !this.characters || !this.engine) throw new Error('No active session');
-    if (this.story?.active) return;
-    this.story = new StoryDirector({
-      engine: this.engine,
-      characters: this.characters,
-      onSubtitle: callbacks.onSubtitle,
-      onState: callbacks.onState,
-    });
-    try {
-      await this.story.start(storyId);
-    } finally {
-      this.story = null;
-    }
-  }
-
-  async stopStory() {
-    await this.story?.stop({ restore: true });
-  }
-
   /** Operator: remove every character of this world (screen + saved copies). */
   async clearWorld() {
-    await this.stopStory();
     this.characters?.clearAll();
     if (!this.demo) {
       try { await store.clearWorld(this.worldId); } catch (err) { handleError(err, { area: 'store' }); }
@@ -241,7 +207,6 @@ export class SessionManager {
   /** End session: stop receiving, free GPU memory. Saved characters stay for next time. */
   async endSession() {
     this.active = false;
-    await this.stopStory();
     if (this.demo?.timer) clearTimeout(this.demo.timer);
     this.demo = null;
     await this.inbox?.stop();

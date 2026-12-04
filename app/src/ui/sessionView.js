@@ -21,11 +21,6 @@ export function renderSessionView(app, { worldId, manifest, onExit }) {
 
   // — World canvas —
   const stage = el('div', { class: 'world-stage', id: 'world-stage', role: 'img', 'aria-label': t('a11y.worldCanvas') });
-  const storySubtitle = el('div', { class: 'story-subtitle hidden', 'aria-live': 'polite' },
-    el('strong', { class: 'story-subtitle-title' }, ''),
-    el('span', { class: 'story-subtitle-text' }, '')
-  );
-  stage.appendChild(storySubtitle);
 
   // Tap/click a character → it bounces.
   stage.addEventListener('pointerdown', (e) => {
@@ -108,68 +103,6 @@ export function renderSessionView(app, { worldId, manifest, onExit }) {
     });
   };
 
-  // — Story Mode: role preview is recalculated whenever the active cast changes —
-  const storyAr = currentLang() === 'ar';
-  const storyText = storyAr
-    ? { heading: 'قصة أبطال الجلسة', empty: 'أضف رسومات لتهيئة أبطال القصة.', start: 'ابدأ القصة', stop: 'إيقاف القصة', preparing: 'جارٍ تجهيز عالم القصة...', started: n => `بدأت القصة بمشاركة ${n} شخصية.`, done: 'انتهت القصة! أحسنتم يا أبطال.', hero: 'البطل', guide: 'رفاق', helper: 'مساعدون', explorer: 'مستكشفون', friend: 'أصدقاء' }
-    : { heading: 'Session Story', empty: 'Add drawings to prepare the story cast.', start: 'Start story', stop: 'Stop story', preparing: 'Preparing the story world...', started: n => `The story has started with ${n} characters.`, done: 'The story is complete. Well done, heroes!', hero: 'Hero', guide: 'Guides', helper: 'Helpers', explorer: 'Explorers', friend: 'Friends' };
-  const storySummary = el('div', { class: 'story-cast-summary' });
-  const storyStatus = el('div', { class: 'story-status', role: 'status' }, storyText.empty);
-  const storyBtn = el('button', { class: 'btn btn-primary', type: 'button' }, icon('book-open', 16), ` ${storyText.start}`);
-  const stopStoryBtn = el('button', { class: 'btn btn-secondary btn-sm hidden', type: 'button' }, icon('pause', 15), ` ${storyText.stop}`);
-
-  const paintStoryPreview = () => {
-    const preview = session.previewStoryCast();
-    const labels = [
-      ['hero', storyText.hero], ['guide', storyText.guide], ['helper', storyText.helper],
-      ['explorer', storyText.explorer], ['friend', storyText.friend],
-    ].filter(([key]) => preview.counts[key] > 0);
-    storySummary.innerHTML = '';
-    storySummary.appendChild(el('strong', {}, (storyAr ? `توزيع الأدوار تلقائياً · ${preview.count} شخصية` : `Automatic role assignment · ${preview.count} characters`)));
-    if (!labels.length) storySummary.appendChild(el('span', {}, 'لا توجد شخصيات بعد.'));
-    else storySummary.appendChild(el('span', {}, labels.map(([key, label]) => `${label}: ${preview.counts[key]}`).join('  ·  ')));
-    storyBtn.disabled = preview.count === 0 || !!session.story?.active;
-    storyBtn.title = preview.count ? 'تشغيل قصة تضم جميع الشخصيات الحالية' : 'أضف رسمة واحدة على الأقل';
-  };
-  paintStoryPreview();
-
-  storyBtn.addEventListener('click', async () => {
-    if (storyBtn.disabled) return;
-    storyBtn.disabled = true;
-    storyStatus.textContent = storyText.preparing;
-    try {
-      await session.startStory({
-        onSubtitle: ({ title, text }) => {
-          storySubtitle.querySelector('.story-subtitle-title').textContent = title || '';
-          storySubtitle.querySelector('.story-subtitle-text').textContent = text || '';
-          storySubtitle.classList.toggle('hidden', !text);
-        },
-        onState: ({ state, count }) => {
-          if (state === 'playing') {
-            storyStatus.textContent = storyText.started(count);
-            qrCard.classList.add('hidden');
-            storyBtn.classList.add('hidden');
-            stopStoryBtn.classList.remove('hidden');
-          } else if (state === 'completed') {
-            storyStatus.textContent = storyText.done;
-          } else if (state === 'stopped') {
-            storyBtn.classList.remove('hidden');
-            stopStoryBtn.classList.add('hidden');
-            qrCard.classList.remove('hidden');
-            storySubtitle.classList.add('hidden');
-            paintStoryPreview();
-          }
-        },
-      });
-    } catch (err) {
-      storyStatus.textContent = err?.message || 'تعذر بدء القصة.';
-      storyBtn.classList.remove('hidden');
-      stopStoryBtn.classList.add('hidden');
-      paintStoryPreview();
-    }
-  });
-  stopStoryBtn.addEventListener('click', () => session.stopStory());
-
   const clearBtn = el('button', {
     class: 'btn btn-secondary btn-sm',
     onclick: () => confirm(t('session.clearWorld'), t('session.confirmClear'), t('session.clearWorld'), async () => {
@@ -188,10 +121,6 @@ export function renderSessionView(app, { worldId, manifest, onExit }) {
       el('div', { class: 'panel-label' }, t('session.controlPanel')),
       statusPill,
       charCounter,
-      el('section', { class: 'story-control' },
-        el('div', { class: 'panel-label' }, storyText.heading),
-        storySummary, storyStatus
-      ),
       el('div', { class: 'btn-col' }, clearBtn, endBtn)
     )
   );
@@ -201,7 +130,7 @@ export function renderSessionView(app, { worldId, manifest, onExit }) {
   const fsBtn = el('button', { class: 'btn btn-secondary btn-sm', type: 'button' }, icon('world', 15), el('span', {}, t('session.fullscreen')));
   const panelBtn = el('button', { class: 'btn btn-secondary btn-sm', type: 'button' }, icon('settings', 15), el('span', {}, t('session.showPanel')));
   const qrBtn = el('button', { class: 'btn btn-secondary btn-sm', type: 'button' }, icon('phone', 15), el('span', {}, t('session.hideQr')));
-  const toolbar = el('div', { class: 'session-toolbar' }, qrBtn, storyBtn, stopStoryBtn, panelBtn, fsBtn);
+  const toolbar = el('div', { class: 'session-toolbar' }, qrBtn, panelBtn, fsBtn);
 
   // — Demo badge (time left + drawings used) —
   let demoBadge = null;
@@ -276,7 +205,7 @@ export function renderSessionView(app, { worldId, manifest, onExit }) {
     setTimeout(() => { if (session.inbox) setStatus(session.inbox.state, tones[session.inbox.state] || 'busy'); }, 2500);
   }));
   track(on('remote:rejected', () => { qrCard.classList.remove('pulse'); setStatus('rejected', 'error'); }));
-  track(on('characters:changed', ({ count }) => { setCount(count); paintStoryPreview(); }));
+  track(on('characters:changed', ({ count }) => setCount(count)));
   track(on('session:restored', ({ count }) => toast(t('session.restored', { count }), { type: 'info' })));
   track(on('session:started', ({ worldName: wn }) => { worldName = wn; qrWorld.textContent = bi(wn); }));
   track(on('remote:screenChanged', () => drawQr()));
