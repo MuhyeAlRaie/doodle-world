@@ -193,19 +193,26 @@ export class CharacterManager {
   }
 
   async _makeTexture(source) {
-    let bitmap;
-    if (source instanceof Blob) {
-      bitmap = await createImageBitmap(source);
-    } else {
-      bitmap = source; // ImageBitmap or Canvas
-    }
-    const texture = new THREE.Texture(bitmap);
-    texture.colorSpace = THREE.SRGBColorSpace;
-    texture.needsUpdate = true;
-    texture.minFilter = THREE.LinearFilter;
-    texture.generateMipmaps = false;
-    return texture;
+  let bitmap;
+
+  if (source instanceof Blob) {
+    bitmap = await createImageBitmap(source, {
+      imageOrientation: 'flipY'
+    });
+  } else {
+    bitmap = source;
   }
+
+  const texture = new THREE.Texture(bitmap);
+
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.needsUpdate = true;
+  texture.minFilter = THREE.LinearFilter;
+  texture.magFilter = THREE.LinearFilter;
+  texture.generateMipmaps = false;
+
+  return texture;
+}
 
   _makeLabel(name) {
     const canvas = document.createElement('canvas');
