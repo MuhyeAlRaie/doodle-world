@@ -30,6 +30,7 @@ export class WorldEngine {
     this.running = false;
     this.manifest = null;
     this.worldGroup = null;
+    this.lightGroup = null;
     this.worldUpdate = null;
     this.worldDisposables = [];
     this.frameCount = 0;
@@ -72,13 +73,13 @@ export class WorldEngine {
     }
 
     // Lights (spec §10 — lighting configuration from world.json).
-    const lightGroup = new THREE.Group();
-    lightGroup.name = 'lights';
+    this.lightGroup = new THREE.Group();
+    this.lightGroup.name = 'lights';
     if (L.ambient !== false) {
-      lightGroup.add(new THREE.AmbientLight(new THREE.Color(L.ambient?.color || '#ffffff'), L.ambient?.intensity ?? 0.7));
+      this.lightGroup.add(new THREE.AmbientLight(new THREE.Color(L.ambient?.color || '#ffffff'), L.ambient?.intensity ?? 0.7));
     }
     if (L.hemisphere) {
-      lightGroup.add(new THREE.HemisphereLight(new THREE.Color(L.hemisphere.sky || '#bfe3ff'), new THREE.Color(L.hemisphere.ground || '#5a4a3a'), L.hemisphere.intensity ?? 0.6));
+      this.lightGroup.add(new THREE.HemisphereLight(new THREE.Color(L.hemisphere.sky || '#bfe3ff'), new THREE.Color(L.hemisphere.ground || '#5a4a3a'), L.hemisphere.intensity ?? 0.6));
     }
     if (L.directional !== false) {
       const dir = new THREE.DirectionalLight(new THREE.Color(L.directional?.color || '#ffffff'), L.directional?.intensity ?? 1.1);
@@ -90,9 +91,9 @@ export class WorldEngine {
         dir.shadow.camera.left = -20; dir.shadow.camera.right = 20;
         dir.shadow.camera.top = 20; dir.shadow.camera.bottom = -20;
       }
-      lightGroup.add(dir);
+      this.lightGroup.add(dir);
     }
-    this.scene.add(lightGroup);
+    this.scene.add(this.lightGroup);
 
     // Camera from manifest.
     const C = manifest.camera || {};
@@ -189,6 +190,17 @@ export class WorldEngine {
 
   disposeWorld() {
     this.worldUpdate = null;
+    if (this.lightGroup) {
+      this.scene?.remove(this.lightGroup);
+      this.lightGroup.traverse((obj) => {
+        if (obj.geometry) obj.geometry.dispose?.();
+        if (obj.material) {
+          const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+          for (const mat of mats) mat.dispose?.();
+        }
+      });
+      this.lightGroup = null;
+    }
     if (this.worldGroup) {
       this.worldGroup.traverse((obj) => {
         if (obj.geometry) obj.geometry.dispose?.();

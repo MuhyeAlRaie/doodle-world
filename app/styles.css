@@ -370,3 +370,13 @@ html[dir=rtl] .demo-badge { transform: translateX(50%); }
 .qr-box.qr-demo-limit { color: var(--c-deep); }
 .btn-lg { padding: 12px 24px; font-size: 16.5px; min-height: 50px; text-decoration: none; }
 .wf-candy-land.fallback { background: linear-gradient(135deg, #ffc8dd, #ffd166); }
+
+/* ---------- Story Mode ---------- */
+.story-control { display: flex; flex-direction: column; gap: 8px; padding: 11px; border-radius: 14px; background: #f2f0ff; border: 1px solid rgba(94, 82, 190, .18); }
+.story-cast-summary { display: flex; flex-direction: column; gap: 4px; color: var(--c-deep); font-size: 12px; line-height: 1.5; }
+.story-cast-summary span { color: var(--c-muted); }
+.story-status { color: var(--c-muted); font-size: 12px; line-height: 1.5; }
+.story-subtitle { position: absolute; z-index: 15; inset-inline: 8%; bottom: 7%; display: flex; flex-direction: column; gap: 6px; padding: 16px 20px; border-radius: 16px; color: #fff; text-align: center; background: rgba(14, 18, 42, .82); border: 1px solid rgba(255,255,255,.22); box-shadow: 0 8px 30px rgba(0,0,0,.25); backdrop-filter: blur(8px); pointer-events: none; }
+.story-subtitle-title { color: #ffe08a; font-size: clamp(16px, 2vw, 23px); }
+.story-subtitle-text { font-size: clamp(14px, 1.7vw, 20px); line-height: 1.65; }
+.story-control .btn:disabled { opacity: .45; cursor: not-allowed; }

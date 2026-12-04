@@ -1,0 +1,9 @@
+{
+  "stories": [
+    {
+      "id": "magic-forest",
+      "worldId": "enchanted-forest",
+      "enabled": true
+    }
+  ]
+}

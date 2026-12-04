@@ -1,0 +1,56 @@
+{
+  "id": "magic-forest",
+  "version": "1.0.0",
+  "worldId": "enchanted-forest",
+  "name": {
+    "ar": "سر الغابة السحرية",
+    "en": "The Secret of the Enchanted Forest"
+  },
+  "description": {
+    "ar": "قصة جماعية عن التعاون ومساعدة الأصدقاء.",
+    "en": "A group story about teamwork and helping friends."
+  },
+  "duration": 90,
+  "language": [
+    "ar",
+    "en"
+  ],
+  "scenes": [
+    {
+      "id": "gather",
+      "title": {
+        "ar": "بداية المغامرة",
+        "en": "The Adventure Begins"
+      },
+      "narration": {
+        "ar": "في يوم جميل، اجتمع أصدقاؤنا في الغابة السحرية. كان بينهم بطل شجاع وأصدقاء مستعدون لاكتشاف سر عجيب. وفجأة، ظهر ضوء لامع بين الأشجار!",
+        "en": "One beautiful day, our friends gathered in the enchanted forest. A brave hero and curious friends were ready to discover a mystery. Suddenly, a bright light appeared between the trees!"
+      },
+      "formation": "gather"
+    },
+    {
+      "id": "quest",
+      "title": {
+        "ar": "البحث عن الجوهرة",
+        "en": "The Search for the Jewel"
+      },
+      "narration": {
+        "ar": "اقترب البطل ورفاقه من الضوء. لقد كانت جوهرة سحرية مفقودة! تعاون الجميع للعثور على الطريق، وساعد المستكشفون أصدقاءهم حتى وصلوا إلى قلب الغابة.",
+        "en": "The hero and friends followed the light and discovered a missing magical jewel. Everyone worked together and helped the group find the path to the heart of the forest."
+      },
+      "formation": "quest"
+    },
+    {
+      "id": "celebrate",
+      "title": {
+        "ar": "أبطال الغابة",
+        "en": "Heroes of the Forest"
+      },
+      "narration": {
+        "ar": "عاد النور إلى الغابة، وعادت الألوان إلى كل مكان. لقد نجح الأصدقاء لأنهم تعاونوا ولم يترك أحد منهم الآخر. أحسنتم يا أبطال! هذه قصتكم أنتم.",
+        "en": "The light returned to the forest, and its colors came alive again. The friends succeeded because they worked together. Well done, heroes! This story belongs to you."
+      },
+      "formation": "celebrate"
+    }
+  ]
+}
