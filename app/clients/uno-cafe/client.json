@@ -1,0 +1,21 @@
+{
+  "id": "uno-cafe",
+  "plan": "standard",
+  "active": true,
+  "displayName": { "en": "Uno Cafe", "ar": "أونو كافيه" },
+  "subscription": { "start": "2026-12-05", "end": "2027-12-05" },
+  "auth": {
+    "username": "unocafe",
+    "passwordSha256": "532bcbe7b25c0251cd28974715e6437c5aa907f2e79a105d696b238cd822c2e9"
+  },
+  "worlds": ["uno-cafe"],
+  "defaultWorld": "uno-cafe",
+  "contactUrl": "https://doodleworld.vortigate.com/#contact",
+  "branding": {
+    "businessName": { "en": "Uno Cafe", "ar": "أونو كافيه" }
+  },
+  "experience": {
+    "sectorPreset": null
+  },
+  "_notes": "TEMPLATE (folders starting with _ can never be opened). Easiest: npm run new-client -- <id> --plan standard ... (docs/CLIENTS_AND_PLANS_GUIDE.md). Plan 'standard' = the ready-made worlds, 30 characters per world (the 31st replaces the oldest), login + subscription dates. 'branding' and 'experience' are optional overrides of app/config/*.json for this client only."
+}
