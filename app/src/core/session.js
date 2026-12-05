@@ -22,6 +22,8 @@ import * as store from './characterStore.js';
 import { Inbox } from '../remote/inbox.js';
 import { isRemoteConfigured, getScreenId } from '../remote/remote.js';
 import { demoAllows } from './license.js';
+import { StoryDirector } from '../story/director.js';
+import { storyForWorld } from '../story/scripts.js';
 import '../worlds/index.js'; // register procedural builders
 
 export class SessionManager {
@@ -33,6 +35,7 @@ export class SessionManager {
     this.worldId = null;
     this.manifest = null;
     this.demo = null; // demo plan only: { max, count, endsAt, timer }
+    this.story = null; // Story Mode: the running StoryDirector
     this._unsubs = [];
   }
 
@@ -178,7 +181,7 @@ export class SessionManager {
         spawnBurst: cfg.experience.visualEffects?.spawnBurst,
       });
       if (!duplicate) {
-        audio.playSfx('success');
+        if (!this.story) audio.playSfx('success'); // stay quiet during a story
         emit('remote:added', { id, name, type });
         if (this.demo) {
           this.demo.count++;
@@ -195,6 +198,44 @@ export class SessionManager {
     }
   }
 
+  get storyActive() { return !!this.story; }
+
+  /**
+   * Story Mode: play a story with the drawings that are in the world now.
+   * @param {{host:HTMLElement, lang:'ar'|'en', storyId?:string, labels?:object}} p
+   */
+  async playStory({ host, lang, storyId = null, labels = {} }) {
+    if (!this.active || this.story) return;
+    const cfg = getConfig();
+    const opts = cfg.experience.story || {};
+    const id = storyForWorld(this.manifest, storyId || opts.default || 'auto');
+    const director = new StoryDirector({
+      engine: this.engine,
+      characters: this.characters,
+      manifest: this.manifest,
+      host,
+      lang,
+      storyId: id,
+      options: opts,
+      labels,
+    });
+    this.story = director;
+    audio.stopAmbient();
+    emit('story:started', { storyId: id, count: this.characters.count });
+    logDiagnostic('info', 'story', `Story "${id}" started with ${this.characters.count} drawings`);
+    try {
+      await director.run();
+    } catch (err) {
+      handleError(err, { area: 'story' });
+    } finally {
+      this.story = null;
+      if (this.active) audio.playAmbient(this.worldId, this.manifest?.audio || {});
+      emit('story:ended', { storyId: id, stopped: director.stopped });
+    }
+  }
+
+  stopStory() { this.story?.stop(); }
+
   /** Operator: remove every character of this world (screen + saved copies). */
   async clearWorld() {
     this.characters?.clearAll();
@@ -207,6 +248,7 @@ export class SessionManager {
   /** End session: stop receiving, free GPU memory. Saved characters stay for next time. */
   async endSession() {
     this.active = false;
+    this.story?.stop();
     if (this.demo?.timer) clearTimeout(this.demo.timer);
     this.demo = null;
     await this.inbox?.stop();

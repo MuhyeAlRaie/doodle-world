@@ -3,10 +3,12 @@
  *
  * Fully local, fully offline by construction:
  *  - Ambient: soft synth pads generated with WebAudio oscillators per world
- *    (manifest audio.ambient.type = "synth"). A packaged audio FILE can replace
- *    it by setting audio.ambient.file (documented in the world guide).
- *  - SFX: short synthesized cues (capture chime, success arpeggio, error buzz).
- * No audio files are required, so nothing can break offline.
+ *    (manifest audio.ambient.type = "synth"), OR a custom looping music file:
+ *      "audio": { "ambient": { "type": "file", "file": "music.mp3" }, "volume": 0.35 }
+ *  - SFX: short synthesized cues, OR custom files per world:
+ *      "audio": { "sfxFiles": { "success": "join.mp3", "error": "oops.mp3" } }
+ *    Files live in the world folder (worlds/<id>/…); mp3 / ogg / wav / m4a.
+ * A missing or broken file falls back to the synth sound, so nothing can break.
  */
 
 import { logDiagnostic } from './errors.js';
@@ -20,6 +22,21 @@ export class AudioEngine {
     this.ambientEnabled = true;
     this.volume = 0.7;
     this.currentWorldId = null;
+    this.sfxBuffers = new Map(); // kind → AudioBuffer (custom per-world sounds)
+    this._ambientToken = 0;
+  }
+
+  /** Fetch + decode a sound file from the world folder (null on any failure). */
+  async _loadBuffer(worldId, file) {
+    if (!file || typeof file !== 'string' || /^(https?:)?\/\//i.test(file) || file.includes('..')) return null;
+    try {
+      const res = await fetch(`worlds/${worldId}/${file}`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await this.ctx.decodeAudioData(await res.arrayBuffer());
+    } catch (err) {
+      logDiagnostic('warn', 'audio', `Sound file unavailable: worlds/${worldId}/${file} — using the built-in sound`, { error: String(err?.message || err) });
+      return null;
+    }
   }
 
   _ensureCtx() {
@@ -46,6 +63,7 @@ export class AudioEngine {
     }
     this.ambientNodes = [];
     this.currentWorldId = null;
+    this._ambientToken++;
   }
 
   /**
@@ -58,13 +76,52 @@ export class AudioEngine {
     if (this.currentWorldId === worldId) return;
     this.stopAmbient();
     const amb = audioConfig.ambient || {};
-    const chord = amb.chord || [261.63, 329.63, 392.0];
     const gainVal = audioConfig.volume ?? 0.35;
+    this.currentWorldId = worldId;
+    const token = this._ambientToken;
 
+    // Custom per-world sound effects (preloaded; synth stays as fallback).
+    this.sfxBuffers = new Map();
+    for (const [kind, file] of Object.entries(audioConfig.sfxFiles || {})) {
+      this._loadBuffer(worldId, file).then((buf) => { if (buf && token === this._ambientToken) this.sfxBuffers.set(kind, buf); });
+    }
+
+    if (amb.type === 'file' && amb.file) {
+      this._loadBuffer(worldId, amb.file).then((buf) => {
+        if (token !== this._ambientToken) return; // world changed meanwhile
+        if (buf) this._startFileAmbient(buf, gainVal, amb.loop !== false);
+        else this._startSynthAmbient(amb, gainVal);
+        logDiagnostic('info', 'audio', `Ambient started for ${worldId} (${buf ? 'file ' + amb.file : 'synth fallback'})`);
+      });
+      return;
+    }
+    this._startSynthAmbient(amb, gainVal);
+    logDiagnostic('info', 'audio', `Ambient started for ${worldId}`);
+  }
+
+  _fadeBus(gainVal) {
+    const ctx = this.ctx;
     const bus = ctx.createGain();
     bus.gain.value = 0;
     bus.connect(this.master);
     bus.gain.linearRampToValueAtTime(gainVal, ctx.currentTime + 2.5); // soft fade-in
+    this.ambientNodes.push(bus);
+    return bus;
+  }
+
+  _startFileAmbient(buffer, gainVal, loop) {
+    const src = this.ctx.createBufferSource();
+    src.buffer = buffer;
+    src.loop = loop;
+    src.connect(this._fadeBus(gainVal));
+    src.start();
+    this.ambientNodes.push(src);
+  }
+
+  _startSynthAmbient(amb, gainVal) {
+    const ctx = this.ctx;
+    const chord = amb.chord || [261.63, 329.63, 392.0];
+    const bus = this._fadeBus(gainVal);
 
     for (const freq of chord) {
       const osc = ctx.createOscillator();
@@ -86,9 +143,6 @@ export class AudioEngine {
       osc.start();
       this.ambientNodes.push(osc, lfo, g, lfoGain);
     }
-    this.ambientNodes.push(bus);
-    this.currentWorldId = worldId;
-    logDiagnostic('info', 'audio', `Ambient started for ${worldId}`);
   }
 
   /** Short success chime after a character is added (spec §8.3). */
@@ -96,6 +150,14 @@ export class AudioEngine {
     if (!this.sfxEnabled) return;
     const ctx = this._ensureCtx();
     if (!ctx) return;
+    const custom = this.sfxBuffers?.get(kind);
+    if (custom) {
+      const src = ctx.createBufferSource();
+      src.buffer = custom;
+      src.connect(this.master);
+      src.start();
+      return;
+    }
     const now = ctx.currentTime;
     const note = (freq, start, dur, type = 'sine', vol = 0.16) => {
       const osc = ctx.createOscillator();

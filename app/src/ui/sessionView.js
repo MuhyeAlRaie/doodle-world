@@ -12,6 +12,8 @@ import { el, icon, openModal, toast } from './components.js';
 import { qrSvg } from './qr.js';
 import { buildUploadUrl } from '../remote/protocol.js';
 import { isRemoteConfigured } from '../remote/remote.js';
+import { STORIES, STORY_IDS } from '../story/scripts.js';
+import { loadVoices, voicesFor, savedVoiceName, saveVoiceName } from '../story/narrator.js';
 
 export function renderSessionView(app, { worldId, manifest, onExit }) {
   const cfg = getConfig();
@@ -72,6 +74,48 @@ export function renderSessionView(app, { worldId, manifest, onExit }) {
   }
   drawQr();
 
+  // — Story Mode: one button plays a narrated story starring the drawings in the world —
+  const storyCfg = cfg.experience.story || {};
+  const storyEnabled = storyCfg.enabled !== false;
+  const minStory = Math.max(1, storyCfg.minCharacters || 1);
+  let charCount = 0;
+  const storyLabel = el('span', {}, '');
+  const storyBtn = el('button', { class: 'btn btn-story', type: 'button', id: 'story-start' }, icon('play', 18), storyLabel);
+  const storySelect = el('select', { class: 'input input-sm', id: 'story-select', 'aria-label': t('story.chooseStory') },
+    el('option', { value: 'auto' }, t('story.auto')),
+    ...STORY_IDS.map((id) => el('option', { value: id }, bi(STORIES[id].title))));
+  const voiceSelect = el('select', { class: 'input input-sm', id: 'story-voice', 'aria-label': t('story.voice') });
+  const paintVoices = async () => {
+    const lang = currentLang();
+    const list = voicesFor(await loadVoices(), lang);
+    voiceSelect.innerHTML = '';
+    voiceSelect.appendChild(el('option', { value: '' }, list.length ? t('story.voiceAuto') : t('story.noVoice')));
+    for (const v of list) voiceSelect.appendChild(el('option', { value: v.name }, v.name));
+    voiceSelect.value = savedVoiceName(lang) || '';
+  };
+  voiceSelect.addEventListener('change', () => saveVoiceName(currentLang(), voiceSelect.value || null));
+  const paintStoryBtn = () => {
+    const playing = session.storyActive;
+    storyLabel.textContent = playing ? t('story.playing') : t('story.start', { count: charCount });
+    storyBtn.disabled = playing || charCount < minStory;
+    storyBtn.title = charCount < minStory ? t('story.needDrawings', { min: minStory }) : '';
+  };
+  storyBtn.addEventListener('click', () => {
+    if (storyBtn.disabled) return;
+    session.playStory({
+      host: layout,
+      lang: currentLang(),
+      storyId: storySelect.value,
+      labels: { stop: t('story.stop') },
+    });
+  });
+  const storyPanel = storyEnabled ? el('div', { class: 'story-panel' },
+    el('div', { class: 'panel-label' }, t('story.panelTitle')),
+    el('label', { class: 'story-field' }, el('span', {}, t('story.chooseStory')), storySelect),
+    el('label', { class: 'story-field' }, el('span', {}, t('story.voice')), voiceSelect),
+  ) : null;
+  if (storyEnabled) paintVoices();
+
   // — Operator panel —
   const statusPill = el('div', { class: 'status-pill', id: 'status-pill', role: 'status' });
   const setStatus = (key, tone = 'busy') => {
@@ -121,6 +165,7 @@ export function renderSessionView(app, { worldId, manifest, onExit }) {
       el('div', { class: 'panel-label' }, t('session.controlPanel')),
       statusPill,
       charCounter,
+      storyPanel,
       el('div', { class: 'btn-col' }, clearBtn, endBtn)
     )
   );
@@ -190,7 +235,9 @@ export function renderSessionView(app, { worldId, manifest, onExit }) {
     qrBtn.querySelector('span').textContent = hidden ? t('session.showQr') : t('session.hideQr');
   });
 
-  app.appendChild(el('div', { class: 'session-layout' }, stage, qrCard, toolbar, panel, demoBadge));
+  const layout = el('div', { class: 'session-layout' }, stage, qrCard, toolbar, panel, demoBadge, storyEnabled ? storyBtn : null);
+  app.appendChild(layout);
+  paintStoryBtn();
   enterFs();
   requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
 
@@ -205,13 +252,17 @@ export function renderSessionView(app, { worldId, manifest, onExit }) {
     setTimeout(() => { if (session.inbox) setStatus(session.inbox.state, tones[session.inbox.state] || 'busy'); }, 2500);
   }));
   track(on('remote:rejected', () => { qrCard.classList.remove('pulse'); setStatus('rejected', 'error'); }));
-  track(on('characters:changed', ({ count }) => setCount(count)));
+  track(on('characters:changed', ({ count }) => { setCount(count); charCount = count; paintStoryBtn(); }));
+  track(on('story:started', () => paintStoryBtn()));
+  track(on('story:ended', ({ stopped }) => { paintStoryBtn(); if (!stopped) toast(t('story.ended'), { type: 'success' }); }));
+  track(on('i18n:changed', () => { paintStoryBtn(); if (storyEnabled) paintVoices(); }));
   track(on('session:restored', ({ count }) => toast(t('session.restored', { count }), { type: 'info' })));
   track(on('session:started', ({ worldName: wn }) => { worldName = wn; qrWorld.textContent = bi(wn); }));
   track(on('remote:screenChanged', () => drawQr()));
   track(on('i18n:changed', () => drawQr()));
 
   const restorePage = () => {
+    session.stopStory();
     document.body.classList.remove('in-session');
     exitFs();
   };

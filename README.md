@@ -6,6 +6,24 @@
 Doodle World (by **Vortigate**) turns children's paper drawings into animated 2D
 characters that move inside interactive 3D worlds.
 
+## v2.0 — Story Mode (وضع القصة)
+
+One button on the client screen — **«ابدأ القصة (N)» / “Start the story (N)”** — turns the drawings that
+are in the world right now (1–30) into the cast of a narrated mini-movie:
+
+* **Automatic casting by number of drawings:** hero → best friend → wise one → trickster → helpers,
+  and 12+ drawings are split into 2–4 named teams. Parts follow what each child said the drawing is
+  (walks / flies / stays in place). Every child hears their own name during the cast reveal.
+* **Narrator voice** with the children's names (browser text-to-speech — best with Microsoft Edge's
+  natural Arabic/English voices), subtitles with highlighted names, synthesized music and sound effects.
+* **Three stories, each in its own 3D stage:** The Lost Star (night valley), The Coral Treasure
+  (reef), Trip to the Moon (planet → Moon). Chosen automatically by world, or picked in the panel.
+* The world is untouched; drawings arriving during a story join the world quietly.
+* Fix: drawings no longer appear upside-down (ImageBitmap ignores `flipY` in WebGL).
+
+Guide (AR): [`docs/STORY_MODE_GUIDE.md`](docs/STORY_MODE_GUIDE.md) · code: `app/src/story/` ·
+tests: `tests/storyRoles.test.mjs`. **Before deploying this copy as its own site, change `app/CNAME`.**
+
 ## How it works (v1.1 — phone + QR code)
 
 ```
@@ -117,6 +135,7 @@ The capacity rule is enforced by code (`src/core/config.js` validates
 
 0. `docs/CLIENTS_AND_PLANS_GUIDE.md` — **(AR)** clients, plans, subscriptions, passwords, demo.
 0. `docs/PROCEDURAL_WORLD_GUIDE.md` — **(AR)** adding procedural worlds with the recipe builder.
+0. `docs/MANUAL_HTML_WORLD_GUIDE.md` — **(AR)** adding a world from an HTML file by hand, step by step (no tools).
 1. `docs/ARCHITECTURE.md` — system design, module map, data flow, privacy model.
 2. `docs/WORLD_CREATION_GUIDE.md` — creating, exporting, packaging, validating and publishing new worlds (Blender/Maya/3ds Max/Unreal → GLB).
 3. `docs/CUSTOMIZATION_GUIDE.md` — the 4 customization levels, customer editions, sector presets.

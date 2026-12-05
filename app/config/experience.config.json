@@ -46,5 +46,34 @@
       "device": "cpu",
       "fillHoles": true
     }
+  },
+  "story": {
+    "enabled": true,
+    "default": "auto",
+    "minCharacters": 1,
+    "castIntro": true,
+    "music": true,
+    "lineGapMs": 280,
+    "voice": {
+      "rate": 0.95,
+      "pitch": 1.05,
+      "volume": 1,
+      "preferred": {
+        "ar": [
+          "Salma",
+          "Hamed",
+          "Zariyah",
+          "Google"
+        ],
+        "en": [
+          "Aria",
+          "Jenny",
+          "Guy",
+          "Google US English",
+          "Samantha"
+        ]
+      }
+    },
+    "_notes": "Story Mode (v2). default: 'auto' (lost-star / coral-treasure / moon-trip chosen by world) or a story id. A world can force its story with world.json → \"story\": \"<id>\". voice.preferred: parts of voice names tried first (Edge 'Online (Natural)' voices sound best). minCharacters: drawings needed before the button is enabled."
   }
 }

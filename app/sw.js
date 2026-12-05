@@ -8,7 +8,7 @@
  * → clients notified. Customer configurations are never touched by updates.
  */
 
-const APP_VERSION = 'v1.2.0';
+const APP_VERSION = 'v2.0.0-story';
 const CACHE_NAME = `doodle-world-${APP_VERSION}`;
 const PRECACHE_URL = 'precache.js';
 

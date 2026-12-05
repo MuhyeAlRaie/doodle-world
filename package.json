@@ -1,6 +1,6 @@
 {
   "name": "doodle-world",
-  "version": "1.2.0",
+  "version": "2.0.0",
   "description": "Doodle World by Vortigate \u2014 children send drawings from a phone (QR code) to living characters inside interactive 3D worlds. Static PWA + Supabase relay.",
   "private": true,
   "type": "module",

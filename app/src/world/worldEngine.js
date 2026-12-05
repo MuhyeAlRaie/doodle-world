@@ -159,7 +159,9 @@ export class WorldEngine {
       const t = this.clock.elapsedTime;
       this.worldUpdate?.(t, dt);
       this._tickCallbacks?.forEach?.((cb) => cb(dt, t));
-      this.renderer.render(this.scene, this.camera);
+      // Story Mode renders its own stage while the world keeps living underneath.
+      const view = this._override;
+      this.renderer.render(view?.scene || this.scene, view?.camera || this.camera);
       this.frameCount++;
       if (this.frameCount === 1) emit('engine:firstFrame', {});
       emit('engine:frame', { dt, t, frame: this.frameCount });
@@ -169,6 +171,15 @@ export class WorldEngine {
 
   stop() {
     this.running = false;
+  }
+
+  /**
+   * Show another scene instead of the world (Story Mode). Pass null to return to the world.
+   * @param {{scene:THREE.Scene, camera:THREE.PerspectiveCamera}|null} view
+   */
+  setRenderOverride(view) {
+    this._override = view || null;
+    this._resize();
   }
 
   /** Register a per-frame callback (used by CharacterManager). */
@@ -184,6 +195,10 @@ export class WorldEngine {
     const h = this.container.clientHeight || 540;
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
+    if (this._override?.camera) {
+      this._override.camera.aspect = w / h;
+      this._override.camera.updateProjectionMatrix();
+    }
     this.renderer.setSize(w, h);
   }
 

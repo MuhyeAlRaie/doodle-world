@@ -87,15 +87,12 @@ export class CharacterManager {
     const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
       map: texture,
       transparent: true,
-      alphaTest: 0.01,
+      alphaTest: 0.08,
       depthWrite: false,
     }));
     sprite.scale.set(height * aspect, height, 1);
-    if (type.anchor === 'feet') {
-  sprite.center.set(0.5, 0.0);
-} else {
-  sprite.center.set(0.5, 0.5);
-}
+    if (type.anchor === 'feet') sprite.center.set(0.5, 0.25); // feet near the ground point
+    else sprite.center.set(0.5, 0.5);
 
     sprite.position.set(...pickSpawn(manifest, type, this.spawnOrder++));
 
@@ -192,26 +189,28 @@ export class CharacterManager {
   }
 
   async _makeTexture(source) {
-  let bitmap;
-
-  if (source instanceof Blob) {
-    bitmap = await createImageBitmap(source, {
-      imageOrientation: 'flipY'
-    });
-  } else {
-    bitmap = source;
+    let bitmap;
+    let flipped = false;
+    if (source instanceof Blob) {
+      // WebGL ignores texture.flipY for ImageBitmap, so the bitmap itself is decoded
+      // upside-down; without this the drawings appear upside-down in the world.
+      try {
+        bitmap = await createImageBitmap(source, { imageOrientation: 'flipY' });
+        flipped = true;
+      } catch {
+        bitmap = await createImageBitmap(source);
+      }
+    } else {
+      bitmap = source; // ImageBitmap or Canvas
+    }
+    const texture = new THREE.Texture(bitmap);
+    texture.userData.flippedY = flipped; // Story Mode thumbnails turn it back upright
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.needsUpdate = true;
+    texture.minFilter = THREE.LinearFilter;
+    texture.generateMipmaps = false;
+    return texture;
   }
-
-  const texture = new THREE.Texture(bitmap);
-
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.needsUpdate = true;
-  texture.minFilter = THREE.LinearFilter;
-  texture.magFilter = THREE.LinearFilter;
-  texture.generateMipmaps = false;
-
-  return texture;
-}
 
   _makeLabel(name) {
     const canvas = document.createElement('canvas');
@@ -284,6 +283,21 @@ export class CharacterManager {
     };
     this.group.add(points);
     const un = this.engine.onFrame(update);
+  }
+
+  /**
+   * Story Mode: the drawings in the world right now, oldest first.
+   * The story builds its own sprites from these textures (the world is not touched).
+   */
+  storyCast() {
+    const out = [];
+    for (const id of this.capacity.order) {
+      const rec = this.characters.get(id);
+      if (!rec || rec.dead) continue;
+      const type = resolveCharacterType(this.manifest, rec.type);
+      out.push({ id, name: rec.name, typeId: type.id, profile: type.movement.profile, texture: rec.texture, aspect: rec.aspect });
+    }
+    return out;
   }
 
   /** Click interaction: bounce a character (experience.interactions.clickCharacter). */
