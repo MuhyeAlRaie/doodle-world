@@ -84,10 +84,10 @@
   ],
   "animation": { "profile": "gentle-idle", "tilt": { "amplitude": 3, "frequency": 0.9 } },
   "audio": {
-    "ambient": { "type": "synth", "chord": [261.63, 329.63, 392.0, 493.88], "character": "warm" },
-    "volume": 0.35,
-    "sfx": true
-  },
+  "ambient": { "type": "file", "file": "animal-jam.mp3" },
+  "volume": 0.35,
+  "sfx": true
+},
   "interactions": { "clickCharacter": "bounce" },
   "assets": [],
   "compatibility": { "minAppVersion": "1.2.0" }

@@ -119,7 +119,7 @@
     "capacityLocked": "سعة الشخصيات: 30 لكل عالم (قاعدة ثابتة) — تغادر الأقدم عند وصول جديدة",
     "diagnostics": "التشخيص",
     "exportLogs": "تصدير التشخيصات",
-    "privacyNote": "تمرّ الرسومات عبر Supabase لثوانٍ فقط: تحفظها الشاشة في هذا المتصفح وتحذفها من Supabase فوراً.",
+    "privacyNote": "",
     "connection": "الهواتف ورمز QR",
     "screenCode": "رمز الشاشة",
     "remoteOk": "تم إعداد Supabase.",

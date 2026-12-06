@@ -119,7 +119,7 @@
     "capacityLocked": "Character capacity: 30 per world (locked product rule) — the oldest leaves when a new one arrives",
     "diagnostics": "Diagnostics",
     "exportLogs": "Export diagnostics",
-    "privacyNote": "Drawings pass through Supabase only for a few seconds: the screen saves them in this browser and deletes them from Supabase immediately.",
+    "privacyNote": "",
     "connection": "Phones & QR code",
     "screenCode": "Screen code",
     "remoteOk": "Supabase is configured.",

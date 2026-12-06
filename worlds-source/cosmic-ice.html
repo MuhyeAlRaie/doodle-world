@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cosmic Ice — Cartoon Alien Planet Scene (Three.js r160)</title>
+<style>
+  html, body {
+    margin: 0; padding: 0;
+    width: 100%; height: 100%;
+    overflow: hidden;
+    background: #241439;
+  }
+  canvas { display: block; }
+  #hint {
+    position: fixed; right: 14px; bottom: 12px;
+    color: rgba(222, 210, 255, 0.42);
+    font: 11px/1.4 "Segoe UI", Arial, sans-serif;
+    letter-spacing: 1px;
+    pointer-events: none;
+    user-select: none;
+  }
+  #fallback {
+    display: none;
+    position: fixed; inset: 0;
+    align-items: center; justify-content: center;
+    color: #b9a3e8; font: 14px "Segoe UI", Arial, sans-serif;
+    text-align: center; padding: 24px;
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://esm.sh/three@0.160.0",
+    "three/addons/": "https://esm.sh/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="hint">DRAG TO ORBIT &nbsp;·&nbsp; SCROLL TO ZOOM</div>
+<div id="fallback">WebGL is not available in this browser.</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+/* =========================================================================
+   COSMIC ICE — procedural cartoon alien planet
+   Rebuilt from a reference illustration of a fantasy space scene:
+   - deep-purple starry sky with twinkling sparkles and soft bokeh dots
+   - green mossy planet with yellow atomic-orbit rings (upper left)
+   - huge red banded planet with a pink Saturn ring (right)
+   - small blue cratered planet (upper right), distant pastel planets
+   - floating purple meteor chunks, tumbling slowly
+   - pale lavender ice plain with polygonal cracks and craters
+   - jagged purple rock peaks with cyan rims framing the sides
+   Everything is generated in code (canvas textures + core three.js r160
+   geometry): no external images, no GLB, no extra addons to vendor.
+   (OrbitControls is auto-stubbed by the doodle-world html-scene builder.)
+   ========================================================================= */
+
+/* ---------------------------------------------------------- 0. BOOTSTRAP */
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true });
+} catch (e) {
+  document.getElementById('fallback').style.display = 'flex';
+  throw e;
+}
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.1;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x241439);
+scene.fog = new THREE.Fog(0x2e1c52, 55, 130);   // gentle purple depth haze
+
+const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 400);
+camera.position.set(0, 4.6, 21.5);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 3.0, 0);
+controls.enableDamping = true;
+controls.dampingFactor = 0.05;
+controls.minDistance = 8;
+controls.maxDistance = 60;
+controls.maxPolarAngle = Math.PI / 2 - 0.04;   // camera always above ground
+controls.minPolarAngle = 0.18;
+controls.enablePan = false;
+controls.update();
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+/* ------------------------------------------------- 1. SEEDED RNG + CANVAS */
+let _seed = 11;
+function rnd() { _seed = (_seed * 16807) % 2147483647; return _seed / 2147483647; }
+function rr(a, b) { return a + rnd() * (b - a); }
+function pick(arr) { return arr[Math.floor(rnd() * arr.length)]; }
+
+function canvasTexture(w, h, draw, repeat) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeat[0], repeat[1]); }
+  return t;
+}
+
+/* ------------------------------------------------- 2. PAINTED TEXTURES */
+
+/* --- ground: pale lavender ice, polygonal cracks, craters --- */
+/* canvas top = far side of the scene (z-), canvas bottom = near camera.
+   ground is 90 wide x 70 deep, so world (x,z) maps to
+   cx = (x+45)*17.78 , cy = (z+43)*17.14 */
+const iceTex = canvasTexture(1600, 1200, (ctx, w, h) => {
+  /* base: far violet haze fading into the sky, pale ice near camera */
+  const base = ctx.createLinearGradient(0, 0, 0, h);
+  base.addColorStop(0, '#462b7e');
+  base.addColorStop(0.22, '#7e68b8');
+  base.addColorStop(0.45, '#a494d4');
+  base.addColorStop(0.68, '#c8bcE8');
+  base.addColorStop(1, '#dad2f2');
+  ctx.fillStyle = base;
+  ctx.fillRect(0, 0, w, h);
+
+  /* soft tonal blotches on the ice sheets */
+  for (let i = 0; i < 54; i++) {
+    ctx.fillStyle = rnd() < 0.5 ? 'rgba(255,255,255,0.07)' : 'rgba(140,120,190,0.08)';
+    ctx.beginPath();
+    ctx.ellipse(rnd() * w, h * (0.3 + rnd() * 0.7), 40 + rnd() * 110, 24 + rnd() * 70, rnd() * 3.1, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  /* polygonal ice-sheet cracks: light polylines + darker seams */
+  for (let i = 0; i < 130; i++) {
+    const x0 = rnd() * w, y0 = h * (0.36 + rnd() * 0.64);
+    ctx.strokeStyle = rnd() < 0.72
+      ? `rgba(242,238,254,${0.6 + rnd() * 0.34})`
+      : `rgba(150,136,196,${0.26 + rnd() * 0.18})`;
+    ctx.lineWidth = 2 + rnd() * 3.2;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    let x = x0, y = y0, a = rnd() * Math.PI * 2;
+    const segs = 2 + Math.floor(rnd() * 3);
+    for (let s = 0; s < segs; s++) {
+      a += (rnd() - 0.5) * 1.9;
+      const len = 34 + rnd() * 62;
+      x += Math.cos(a) * len;
+      y += Math.sin(a) * len * 0.55;
+      ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+
+  /* shallow craters: dark pit, light rim, sun crescent on the lower edge */
+  const crater = (cx, cy, rx, ry) => {
+    /* outer soft shadow ring */
+    const sh = ctx.createRadialGradient(cx, cy, rx * 0.4, cx, cy, rx * 1.5);
+    sh.addColorStop(0, 'rgba(90,70,140,0.18)');
+    sh.addColorStop(1, 'rgba(90,70,140,0)');
+    ctx.fillStyle = sh;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, rx * 1.5, ry * 1.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    /* rim */
+    ctx.fillStyle = 'rgba(230,222,250,0.9)';
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+    /* pit */
+    const pit = ctx.createLinearGradient(cx, cy - ry, cx, cy + ry);
+    pit.addColorStop(0, '#8a76b8');
+    pit.addColorStop(0.55, '#a892cc');
+    pit.addColorStop(1, '#c0b0e0');
+    ctx.fillStyle = pit;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, rx * 0.82, ry * 0.76, 0, 0, Math.PI * 2);
+    ctx.fill();
+    /* inner core */
+    ctx.fillStyle = 'rgba(104,84,152,0.45)';
+    ctx.beginPath();
+    ctx.ellipse(cx - rx * 0.08, cy - ry * 0.1, rx * 0.48, ry * 0.4, 0, 0, Math.PI * 2);
+    ctx.fill();
+    /* light crescent on the near rim */
+    ctx.strokeStyle = 'rgba(255,252,255,0.7)';
+    ctx.lineWidth = Math.max(2.5, rx * 0.09);
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, rx * 0.9, ry * 0.82, 0, 0.25 * Math.PI, 0.75 * Math.PI);
+    ctx.stroke();
+  };
+  crater(934, 842, 62, 26);     /* world ≈ (  7.5,  6.1) */
+  crater(578, 868, 54, 23);     /* world ≈ ( -3.5,  7.6) */
+  crater(1200, 995, 58, 25);    /* world ≈ ( 22.4, 15.0) */
+  crater(456, 1023, 56, 24);    /* world ≈ (-19.4, 16.7) */
+  crater(778, 950, 44, 19);     /* world ≈ ( -1.3, 12.4) */
+  crater(1333, 850, 40, 17);    /* world ≈ ( 30.0,  6.6) */
+  crater(311, 826, 38, 16);     /* world ≈ (-27.5,  5.2) */
+  crater(1022, 700, 30, 13);    /* far small one */
+  crater(622, 660, 26, 11);     /* far small one */
+  crater(867, 585, 22, 10);     /* far small one */
+
+  /* tiny ice glints */
+  for (let i = 0; i < 95; i++) {
+    ctx.fillStyle = `rgba(255,255,255,${0.3 + rnd() * 0.4})`;
+    ctx.beginPath();
+    ctx.arc(rnd() * w, h * (0.5 + rnd() * 0.5), 1.2 + rnd() * 2.6, 0, Math.PI * 2);
+    ctx.fill();
+  }
+});
+
+/* --- green mossy planet --- */
+const planetGreenTex = canvasTexture(512, 256, (ctx, w, h) => {
+  ctx.fillStyle = '#6aae4a';
+  ctx.fillRect(0, 0, w, h);
+  for (let i = 0; i < 34; i++) {
+    ctx.fillStyle = pick(['rgba(74,138,52,0.75)', 'rgba(126,196,92,0.6)', 'rgba(56,110,40,0.55)']);
+    ctx.beginPath();
+    ctx.ellipse(rnd() * w, rnd() * h, 18 + rnd() * 52, 12 + rnd() * 30, rnd() * 3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  for (let i = 0; i < 22; i++) {
+    ctx.fillStyle = 'rgba(40,88,30,0.4)';
+    ctx.beginPath();
+    ctx.ellipse(rnd() * w, rnd() * h, 5 + rnd() * 14, 4 + rnd() * 10, rnd() * 3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+});
+
+/* --- red banded planet --- */
+const planetRedTex = canvasTexture(512, 256, (ctx, w, h) => {
+  const g = ctx.createLinearGradient(0, 0, 0, h);
+  g.addColorStop(0, '#c24330');
+  g.addColorStop(0.5, '#d8553c');
+  g.addColorStop(1, '#b83a2c');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, h);
+  /* horizontal bands */
+  for (let i = 0; i < 7; i++) {
+    ctx.fillStyle = i % 2 ? 'rgba(232,106,74,0.4)' : 'rgba(150,50,36,0.35)';
+    const y = (i / 7) * h;
+    ctx.fillRect(0, y, w, h / 7 * (0.5 + rnd() * 0.5));
+  }
+  /* big mottled blotches */
+  for (let i = 0; i < 26; i++) {
+    ctx.fillStyle = pick(['rgba(140,44,32,0.5)', 'rgba(226,120,88,0.4)', 'rgba(190,70,50,0.45)']);
+    ctx.beginPath();
+    ctx.ellipse(rnd() * w, rnd() * h, 20 + rnd() * 60, 10 + rnd() * 26, rnd() * 3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+});
+
+/* --- small blue cratered planet --- */
+const planetBlueTex = canvasTexture(256, 128, (ctx, w, h) => {
+  ctx.fillStyle = '#3e7ec4';
+  ctx.fillRect(0, 0, w, h);
+  for (let i = 0; i < 20; i++) {
+    ctx.fillStyle = pick(['rgba(44,94,152,0.6)', 'rgba(106,174,224,0.5)']);
+    ctx.beginPath();
+    ctx.ellipse(rnd() * w, rnd() * h, 10 + rnd() * 26, 8 + rnd() * 16, rnd() * 3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  /* little craters */
+  for (let i = 0; i < 12; i++) {
+    const x = rnd() * w, y = rnd() * h, r = 4 + rnd() * 9;
+    ctx.fillStyle = 'rgba(30,66,110,0.6)';
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(150,200,240,0.55)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0.6, 2.6);
+    ctx.stroke();
+  }
+});
+
+/* --- pink Saturn ring bands (concentric, planar UV mapping) --- */
+const ringPinkTex = canvasTexture(256, 256, (ctx, w, h) => {
+  ctx.clearRect(0, 0, w, h);
+  const cx = w / 2, cy = h / 2;
+  /* world inner 9.0 outer 13.2 → canvas px radius = r / 13.2 * 128 */
+  const band = (r0, r1, color) => {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = (r1 - r0) / 13.2 * 128;
+    ctx.beginPath();
+    ctx.arc(cx, cy, ((r0 + r1) / 2) / 13.2 * 128, 0, Math.PI * 2);
+    ctx.stroke();
+  };
+  band(9.0, 9.7, 'rgba(216,106,180,0.95)');
+  band(9.9, 10.7, 'rgba(232,140,200,0.75)');
+  band(10.9, 11.9, 'rgba(200,90,168,0.85)');
+  band(12.1, 12.6, 'rgba(240,168,216,0.6)');
+  band(12.7, 13.2, 'rgba(232,122,188,0.8)');
+});
+
+/* --- soft round sprite (bokeh dots / space dust) --- */
+const softTex = canvasTexture(64, 64, (ctx) => {
+  const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 30);
+  g.addColorStop(0, 'rgba(255,255,255,1)');
+  g.addColorStop(0.4, 'rgba(255,255,255,0.55)');
+  g.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 64, 64);
+});
+
+/* --- 4-point sparkle star --- */
+const starTex = canvasTexture(64, 64, (ctx) => {
+  const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 10);
+  g.addColorStop(0, 'rgba(255,255,255,1)');
+  g.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 64, 64);
+  ctx.strokeStyle = 'rgba(255,255,255,0.95)';
+  ctx.lineWidth = 3.4;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(32, 3); ctx.lineTo(32, 61);
+  ctx.moveTo(3, 32); ctx.lineTo(61, 32);
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(14, 14); ctx.lineTo(50, 50);
+  ctx.moveTo(50, 14); ctx.lineTo(14, 50);
+  ctx.stroke();
+});
+
+/* ------------------------------------------------- 3. MATERIALS */
+const lam = (o) => new THREE.MeshLambertMaterial(o);
+const M = {
+  ice: lam({ map: iceTex }),
+  peak: [0x9c5fd3, 0x8a4ec2, 0x7b3fa8].map((c) => lam({ color: c, flatShading: true })),
+  boulder: [0xe8e2f8, 0xdcd4f2, 0xcfc4ec].map((c) => lam({ color: c, flatShading: true })),
+  shard: lam({ color: 0xbfe8f2, flatShading: true }),
+  meteor: [0x9b6ad0, 0x7d4fb8, 0xb184e0].map((c) => lam({ color: c, flatShading: true })),
+  magentaRock: lam({ color: 0xd84a68, flatShading: true }),
+  redPebble: lam({ color: 0xc4546a, flatShading: true }),
+  planetGreen: lam({ map: planetGreenTex, emissive: 0x2a4a1e, emissiveIntensity: 0.5 }),
+  planetRed: lam({ map: planetRedTex, emissive: 0x5e1e12, emissiveIntensity: 0.55 }),
+  planetBlue: lam({ map: planetBlueTex, emissive: 0x142e52, emissiveIntensity: 0.55 }),
+  farDot: null, /* built per-dot (emissive colour varies) */
+};
+const basic = (o) => new THREE.MeshBasicMaterial(o);
+const orbitMat = basic({ color: 0xead94e, fog: false });
+const ringMat = basic({ map: ringPinkTex, transparent: true, side: THREE.DoubleSide, fog: false, depthWrite: false });
+
+/* ------------------------------------------------- 4. GEOMETRY HELPERS */
+function mesh(geo, mat, cast = true, recv = false) {
+  const m = new THREE.Mesh(geo, mat);
+  m.castShadow = cast;
+  m.receiveShadow = recv;
+  return m;
+}
+
+/* cartoon rim: cyan edge lines over a low-poly mesh */
+function cyanEdges(srcMesh, opacity = 0.45) {
+  const e = new THREE.LineSegments(
+    new THREE.EdgesGeometry(srcMesh.geometry, 24),
+    new THREE.LineBasicMaterial({ color: 0x8ff0e0, transparent: true, opacity, fog: false })
+  );
+  srcMesh.add(e);
+}
+
+/* jagged low-poly rock cone with displaced vertices */
+function jaggedCone(h, baseR, mat) {
+  const geo = new THREE.CylinderGeometry(baseR * 0.12, baseR, h, 6, 3);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const y = pos.getY(i);
+    const f = 1 - Math.abs(y / (h / 2));          /* keep the tip sharp */
+    const j = baseR * 0.24 * f;
+    pos.setX(i, pos.getX(i) + (rnd() - 0.5) * j);
+    pos.setZ(i, pos.getZ(i) + (rnd() - 0.5) * j);
+    if (y > 0 && y < h / 2 * 0.98) pos.setY(i, y + (rnd() - 0.5) * h * 0.1 * f);
+  }
+  geo.computeVertexNormals();
+  return mesh(geo, mat);
+}
+
+/* ------------------------------------------------- 5. GROUND */
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(90, 70), M.ice);
+ground.rotation.x = -Math.PI / 2;
+ground.position.z = -8;
+ground.receiveShadow = true;
+scene.add(ground);
+
+/* ------------------------------------------------- 6. PLANETS */
+
+/* --- green planet with yellow atomic orbits (upper left) --- */
+const greenPlanet = mesh(new THREE.SphereGeometry(4.2, 28, 22), M.planetGreen, false);
+greenPlanet.position.set(-13, 13.5, -42);
+scene.add(greenPlanet);
+
+const orbitHolders = [];
+for (let i = 0; i < 3; i++) {
+  const holder = new THREE.Group();
+  holder.position.copy(greenPlanet.position);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(6.6, 0.055, 6, 110), orbitMat);
+  ring.scale.set(1.28, 0.74, 1);                       /* elliptical orbit */
+  ring.rotation.x = [1.25, 0.62, 1.52][i];
+  holder.add(ring);
+  holder.userData.speed = [0.1, -0.07, 0.045][i];
+  scene.add(holder);
+  orbitHolders.push(holder);
+}
+
+/* --- huge red planet with pink ring (right) --- */
+const redPlanet = mesh(new THREE.SphereGeometry(7.5, 32, 26), M.planetRed, false);
+redPlanet.position.set(15, 8.6, -46);
+scene.add(redPlanet);
+
+const redRingHolder = new THREE.Group();
+redRingHolder.position.copy(redPlanet.position);
+redRingHolder.rotation.set(-1.28, 0.12, 0.42);
+const redRing = new THREE.Mesh(new THREE.RingGeometry(9.0, 13.2, 72), ringMat);
+redRingHolder.add(redRing);
+scene.add(redRingHolder);
+
+/* --- small blue planet (upper right, clear of the red one) --- */
+const bluePlanet = mesh(new THREE.SphereGeometry(1.6, 20, 16), M.planetBlue, false);
+bluePlanet.position.set(15.5, 19, -40);
+scene.add(bluePlanet);
+
+/* --- distant pastel planets (soft circles in the painting) --- */
+const farDots = [
+  { p: [-18, 8, -52],   r: 0.9, c: 0xe89a8a },
+  { p: [-7, 15.5, -50], r: 0.7, c: 0xd878b8 },
+  { p: [-2.5, 12, -55], r: 1.1, c: 0xb878c8 },
+  { p: [5, 17, -52],    r: 0.6, c: 0xe8b4d0 },
+  { p: [18.5, 13, -50], r: 0.8, c: 0xc85a5a },
+  { p: [-20, 13, -46],  r: 0.7, c: 0xd88aa0 },
+  { p: [8, 6.5, -48],   r: 0.55, c: 0xb87ad0 },
+];
+for (const d of farDots) {
+  const m = mesh(new THREE.SphereGeometry(d.r, 14, 12), lam({ color: d.c, emissive: d.c, emissiveIntensity: 0.42 }), false);
+  m.position.set(...d.p);
+  scene.add(m);
+}
+
+/* ------------------------------------------------- 7. STARFIELD */
+function starShell(count, rMin, rMax) {
+  const pos = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) {
+    const a = rnd() * Math.PI * 2;
+    const el = Math.asin(rr(-0.35, 1));               /* bias above horizon */
+    const r = rr(rMin, rMax);
+    pos[i * 3] = Math.cos(a) * Math.cos(el) * r;
+    pos[i * 3 + 1] = Math.sin(el) * r;
+    pos[i * 3 + 2] = Math.sin(a) * Math.cos(el) * r - 12;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const p = new THREE.Points(geo, new THREE.PointsMaterial({
+    color: 0xdfe6ff, size: 0.85, sizeAttenuation: true,
+    transparent: true, opacity: 0.9, depthWrite: false, fog: false,
+  }));
+  scene.add(p);
+  return p;
+}
+starShell(520, 110, 175);
+
+/* twinkling sparkle stars (two clouds, out of phase) */
+function sparkleStars(count, rMin, rMax) {
+  const pos = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) {
+    const a = rnd() * Math.PI * 2;
+    const el = Math.asin(rr(0.05, 1));
+    const r = rr(rMin, rMax);
+    pos[i * 3] = Math.cos(a) * Math.cos(el) * r;
+    pos[i * 3 + 1] = Math.sin(el) * r;
+    pos[i * 3 + 2] = Math.sin(a) * Math.cos(el) * r - 12;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const mat = new THREE.PointsMaterial({
+    color: 0xffffff, size: 5.2, sizeAttenuation: true, map: starTex,
+    transparent: true, opacity: 0.95, depthWrite: false,
+    blending: THREE.AdditiveBlending, fog: false,
+  });
+  const p = new THREE.Points(geo, mat);
+  scene.add(p);
+  return p;
+}
+const sparkA = sparkleStars(20, 85, 140);
+const sparkB = sparkleStars(16, 85, 140);
+
+/* soft bokeh circles drifting in the sky (the pastel dots of the painting) */
+function bokeh(count) {
+  const pos = new Float32Array(count * 3);
+  const col = new Float32Array(count * 3);
+  const palette = [0xe8a0b8, 0xd88ac8, 0xb88ad8, 0xe8b4d0, 0xc88ae0].map((c) => new THREE.Color(c));
+  for (let i = 0; i < count; i++) {
+    pos[i * 3] = rr(-22, 22);
+    pos[i * 3 + 1] = rr(6, 18);
+    pos[i * 3 + 2] = rr(-56, -30);
+    const c = pick(palette);
+    col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const p = new THREE.Points(geo, new THREE.PointsMaterial({
+    size: 2.6, sizeAttenuation: true, map: softTex, vertexColors: true,
+    transparent: true, opacity: 0.5, depthWrite: false, fog: false,
+  }));
+  scene.add(p);
+  return p;
+}
+const bokehCloud = bokeh(14);
+
+/* ------------------------------------------------- 8. FLOATING METEORS */
+const meteors = [];
+function meteor(x, y, z, r) {
+  const g = new THREE.Group();
+  g.position.set(x, y, z);
+  const rock = mesh(new THREE.IcosahedronGeometry(r, 0), pick(M.meteor));
+  rock.scale.set(rr(1.0, 1.5), rr(0.7, 1.0), rr(0.9, 1.3));
+  rock.rotation.set(rnd() * 3, rnd() * 3, rnd() * 3);
+  if (rnd() < 0.55) cyanEdges(rock, 0.4);
+  g.add(rock);
+  scene.add(g);
+  meteors.push({
+    g, rock,
+    tumble: { x: rr(-0.25, 0.25), y: rr(-0.3, 0.3), z: rr(-0.2, 0.2) },
+    bob: { amp: rr(0.25, 0.6), speed: rr(0.3, 0.7), phase: rnd() * 6.28 },
+    y0: y,
+  });
+}
+meteor(-8.2, 6.2, -6, 0.9);
+meteor(-5.6, 9.4, -11, 0.7);
+meteor(-10.8, 4.6, -3.5, 0.55);
+meteor(8.6, 7.6, -8, 1.0);
+meteor(11.0, 5.4, -4.5, 0.6);
+meteor(6.6, 10.2, -13, 0.75);
+meteor(3.4, 8.6, -15, 0.6);
+meteor(-2.2, 10.8, -17, 0.8);
+meteor(13.8, 8.8, -13, 0.85);
+meteor(-13.5, 7.8, -12, 0.7);
+
+/* ------------------------------------------------- 9. JAGGED PURPLE PEAKS */
+/* framing the sides like the reference: tall cluster left, smaller right */
+function peak(x, z, h, baseR, mi) {
+  const p = jaggedCone(h, baseR, M.peak[mi % M.peak.length]);
+  p.position.set(x, h * 0.48, z);
+  p.rotation.y = rnd() * Math.PI;
+  cyanEdges(p, 0.4);
+  scene.add(p);
+  return p;
+}
+/* left cluster (big, like the painting) */
+peak(-11.8, -1.2, 8.0, 1.9, 0);
+peak(-13.8, 1.9, 5.6, 1.5, 1);
+peak(-9.9, -4.6, 4.6, 1.3, 2);
+peak(-15.2, -2.6, 4.2, 1.2, 1);
+/* right cluster (smaller spires) */
+peak(11.9, -0.9, 5.2, 1.5, 1);
+peak(13.8, 1.7, 3.8, 1.2, 2);
+peak(10.6, -3.6, 3.2, 1.0, 0);
+
+/* ------------------------------------------------- 10. ICE BOULDERS + SHARDS */
+function boulder(x, z, s, mi) {
+  const b = mesh(new THREE.DodecahedronGeometry(s, 0), M.boulder[mi % M.boulder.length]);
+  b.position.set(x, s * 0.52, z);
+  b.scale.set(rr(1.05, 1.35), rr(0.6, 0.8), rr(0.9, 1.15));
+  b.rotation.set(rnd() * 3, rnd() * 3, rnd() * 3);
+  if (rnd() < 0.5) cyanEdges(b, 0.3);
+  scene.add(b);
+}
+boulder(-6.8, 0.6, 1.15, 0);
+boulder(-5.4, 1.6, 0.8, 1);
+boulder(-7.9, 1.9, 0.7, 2);
+boulder(-4.6, 0.2, 0.65, 1);
+boulder(-6.2, -0.9, 0.9, 0);
+
+/* small crystal shards leaning out of the ice */
+function shard(x, z, h, r, tilt) {
+  const s = mesh(new THREE.ConeGeometry(r, h, 5), M.shard);
+  s.position.set(x, h * 0.42, z);
+  s.rotation.set(tilt, rnd() * 3, tilt * 0.7);
+  cyanEdges(s, 0.5);
+  scene.add(s);
+}
+shard(-3.9, 1.3, 1.5, 0.28, 0.3);
+shard(-8.6, 0.2, 1.1, 0.22, -0.25);
+shard(9.2, 1.8, 1.0, 0.2, 0.28);
+
+/* magenta rock + red pebbles on the right (like the painting) */
+const magRock = mesh(new THREE.IcosahedronGeometry(0.55, 0), M.magentaRock);
+magRock.position.set(9.7, 0.3, 2.3);
+magRock.scale.set(1.2, 0.8, 1.0);
+magRock.rotation.y = rnd() * 3;
+cyanEdges(magRock, 0.35);
+scene.add(magRock);
+const pebble = mesh(new THREE.IcosahedronGeometry(0.3, 0), M.redPebble);
+pebble.position.set(10.8, 0.16, 3.2);
+pebble.scale.y = 0.7;
+scene.add(pebble);
+
+/* ------------------------------------------------- 11. SPACE DUST */
+function dust(count, size, opacity, colorHex) {
+  const pos = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) {
+    pos[i * 3] = rr(-16, 16);
+    pos[i * 3 + 1] = rr(1.2, 10);
+    pos[i * 3 + 2] = rr(-12, 16);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const p = new THREE.Points(geo, new THREE.PointsMaterial({
+    color: colorHex, size, transparent: true, opacity,
+    map: softTex, depthWrite: false, sizeAttenuation: true, fog: false,
+  }));
+  scene.add(p);
+  return p;
+}
+const dustA = dust(60, 0.16, 0.55, 0xe8b4f0);
+const dustB = dust(40, 0.24, 0.35, 0xc8a8f8);
+
+/* ------------------------------------------------- 12. LIGHTS */
+scene.add(new THREE.HemisphereLight(0xb9a3e8, 0x3a2a5e, 0.95));
+
+const key = new THREE.DirectionalLight(0xece6ff, 1.7);
+key.position.set(-14, 22, 14);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.camera.near = 4;
+key.shadow.camera.far = 80;
+key.shadow.camera.left = -24;
+key.shadow.camera.right = 24;
+key.shadow.camera.top = 26;
+key.shadow.camera.bottom = -22;
+key.shadow.bias = -0.0004;
+key.shadow.normalBias = 0.03;
+key.shadow.camera.updateProjectionMatrix();
+scene.add(key);
+
+/* warm pink fill from the red-planet side, cool cyan fill from the peaks */
+const pinkFill = new THREE.DirectionalLight(0xff9ecf, 0.55);
+pinkFill.position.set(18, 8, -20);
+scene.add(pinkFill);
+const cyanFill = new THREE.DirectionalLight(0x9fe0ff, 0.35);
+cyanFill.position.set(-16, 9, -6);
+scene.add(cyanFill);
+
+/* ------------------------------------------------- 13. ANIMATE */
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const t = clock.getElapsedTime();
+
+  /* atomic orbits precessing around the green planet */
+  for (const h of orbitHolders) h.rotation.y = t * h.userData.speed;
+
+  /* pink ring slowly spinning around the red planet */
+  redRing.rotation.z = t * 0.05;
+
+  /* tumbling, gently bobbing meteor chunks */
+  for (const m of meteors) {
+    m.rock.rotation.x += m.tumble.x * 0.016;
+    m.rock.rotation.y += m.tumble.y * 0.016;
+    m.rock.rotation.z += m.tumble.z * 0.016;
+    m.g.position.y = m.y0 + Math.sin(t * m.bob.speed + m.bob.phase) * m.bob.amp;
+  }
+
+  /* star twinkle: two sparkle clouds blinking out of phase */
+  sparkA.material.opacity = 0.55 + Math.sin(t * 1.4) * 0.4;
+  sparkB.material.opacity = 0.55 + Math.sin(t * 1.1 + 2.2) * 0.4;
+
+  /* drifting space dust */
+  dustA.rotation.y = t * 0.02;
+  dustA.position.y = Math.sin(t * 0.22) * 0.3;
+  dustB.rotation.y = -t * 0.014;
+  dustB.position.y = Math.sin(t * 0.17 + 2) * 0.35;
+  bokehCloud.position.y = Math.sin(t * 0.1 + 1) * 0.4;
+
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+</script>
+</body>
+</html>
