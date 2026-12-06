@@ -1,0 +1,94 @@
+{
+  "id": "forest-clearing",
+  "version": "1.0.0",
+  "name": {
+    "ar": "فسحة الغابة",
+    "en": "Forest Clearing"
+  },
+  "description": {
+    "ar": "غابة كرتونية خضراء بفسحة عشبية وسطية وبقع تراب، أشجار ضخمة بجذور ملتوية، شجيرات مزهرية وكروم متدلية.",
+    "en": "A lush cartoon jungle with a sunny grass clearing, giant rooted trees, flower bushes and hanging vines."
+  },
+  "preview": "preview.webp",
+  "environment": {
+    "type": "procedural",
+    "builder": "html-scene",
+    "file": "scene.html",
+    "useSceneCamera": true
+  },
+  "lighting": {
+    "background": "#d6ecc0",
+    "fog": null,
+    "ambient": false,
+    "directional": false
+  },
+  "camera": {
+    "position": [0, 4.6, 21.5],
+    "target": [0, 2.4, 0],
+    "fov": 48
+  },
+  "spawnPoints": [
+    [-6, 0, 6],
+    [-2.5, 0, 5.5],
+    [1.5, 0, 6],
+    [5, 0, 6.8],
+    [-5, 0, 9.5],
+    [-0.5, 0, 10],
+    [3.5, 0, 10.5]
+  ],
+  "boundaries": {
+    "min": [-8, 0, 2.5],
+    "max": [8, 3.2, 13]
+  },
+  "characterScale": [2.4, 2.4],
+  "movement": {
+    "profile": "wander",
+    "speed": 0.55,
+    "waypointPause": [1, 3],
+    "verticalBob": { "amplitude": 0.05, "frequency": 1.6 }
+  },
+  "defaultCharacterType": "walker",
+  "characterTypes": [
+    {
+      "id": "walker",
+      "icon": "\ud83d\udeb6",
+      "name": { "ar": "يمشي على الأرض", "en": "Walks on the ground" },
+      "hint": { "ar": "إنسان، قطة، كلب، روبوت", "en": "Person, cat, dog, robot" },
+      "movement": { "profile": "wander", "speed": 0.55 }
+    },
+    {
+      "id": "hopper",
+      "icon": "\ud83d\udc30",
+      "name": { "ar": "يقفز", "en": "Hops" },
+      "hint": { "ar": "أرنب، ضفدع، كنغر", "en": "Bunny, frog, kangaroo" },
+      "movement": { "profile": "hop", "speed": 0.6, "waypointPause": [0.6, 1.6] }
+    },
+    {
+      "id": "flyer",
+      "icon": "\ud83e\udd8b",
+      "name": { "ar": "يطير في السماء", "en": "Flies in the sky" },
+      "hint": { "ar": "فراشة، عصفور، طائرة، نحلة", "en": "Butterfly, bird, plane, bee" },
+      "movement": { "profile": "fly", "speed": 1.1, "verticalBob": { "amplitude": 0.18, "frequency": 3.4 } },
+      "yRange": [2.2, 3.0],
+      "scale": 0.8
+    },
+    {
+      "id": "plant",
+      "icon": "\ud83c\uddf5",
+      "name": { "ar": "ثابت في مكانه", "en": "Stays in place" },
+      "hint": { "ar": "زهرة، شجرة، بيت، قلعة", "en": "Flower, tree, house, castle" },
+      "movement": { "profile": "sway", "tilt": { "amplitude": 4, "frequency": 0.9 }, "verticalBob": { "amplitude": 0, "frequency": 1 } },
+      "zRange": [2.5, 3.5],
+      "scale": 1.15
+    }
+  ],
+  "animation": { "profile": "gentle-idle", "tilt": { "amplitude": 3, "frequency": 0.9 } },
+  "audio": {
+    "ambient": { "type": "synth", "chord": [261.63, 329.63, 392.0, 493.88], "character": "warm" },
+    "volume": 0.35,
+    "sfx": true
+  },
+  "interactions": { "clickCharacter": "bounce" },
+  "assets": [],
+  "compatibility": { "minAppVersion": "1.2.0" }
+}
