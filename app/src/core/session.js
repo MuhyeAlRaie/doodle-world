@@ -20,7 +20,7 @@ import { CharacterManager } from '../world/characterManager.js';
 import { loadWorldManifest } from '../world/worldLoader.js';
 import * as store from './characterStore.js';
 import { Inbox } from '../remote/inbox.js';
-import { isRemoteConfigured, getScreenId } from '../remote/remote.js';
+import { isRemoteConfigured, getScreenId, regenerateScreenId } from '../remote/remote.js';
 import { demoAllows } from './license.js';
 import { StoryDirector } from '../story/director.js';
 import { storyForWorld } from '../story/storyFormat.js';
@@ -259,6 +259,14 @@ export class SessionManager {
     this.demo = null;
     await this.inbox?.stop();
     this.inbox = null;
+    // Fresh screen code for the next session: QR codes photographed during this one stop working.
+    let newCode = true;
+    try { newCode = getConfig().experience?.session?.newScreenCodeOnEnd !== false; } catch { /* configs not loaded */ }
+    if (newCode) {
+      regenerateScreenId();
+      emit('remote:screenChanged', {});
+      logDiagnostic('info', 'remote', 'New screen code generated for the next session');
+    }
     this.characters?.dispose();
     this.engine?.stop();
     this.engine?.dispose();

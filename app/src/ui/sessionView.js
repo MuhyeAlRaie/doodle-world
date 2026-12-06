@@ -9,6 +9,7 @@ import { bi, t, currentLang } from '../core/i18n.js';
 import { on } from '../core/events.js';
 import { session } from '../core/session.js';
 import { el, icon, openModal, toast } from './components.js';
+import { audio } from '../core/audio.js';
 import { qrSvg } from './qr.js';
 import { buildUploadUrl } from '../remote/protocol.js';
 import { isRemoteConfigured } from '../remote/remote.js';
@@ -178,7 +179,32 @@ export function renderSessionView(app, { worldId, manifest, onExit }) {
   const fsBtn = el('button', { class: 'btn btn-secondary btn-sm', type: 'button' }, icon('world', 15), el('span', {}, t('session.fullscreen')));
   const panelBtn = el('button', { class: 'btn btn-secondary btn-sm', type: 'button' }, icon('settings', 15), el('span', {}, t('session.showPanel')));
   const qrBtn = el('button', { class: 'btn btn-secondary btn-sm', type: 'button' }, icon('phone', 15), el('span', {}, t('session.hideQr')));
-  const toolbar = el('div', { class: 'session-toolbar' }, qrBtn, panelBtn, fsBtn);
+  // Ambient sound: mute button + volume slider (world background sound only).
+  const muteBtn = el('button', { class: 'btn btn-secondary btn-sm sound-btn', type: 'button' });
+  const volSlider = el('input', {
+    class: 'sound-slider', type: 'range', min: '0', max: '100', step: '5',
+    'aria-label': t('session.ambientVolume'), title: t('session.ambientVolume'),
+  });
+  const paintSound = () => {
+    const silent = audio.ambientMuted || audio.ambientLevel === 0;
+    muteBtn.replaceChildren(icon(silent ? 'mute' : 'volume', 17));
+    const label = silent ? t('session.unmuteAmbient') : t('session.muteAmbient');
+    muteBtn.setAttribute('aria-label', label);
+    muteBtn.title = label;
+    muteBtn.classList.toggle('is-muted', silent);
+    volSlider.value = String(Math.round((audio.ambientMuted ? 0 : audio.ambientLevel) * 100));
+    volSlider.style.setProperty('--fill', `${volSlider.value}%`);
+  };
+  muteBtn.addEventListener('click', () => {
+    if (!audio.ambientMuted && audio.ambientLevel === 0) audio.setAmbientLevel(0.6);
+    else audio.toggleAmbientMuted();
+    paintSound();
+  });
+  volSlider.addEventListener('input', () => { audio.setAmbientLevel(Number(volSlider.value) / 100); paintSound(); });
+  paintSound();
+  const soundCtl = el('div', { class: 'sound-ctl' }, muteBtn, volSlider);
+
+  const toolbar = el('div', { class: 'session-toolbar' }, qrBtn, panelBtn, fsBtn, soundCtl);
 
   // — Demo badge (time left + drawings used) —
   let demoBadge = null;

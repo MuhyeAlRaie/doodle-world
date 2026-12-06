@@ -24,7 +24,8 @@
     "storeNames": true,
     "showNameLabels": true,
     "nameLabelStyle": "ribbon",
-    "_notes": "askChildName: the phone asks for the child's first name (optional field). Names are saved with the drawing in this browser only (IndexedDB) until the character leaves the world or the operator clears it."
+    "newScreenCodeOnEnd": true,
+    "_notes": "newScreenCodeOnEnd: a new screen code (new QR) is generated automatically every time a session ends, so phones that scanned the old QR can no longer send drawings. askChildName: the phone asks for the child's first name (optional field). Names are saved with the drawing in this browser only (IndexedDB) until the character leaves the world or the operator clears it."
   },
   "audio": {
     "enabled": true,

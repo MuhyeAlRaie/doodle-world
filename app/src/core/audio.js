@@ -24,7 +24,43 @@ export class AudioEngine {
     this.currentWorldId = null;
     this.sfxBuffers = new Map(); // kind → AudioBuffer (custom per-world sounds)
     this._ambientToken = 0;
+    // Operator control for the world's ambient sound only (music/SFX/story untouched).
+    this.ambientOut = null;
+    this.ambientLevel = 1;
+    this.ambientMuted = false;
+    try {
+      const saved = JSON.parse(localStorage.getItem('dw.ambientSound') || 'null');
+      if (saved && Number.isFinite(saved.level)) this.ambientLevel = Math.min(1, Math.max(0, saved.level));
+      if (saved && typeof saved.muted === 'boolean') this.ambientMuted = saved.muted;
+    } catch { /* storage unavailable */ }
   }
+
+  _ambientGain() { return this.ambientMuted ? 0 : this.ambientLevel; }
+
+  _saveAmbientPrefs() {
+    try { localStorage.setItem('dw.ambientSound', JSON.stringify({ level: this.ambientLevel, muted: this.ambientMuted })); } catch { /* ignore */ }
+  }
+
+  _applyAmbientGain() {
+    if (!this.ambientOut || !this.ctx) return;
+    this.ambientOut.gain.setTargetAtTime(this._ambientGain(), this.ctx.currentTime, 0.05);
+  }
+
+  /** Ambient volume 0…1 (multiplies the world's own ambient volume). Setting it > 0 unmutes. */
+  setAmbientLevel(v) {
+    this.ambientLevel = Math.min(1, Math.max(0, Number(v) || 0));
+    if (this.ambientLevel > 0) this.ambientMuted = false;
+    this._applyAmbientGain();
+    this._saveAmbientPrefs();
+  }
+
+  setAmbientMuted(muted) {
+    this.ambientMuted = !!muted;
+    this._applyAmbientGain();
+    this._saveAmbientPrefs();
+  }
+
+  toggleAmbientMuted() { this.setAmbientMuted(!this.ambientMuted); return this.ambientMuted; }
 
   /** Fetch + decode a sound file from the world folder (null on any failure). */
   async _loadBuffer(worldId, file) {
@@ -47,6 +83,9 @@ export class AudioEngine {
       this.master = this.ctx.createGain();
       this.master.gain.value = this.volume;
       this.master.connect(this.ctx.destination);
+      this.ambientOut = this.ctx.createGain();
+      this.ambientOut.gain.value = this._ambientGain();
+      this.ambientOut.connect(this.master);
     }
     if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
     return this.ctx;
@@ -103,7 +142,7 @@ export class AudioEngine {
     const ctx = this.ctx;
     const bus = ctx.createGain();
     bus.gain.value = 0;
-    bus.connect(this.master);
+    bus.connect(this.ambientOut || this.master);
     bus.gain.linearRampToValueAtTime(gainVal, ctx.currentTime + 2.5); // soft fade-in
     this.ambientNodes.push(bus);
     return bus;
