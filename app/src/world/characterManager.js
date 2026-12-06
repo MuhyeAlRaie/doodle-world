@@ -91,8 +91,11 @@ export class CharacterManager {
       depthWrite: false,
     }));
     sprite.scale.set(height * aspect, height, 1);
-    if (type.anchor === 'feet') sprite.center.set(0.5, 0.25); // feet near the ground point
-    else sprite.center.set(0.5, 0.5);
+     if (type.anchor === 'feet') {
+  sprite.center.set(0.5, 0.0);
+} else {
+  sprite.center.set(0.5, 0.5);
+}
 
     sprite.position.set(...pickSpawn(manifest, type, this.spawnOrder++));
 
