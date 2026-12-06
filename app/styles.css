@@ -460,3 +460,5 @@ html[dir=rtl] .story-role.pop { animation-name: storyPopRtl; }
 html:not([dir=rtl]) .story-role.pop { animation-name: storyPopLtr; }
 @keyframes storyPopLtr { from { opacity: 0; transform: translateX(-50%) scale(.6); } to { opacity: 1; transform: translateX(-50%) scale(1); } }
 @keyframes storyPopRtl { from { opacity: 0; transform: translateX(50%) scale(.6); } to { opacity: 1; transform: translateX(50%) scale(1); } }
+.story-flash { position: absolute; inset: 0; background: #fff; animation: storyFlash .9s ease-out both; }
+@keyframes storyFlash { from { opacity: .9; } to { opacity: 0; } }

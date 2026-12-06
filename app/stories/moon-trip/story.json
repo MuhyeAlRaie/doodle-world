@@ -1,0 +1,171 @@
+{
+  "id": "moon-trip",
+  "title": { "ar": "رحلة إلى القمر", "en": "Trip to the Moon" },
+  "worlds": ["outer-space"],
+  "music": { "chord": [196, 246.94, 293.66, 392], "tempo": 0.46 },
+  "scenes": [
+    {
+      "act": 1,
+      "mood": "dusk",
+      "camera": { "shot": "wide" },
+      "start": [{ "do": "gather", "who": "helpers", "to": "village" }],
+      "say": [
+        {
+          "ar": "على كوكبٍ صغيرٍ ملوّن، عاش أصدقاءٌ يحلمون بزيارة القمر.",
+          "en": "On a tiny colorful planet lived friends who dreamed of visiting the Moon."
+        }
+      ]
+    },
+    { "cast": true },
+    {
+      "act": 1,
+      "mood": "dusk",
+      "camera": { "shot": "focus", "on": ["hero"] },
+      "start": [
+        { "do": "gather", "who": "main", "to": "front" },
+        { "do": "move", "who": "hero", "to": "rocketSide" },
+        { "do": "effect", "name": "rocketShine" }
+      ],
+      "say": [
+        {
+          "ar": "قال {hero}: اليوم… سنطير بالصاروخ إلى القمر!",
+          "en": "{hero} said: Today… we fly our rocket to the Moon!"
+        }
+      ],
+      "end": [{ "do": "jump", "who": "hero" }]
+    },
+    {
+      "requires": ["friend"],
+      "act": 1,
+      "mood": "dusk",
+      "camera": { "shot": "focus", "on": ["hero", "friend"] },
+      "start": [{ "do": "move", "who": "friend", "to": "rocketSide2" }, { "do": "sfx", "name": "pop" }],
+      "say": [
+        {
+          "ar": "وأحضر {friend} البراغي والأجنحة، وعمل الصديقان معاً حتى صار الصاروخ جاهزاً!",
+          "en": "{friend} brought bolts and wings, and the two friends worked until the rocket was ready!"
+        }
+      ]
+    },
+    {
+      "requires": ["guide"],
+      "act": 1,
+      "mood": "dusk",
+      "camera": { "shot": "focus", "on": ["guide"] },
+      "start": [
+        { "do": "move", "who": "guide", "to": "guideSpot" },
+        { "do": "effect", "name": "glow", "target": "guide" }
+      ],
+      "say": [
+        {
+          "ar": "ونصحهم {guide} الحكيم: في الفضاء… تمسّكوا ببعضكم دائماً.",
+          "en": "{guide}, the wise one, told them: In space… always stick together."
+        }
+      ]
+    },
+    {
+      "act": 1,
+      "mood": "dusk",
+      "camera": { "shot": "wide" },
+      "start": [{ "do": "gather", "who": "all", "to": "rocketDoor" }],
+      "say": [{ "ar": "وصعد {everyoneCall} إلى الصاروخ!", "en": "And {everyoneCall} climbed into the rocket!" }],
+      "end": [{ "do": "hide", "who": "all" }, { "do": "sfx", "name": "pop" }]
+    },
+    {
+      "act": 1,
+      "mood": "night",
+      "camera": { "shot": "wide" },
+      "say": [
+        {
+          "ar": "هيا عدّوا معنا بصوتٍ عالٍ: ثلاثة… اثنان… واحد… انطلق!",
+          "en": "Count with us out loud: three… two… one… lift off!"
+        }
+      ],
+      "end": [{ "do": "effect", "name": "launch" }, { "do": "sfx", "name": "rumble" }],
+      "hold": 2600
+    },
+    {
+      "act": 2,
+      "mood": "night",
+      "camera": { "shot": "wide" },
+      "start": [{ "do": "effect", "name": "warp" }, { "do": "sfx", "name": "whoosh" }],
+      "say": [
+        {
+          "ar": "طار الصاروخ بعيداً… بين النجوم والكواكب الملوّنة.",
+          "en": "The rocket flew far away… past stars and colorful planets."
+        }
+      ]
+    },
+    {
+      "act": 2,
+      "mood": "night",
+      "camera": { "shot": "wide" },
+      "start": [
+        { "do": "effect", "name": "land" },
+        { "do": "gather", "who": "all", "to": "moonCrowd" },
+        { "do": "show", "who": "all" }
+      ],
+      "say": [{ "ar": "وأخيراً… هبط الصاروخ على القمر!", "en": "And at last… the rocket landed on the Moon!" }],
+      "end": [{ "do": "celebrate", "who": "all" }]
+    },
+    {
+      "requires": ["trickster"],
+      "act": 2,
+      "mood": "night",
+      "camera": { "shot": "wide" },
+      "start": [
+        { "do": "effect", "name": "comet", "target": "trickster" },
+        { "do": "chase", "who": "trickster" },
+        { "do": "sfx", "name": "giggle" }
+      ],
+      "say": [
+        {
+          "ar": "وهناك ظهر {trickster} المشاكس على ذيل مذنّب، يلعب الغمّيضة بين النجوم!",
+          "en": "There, {trickster} the trickster rode a comet’s tail, playing hide-and-seek among the stars!"
+        }
+      ],
+      "end": [{ "do": "move", "who": "trickster", "to": "moonFront" }]
+    },
+    {
+      "act": 2,
+      "mood": "bright",
+      "camera": { "shot": "wide" },
+      "start": [{ "do": "celebrate", "who": "all" }, { "do": "sfx", "name": "boing" }],
+      "say": [
+        {
+          "ar": "قفز الجميع فرحاً… فالقفز على القمر خفيفٌ جداً! هوب… هوب!",
+          "en": "Everyone jumped for joy… jumping on the Moon is so light! Hop… hop!"
+        }
+      ]
+    },
+    {
+      "act": 2,
+      "mood": "bright",
+      "camera": { "shot": "focus", "on": ["hero"] },
+      "start": [
+        { "do": "move", "who": "hero", "to": "flagSpot" },
+        { "do": "effect", "name": "flag" },
+        { "do": "sfx", "name": "fanfare" }
+      ],
+      "say": [
+        {
+          "ar": "ورفع {hero} علماً كبيراً… عليه أسماء كل الأبطال!",
+          "en": "{hero} raised a big flag… with the names of all the heroes on it!"
+        }
+      ]
+    },
+    {
+      "act": 2,
+      "mood": "bright",
+      "camera": { "shot": "wide" },
+      "start": [{ "do": "effect", "name": "earthGlow" }],
+      "say": [
+        {
+          "ar": "ثم نظروا إلى الأرض من بعيد وقالوا: سنعود… ونرسم مغامرةً جديدة!",
+          "en": "Then they looked at faraway Earth and said: We’ll be back… to draw a new adventure!"
+        }
+      ],
+      "hold": 600
+    }
+  ]
+}

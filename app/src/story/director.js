@@ -3,7 +3,7 @@
  *
  * Press "Start the story" → the drawings that are in the world right now are
  * cast automatically (roles.js), moved to the story's own stage (stages.js),
- * and the story (scripts.js) is played scene by scene: the narrator reads
+ * and the story (stories/<id>/story.json) is played scene by scene: the narrator reads
  * each line with the children's names (narrator.js), the drawings walk, fly,
  * jump and celebrate, the camera follows the action, subtitles highlight the
  * names, and the credits list every child. Then the world comes back.
@@ -15,7 +15,7 @@
 
 import * as THREE from 'three';
 import { assignRoles, joinNames } from './roles.js';
-import { STORIES, STORY_COMMON, sceneApplies, fillText } from './scripts.js';
+import { sceneApplies, fillText, GENERIC_EFFECTS } from './storyFormat.js';
 import { buildStage } from './stages.js';
 import { Narrator } from './narrator.js';
 import { StoryMusic } from './storyMusic.js';
@@ -29,7 +29,6 @@ const pause = (director, ms) => new Promise((r) => {
   function done() { clearTimeout(id); director._wakers.delete(done); r(); }
   director._wakers.add(done);
 });
-const MAIN = ['hero', 'friend', 'guide', 'trickster'];
 
 function labelSprite(name) {
   const canvas = document.createElement('canvas');
@@ -219,8 +218,27 @@ class StoryCamera {
 
   follow(fn, seconds) { this.followFn = fn; this.followUntil = performance.now() + seconds * 1000; }
 
+  /** Direction the wide shot looks from (unit vector target → camera) and its length. */
+  _dir() {
+    const p = new THREE.Vector3(...this.stage.wide.pos);
+    const t = new THREE.Vector3(...this.stage.wide.target);
+    const d = p.sub(t);
+    return { len: d.length() || 10, dir: d.normalize() };
+  }
+
   _compute() {
     const actors = this.director.visibleActors();
+    const gy = this.stage.groundY || 0;
+    if (this.shot.shot === 'object' || this.shot.shot === 'mark') {
+      const p = this.stage.pointOf?.(this.shot.on);
+      if (p) {
+        const { dir } = this._dir();
+        const d = this.shot.distance || 7;
+        this.wantLook.copy(p);
+        this.wantPos.copy(p).addScaledVector(new THREE.Vector3(dir.x, 0, dir.z).normalize(), d).setY(p.y + d * 0.35);
+        return;
+      }
+    }
     if (this.followFn && performance.now() < this.followUntil) {
       const p = this.followFn();
       this.wantLook.set(p.x, p.y + 2, p.z);
@@ -236,22 +254,23 @@ class StoryCamera {
         c.divideScalar(list.length);
         const spread = maxX - minX;
         const dist = Math.max(5.2, spread * 0.95 + maxH * 2.2 + 2);
-        this.wantLook.set(c.x, c.y + maxH * 0.55, c.z);
-        this.wantPos.set(c.x * 0.85, c.y + maxH * 0.6 + 1.3, c.z + dist);
+        const { dir } = this._dir();
+        const flat = new THREE.Vector3(dir.x, 0, dir.z).normalize();
+        this.wantLook.set(c.x, c.y + gy + maxH * 0.55, c.z);
+        this.wantPos.set(c.x * 0.85, c.y + gy + maxH * 0.6 + 1.3, c.z).addScaledVector(flat, dist);
         return;
       }
     }
-    // Wide: fit everybody on stage.
-    const [px, py, pz] = this.stage.wide.pos;
-    const [tx, ty, tz] = this.stage.wide.target;
+    // Wide: the stage's camera, pulled back if the crowd is wider than the view.
+    const target = new THREE.Vector3(...this.stage.wide.target);
+    const { dir, len } = this._dir();
     let minX = -6, maxX = 6;
     for (const a of actors) { minX = Math.min(minX, a.pos.x - a.w / 2); maxX = Math.max(maxX, a.pos.x + a.w / 2); }
     const aspect = this.camera.aspect || 16 / 9;
     const need = ((maxX - minX) / 2 + 1) / (Math.tan((this.camera.fov * Math.PI) / 360) * aspect);
-    const dist = Math.max(pz - tz, need);
-    const cx = (minX + maxX) / 2 * 0.6;
-    this.wantLook.set(tx + cx, ty, tz);
-    this.wantPos.set(px + cx, py + (dist - (pz - tz)) * 0.25, tz + dist);
+    const dist = Math.max(len, need);
+    this.wantLook.copy(target);
+    this.wantPos.copy(target).addScaledVector(dir, dist);
   }
 
   update(dt, t) {
@@ -259,7 +278,8 @@ class StoryCamera {
     const k = Math.min(1, dt * 1.4);
     this.pos.lerp(this.wantPos, k);
     this.look.lerp(this.wantLook, k);
-    const shake = this.stage.shake?.() || 0;
+    const shake = (this.stage.shake?.() || 0) + (this.director.shakeAmt || 0);
+    this.director.shakeAmt = Math.max(0, (this.director.shakeAmt || 0) - dt * 0.3);
     this.camera.position.set(
       this.pos.x + Math.sin(t * 0.13) * 0.35 + (Math.random() - 0.5) * shake,
       this.pos.y + Math.sin(t * 0.17) * 0.15 + (Math.random() - 0.5) * shake,
@@ -271,16 +291,19 @@ class StoryCamera {
 
 export class StoryDirector {
   /**
-   * @param {{engine, characters, manifest, host:HTMLElement, lang:'ar'|'en', storyId:string,
+   * @param {{engine, characters, manifest, host:HTMLElement, lang:'ar'|'en', bundle:object,
    *          options?:object, labels?:object, audio?:object}} p
    */
-  constructor({ engine, characters, manifest, host, lang, storyId, options = {}, labels = {} }) {
+  constructor({ engine, characters, manifest, host, lang, bundle, options = {}, labels = {} }) {
     this.engine = engine;
     this.characters = characters;
     this.manifest = manifest;
     this.host = host;
     this.lang = lang === 'en' ? 'en' : 'ar';
-    this.story = STORIES[storyId] || STORIES['lost-star'];
+    this.bundle = bundle; // from storyLoader.loadStory(): { story, stage, common, baseUrl }
+    this.story = bundle.story;
+    this.common = bundle.common;
+    this.shakeAmt = 0;
     this.options = options;
     this.labels = labels;
     this.stopped = false;
@@ -304,8 +327,8 @@ export class StoryDirector {
     const list = Array.isArray(who) ? who : [who];
     const out = [];
     for (const w of list) {
-      if (MAIN.includes(w)) { const a = this.actor(w); if (a) out.push(a); }
-      else if (w === 'main') MAIN.forEach((r) => { const a = this.actor(r); if (a) out.push(a); });
+      if (this.roleIds.includes(w)) { const a = this.actor(w); if (a) out.push(a); }
+      else if (w === 'main') this.roleIds.forEach((r) => { const a = this.actor(r); if (a) out.push(a); });
       else if (w === 'helpers') this.cast.helpers.forEach((m) => out.push(this.actors.get(m.id)));
       else if (/^team\d$/.test(w)) (this.cast.teams[Number(w[4])]?.members || []).forEach((m) => out.push(this.actors.get(m.id)));
       else if (w === 'all') this.cast.all.forEach((m) => out.push(this.actors.get(m.id)));
@@ -377,8 +400,34 @@ export class StoryDirector {
         }
         break;
       }
-      case 'effect': try { this.stage.effects?.[a.name]?.(ctx); } catch (err) { console.warn('[story] effect failed', a.name, err); } break;
+      case 'effect':
+        try {
+          if (GENERIC_EFFECTS.includes(a.name) && !this.stage.effects?.[a.name]) this.genericEffect(a);
+          else this.stage.effects?.[a.name]?.(ctx);
+        } catch (err) { console.warn('[story] effect failed', a.name, err); }
+        break;
+      case 'object': this.stage.animateObject?.(a.name, a); break;
       case 'sfx': this.music.sfx(a.name); break;
+      default: break;
+    }
+  }
+
+  /** Where an effect happens: a mark, an object, or a role ("at"). */
+  pointFor(at) {
+    if (!at) return null;
+    const actor = this.roleIds.includes(at) ? this.actor(at) : null;
+    if (actor) return actor.sprite.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, actor.h * 0.6, 0));
+    return this.stage.pointOf?.(at) || null;
+  }
+
+  /** Effects every stage has: burst (confetti), glow (sparkles on someone), shake, flash. */
+  genericEffect(a) {
+    const at = this.pointFor(a.at || a.target) || new THREE.Vector3(...this.stage.wide.target);
+    switch (a.name) {
+      case 'burst': this.stage.burst(at, { count: a.count || 120, speed: 4, size: 0.35, life: 2.4 }); this.music.sfx('sparkle'); break;
+      case 'glow': this.stage.burst(at, { count: 40, colors: ['#ffffff', '#ffe680', '#b9f5ff'], speed: 1.6, gravity: 0.3 }); break;
+      case 'shake': this.shakeAmt = a.amount || 0.5; break;
+      case 'flash': this.ui.flash(); break;
       default: break;
     }
   }
@@ -388,7 +437,7 @@ export class StoryDirector {
     const helperNames = c.helpers.map((m) => m.name);
     const helpersCall = c.teams.length ? joinNames(c.teams.map((t) => t.name), this.lang, 5) : joinNames(helperNames, this.lang, 6);
     return {
-      hero: c.hero?.name, friend: c.friend?.name, guide: c.guide?.name, trickster: c.trickster?.name,
+      ...Object.fromEntries(this.roleIds.map((r) => [r, c[r]?.name])),
       helpersCall, everyoneCall: c.size <= 6 ? joinNames(c.all.map((m) => m.name), this.lang, 6) : (this.lang === 'ar' ? 'كلُّ الأصدقاء' : 'all the friends'),
       count: c.size,
     };
@@ -406,13 +455,14 @@ export class StoryDirector {
   }
 
   async castIntro() {
-    const C = STORY_COMMON.cast;
+    const C = this.common.cast;
     this.cam.set({ shot: 'wide' });
-    await this.say(this.L(STORY_COMMON.castIntro));
+    await this.say(this.L(this.common.castIntro));
     const front = this.markFor('front');
     let side = 0;
     const lineup = [];
-    for (const role of MAIN) {
+    for (const def of this.cast.roles) {
+      const role = def.id;
       if (this.stopped) return;
       const a = this.actor(role);
       if (!a) continue;
@@ -424,7 +474,9 @@ export class StoryDirector {
       this.music.sfx('pop');
       await pause(this, 900);
       a.jumpT = 0; a.jumpH = 1.1;
-      await this.say(fillText(this.L(C[role]), { name: this.cast[role].name }));
+      // The role's own line (story.json → roles[].cast), the default line, or a generic one.
+      const line = def.cast ? this.L(def.cast) : C[role] ? this.L(C[role]) : this.L(C.generic || { ar: 'وفي دور {title}… {name}!', en: 'As {title}… {name}!' });
+      await this.say(fillText(line, { name: this.cast[role].name, title: this.cast[role].title }));
       this.ui.hideRole();
       lineup.push(a);
       for (const [actor, p] of this.formation(lineup, { x: front.x + 4.5, z: front.z - 0.6 })) actor.goTo(p);
@@ -450,7 +502,7 @@ export class StoryDirector {
         const acts = helpers.map((m) => this.actors.get(m.id));
         acts.forEach((x) => { x.show(); x.celebrateUntil = performance.now() + 2200; });
         this.ui.showChips(null, helpers.map(chip));
-        await this.say(fillText(this.L(C.helpers), { names: joinNames(helpers.map((m) => m.name), this.lang, 99) }));
+        await this.say(fillText(this.L(this.story.helpers?.cast || C.helpers), { names: joinNames(helpers.map((m) => m.name), this.lang, 99) }));
       }
       this.ui.hideChips();
     }
@@ -477,17 +529,23 @@ export class StoryDirector {
     const sources = this.characters.storyCast();
     if (!sources.length) throw new Error('no drawings in the world');
     const bySrc = new Map(sources.map((s) => [s.id, s]));
-    this.cast = assignRoles(sources, { lang: this.lang });
+    this.cast = assignRoles(sources, { lang: this.lang, roles: this.story.roles, helpers: this.story.helpers });
+    this.roleIds = this.cast.roles.map((r) => r.id);
 
     // Stage, camera, actors.
-    this.stage = buildStage(this.story.stage);
+    this.stage = await buildStage(this.bundle.stage, { renderer: this.engine.renderer, baseUrl: this.bundle.baseUrl });
+    // Actors live in their own group, lifted to the stage's ground height (HTML stages may differ).
+    this.actorsRoot = new THREE.Group();
+    this.actorsRoot.name = 'story-actors';
+    this.actorsRoot.position.y = this.stage.groundY || 0;
+    this.stage.scene.add(this.actorsRoot);
     const container = this.engine.container;
-    this.camera = new THREE.PerspectiveCamera(50, (container.clientWidth || 16) / (container.clientHeight || 9), 0.1, 220);
+    this.camera = new THREE.PerspectiveCamera(this.stage.wide.fov || 50, (container.clientWidth || 16) / (container.clientHeight || 9), 0.1, 220);
     const size = this.cast.size;
-    const base = size <= 5 ? 2.1 : size <= 12 ? 1.75 : size <= 20 ? 1.5 : 1.3;
+    const base = (size <= 5 ? 2.1 : size <= 12 ? 1.75 : size <= 20 ? 1.5 : 1.3) * (this.stage.actorScale || 1);
     for (const m of this.cast.all) {
-      const mult = m.role === 'hero' ? 1.25 : m.role === 'helper' ? 1 : 1.12;
-      const a = new Actor(m, bySrc.get(m.id), (m.kind === 'still' ? base * 1.1 : base) * mult, this.stage.scene);
+      const mult = m.role === this.roleIds[0] ? 1.25 : m.role === 'helper' ? 1 : 1.12;
+      const a = new Actor(m, bySrc.get(m.id), (m.kind === 'still' ? base * 1.1 : base) * mult, this.actorsRoot);
       const off = this.stage.marks[Math.random() < 0.5 ? 'offL' : 'offR'];
       a.place({ x: off.x * 1.15, y: m.kind === 'air' ? 3 : 0, z: 1.5 });
       this.actors.set(m.id, a);
@@ -514,8 +572,8 @@ export class StoryDirector {
       // Title card.
       const title = this.L(this.story.title);
       const subtitle = size === 1
-        ? fillText(this.L(STORY_COMMON.subtitleSolo), { hero: this.cast.hero.name })
-        : fillText(this.L(STORY_COMMON.subtitle), { count: size });
+        ? fillText(this.L(this.common.subtitleSolo), { hero: this.cast.hero.name })
+        : fillText(this.L(this.common.subtitle), { count: size });
       this.ui.showTitle(title, subtitle);
       this.music.sfx('sparkle');
       await this.narrator.speak(`${title}.`);
@@ -536,12 +594,12 @@ export class StoryDirector {
         this.resolve('all').forEach((x) => { x.celebrateUntil = performance.now() + 6000; });
         this.music.sfx('fanfare');
         this.ui.showCredits({
-          theEnd: this.L(STORY_COMMON.theEnd),
-          starring: this.L(STORY_COMMON.credits),
-          clap: this.L(STORY_COMMON.clap),
+          theEnd: this.L(this.common.theEnd),
+          starring: this.L(this.common.credits),
+          clap: this.L(this.common.clap),
           items: this.cast.all.map((m) => ({ role: m.role, title: m.title, name: m.name, image: this.actors.get(m.id)?.image, flipped: this.actors.get(m.id)?.flipped })),
         });
-        await this.narrator.speak(`${this.L(STORY_COMMON.theEnd)}! ${this.L(STORY_COMMON.clap)}`);
+        await this.narrator.speak(`${this.L(this.common.theEnd)}! ${this.L(this.common.clap)}`);
         await pause(this, Math.min(14000, 5000 + size * 260));
       }
     } finally {
@@ -563,7 +621,7 @@ export class StoryDirector {
     await wait(450);
     for (const off of this._offs.splice(0)) off();
     this.engine.setRenderOverride(null);
-    for (const a of this.actors.values()) a.dispose(this.stage.scene);
+    for (const a of this.actors.values()) a.dispose(this.actorsRoot);
     this.actors.clear();
     this.stage?.dispose();
     this.ui?.destroy();

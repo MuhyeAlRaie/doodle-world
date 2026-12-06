@@ -1,0 +1,21 @@
+{
+  "type": "builtin",
+  "builtin": "coral-reef",
+  "camera": { "position": [0, 4.6, 13], "target": [0, 1.8, -2.4], "fov": 50 },
+  "groundY": 0,
+  "actorScale": 1,
+  "marks": {
+    "village": { "x": 0, "z": -2.2 },
+    "front": { "x": 0, "z": 1.4 },
+    "front2": { "x": 0, "z": -0.8 },
+    "bottleSpot": { "x": -2.4, "z": 0.8 },
+    "besideBottle": { "x": -0.4, "z": 1 },
+    "guideSpot": { "x": 3.8, "z": -1.2 },
+    "rockSpot": { "x": 2.6, "z": -4.4 },
+    "rockFront": { "x": 0, "z": -3.8 },
+    "chain": { "x": 0, "z": 0.4, "wide": true },
+    "offL": { "x": -13, "z": 1 },
+    "offR": { "x": 13, "z": 1 }
+  },
+  "objects": {}
+}

@@ -1,0 +1,22 @@
+{
+  "type": "html",
+  "file": "stage.html",
+  "groundY": 0,
+  "actorScale": 0.9,
+  "marks": {
+    "front": { "x": 0, "z": 8.6 },
+    "front2": { "x": 0, "z": 6.6 },
+    "village": { "x": -0.5, "z": 4.6 },
+    "stageLeft": { "x": -4.5, "z": 7.2 },
+    "stageRight": { "x": 4.5, "z": 7.2 },
+    "door": { "x": 0, "z": 2.8 },
+    "offL": { "x": -17, "z": 9 },
+    "offR": { "x": 17, "z": 9 }
+  },
+  "objects": {
+    "#83": { "label": "اللافتة" },
+    "#178": { "label": "الطاولة" },
+    "#182": { "label": "الزبون", "visible": false }
+  },
+  "camera": { "position": [0, 4.4, 19.5], "target": [0, 2.2, 5], "fov": 45 }
+}

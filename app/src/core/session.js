@@ -23,7 +23,8 @@ import { Inbox } from '../remote/inbox.js';
 import { isRemoteConfigured, getScreenId } from '../remote/remote.js';
 import { demoAllows } from './license.js';
 import { StoryDirector } from '../story/director.js';
-import { storyForWorld } from '../story/scripts.js';
+import { storyForWorld } from '../story/storyFormat.js';
+import { loadStoryIndex, loadStory } from '../story/storyLoader.js';
 import '../worlds/index.js'; // register procedural builders
 
 export class SessionManager {
@@ -208,17 +209,22 @@ export class SessionManager {
     if (!this.active || this.story) return;
     const cfg = getConfig();
     const opts = cfg.experience.story || {};
-    const id = storyForWorld(this.manifest, storyId || opts.default || 'auto');
-    const director = new StoryDirector({
-      engine: this.engine,
-      characters: this.characters,
-      manifest: this.manifest,
-      host,
-      lang,
-      storyId: id,
-      options: opts,
-      labels,
-    });
+    this.story = { stop() {}, stopped: false }; // placeholder while the files load
+    let id = null;
+    let director = null;
+    try {
+      const index = await loadStoryIndex();
+      id = storyForWorld(index, this.manifest, storyId || opts.default || 'auto');
+      if (!id) throw new Error('no stories in app/stories/index.json');
+      const bundle = await loadStory(id);
+      director = new StoryDirector({ engine: this.engine, characters: this.characters, manifest: this.manifest, host, lang, bundle, options: opts, labels });
+    } catch (err) {
+      this.story = null;
+      handleError(err, { area: 'story' });
+      emit('story:ended', { storyId: id, stopped: true, error: true });
+      return;
+    }
+    if (!this.active) { this.story = null; return; }
     this.story = director;
     audio.stopAmbient();
     emit('story:started', { storyId: id, count: this.characters.count });

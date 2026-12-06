@@ -39,6 +39,31 @@ const PREFERENCE = {
   trickster: ['air', 'ground', 'still'],
 };
 
+export const KINDS = ['ground', 'air', 'still'];
+
+/**
+ * The default parts (used when story.json has no "roles").
+ * A story can define its own: "roles": [{ id, title:{ar,en}, prefer:"ground"|"air"|"still", minDrawings, cast:{ar,en} }]
+ */
+export const DEFAULT_ROLES = ['hero', 'friend', 'guide', 'trickster'].map((id, i) => ({
+  id, title: ROLE_TITLES[id], prefer: PREFERENCE[id][0], minDrawings: i + 1,
+}));
+
+/** Names that cannot be role ids (they are used by the cast object / story keywords). */
+export const RESERVED_ROLE_IDS = ['size', 'lang', 'helpers', 'helper', 'teams', 'all', 'main', 'roles', 'everyone', 'team0', 'team1', 'team2', 'team3', 'helpersCall', 'everyoneCall', 'count'];
+
+/** Normalize story.json "roles" (or the defaults). Order = priority. */
+export function storyRoles(story) {
+  const list = Array.isArray(story?.roles) && story.roles.length ? story.roles : DEFAULT_ROLES;
+  return list.map((r, i) => ({
+    id: r.id,
+    title: r.title || { ar: r.id, en: r.id },
+    prefer: KINDS.includes(r.prefer) ? r.prefer : (PREFERENCE[r.id]?.[0] || 'ground'),
+    minDrawings: Number.isFinite(r.minDrawings) && r.minDrawings >= 1 ? r.minDrawings : i + 1,
+    cast: r.cast || null,
+  }));
+}
+
 const FALLBACK_NAMES = {
   ar: ['نجمة', 'بندق', 'فقّوعة', 'زيزو', 'لولو', 'توتو', 'ريشة', 'قمّور', 'سكّرة', 'فرفور', 'شمسة', 'بسبوس',
     'لؤلؤة', 'نونو', 'كركور', 'فلّة', 'بطوط', 'ميمي', 'دودو', 'قزحة', 'سنبلة', 'زهرة', 'بوبو', 'غيمة',
@@ -93,7 +118,8 @@ export function teamCount(helpers) {
  *   helpers:object[], teams:Array<{name:string, members:object[]}>, all:object[]
  * }}
  */
-export function assignRoles(characters, { lang = 'ar', rand = Math.random } = {}) {
+export function assignRoles(characters, { lang = 'ar', rand = Math.random, roles = null, helpers: helpersCfg = null } = {}) {
+  const roleList = storyRoles({ roles });
   const L = lang === 'en' ? 'en' : 'ar';
   const list = (Array.isArray(characters) ? characters : []).filter((c) => c && c.id);
   const seen = new Set();
@@ -113,9 +139,10 @@ export function assignRoles(characters, { lang = 'ar', rand = Math.random } = {}
   });
 
   const pool = members.slice();
-  const take = (role) => {
+  const take = (role, prefer) => {
     if (!pool.length) return null;
-    for (const kind of PREFERENCE[role]) {
+    const order = [prefer, ...KINDS.filter((k) => k !== prefer)];
+    for (const kind of order) {
       const i = pool.findIndex((m) => m.kind === kind);
       if (i >= 0) {
         const [m] = pool.splice(i, 1);
@@ -127,16 +154,24 @@ export function assignRoles(characters, { lang = 'ar', rand = Math.random } = {}
   };
 
   const size = members.length;
-  const hero = size >= 1 ? take('hero') : null;
-  const friend = size >= 2 ? take('friend') : null;
-  const guide = size >= 3 ? take('guide') : null;
-  const trickster = size >= 4 ? take('trickster') : null;
+  // Parts in order of priority; a part is given only when there are enough drawings for it.
+  const byRole = {};
+  const mainMembers = [];
+  for (const r of roleList) {
+    const m = size >= r.minDrawings ? take(r.id, r.prefer) : null;
+    byRole[r.id] = m;
+    if (m) { m.title = r.title[L] || r.title.en || r.id; mainMembers.push(m); }
+  }
   const helpers = pool.map((m) => Object.assign(m, { role: 'helper' }));
 
   // Teams: round-robin so every team gets a mix of walkers / flyers / still ones.
   const n = teamCount(helpers.length);
   const teams = [];
-  for (let i = 0; i < n; i++) teams.push({ name: TEAM_NAMES[L][i], members: [] });
+  const teamNames = Array.isArray(helpersCfg?.teams) && helpersCfg.teams.length ? helpersCfg.teams : null;
+  for (let i = 0; i < n; i++) {
+    const custom = teamNames?.[i % teamNames.length];
+    teams.push({ name: custom ? (custom[L] || custom.en || custom.ar) : TEAM_NAMES[L][i], members: [] });
+  }
   if (n) {
     const byKind = ['ground', 'air', 'still'].flatMap((k) => helpers.filter((h) => h.kind === k));
     byKind.forEach((h, i) => {
@@ -145,9 +180,10 @@ export function assignRoles(characters, { lang = 'ar', rand = Math.random } = {}
     });
   }
 
-  for (const m of members) m.title = ROLE_TITLES[m.role][L];
-  const ordered = [hero, friend, guide, trickster].filter(Boolean).concat(helpers);
-  return { size, lang: L, hero, friend, guide, trickster, helpers, teams, all: ordered };
+  const helperTitle = helpersCfg?.title?.[L] || ROLE_TITLES.helper[L];
+  for (const m of helpers) m.title = helperTitle;
+  const ordered = mainMembers.concat(helpers);
+  return { size, lang: L, ...byRole, roles: roleList, helpers, teams, all: ordered };
 }
 
 /** "A, B and C" / "أ وب وج" — long lists are shortened to "A, B and 7 more friends". */

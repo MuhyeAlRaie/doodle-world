@@ -39,6 +39,13 @@ export class StoryUI {
     document.body.classList.add('in-story');
   }
 
+  /** Short white flash (effect "flash"). */
+  flash() {
+    const f = el('div', { class: 'story-flash' });
+    this.root.appendChild(f);
+    setTimeout(() => f.remove(), 900);
+  }
+
   curtainOpen() { this.curtain.classList.add('open'); }
   curtainClose() { this.curtain.classList.remove('open'); }
 

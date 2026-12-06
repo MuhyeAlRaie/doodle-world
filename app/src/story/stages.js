@@ -144,6 +144,7 @@ function baseStage(moods, initialMood) {
   const scene = new THREE.Scene();
   const m0 = moods[initialMood];
   const sky = skyDome(m0.top, m0.bottom);
+  sky.name = 'sky';
   scene.add(sky);
   scene.fog = new THREE.Fog(new THREE.Color(m0.fog), 22, 70);
   const hemi = new THREE.HemisphereLight(m0.top, m0.ground || '#40304a', m0.hemi);
@@ -155,6 +156,8 @@ function baseStage(moods, initialMood) {
   const stage = {
     scene, sky, tweens, moods, mood: initialMood, act: 1,
     extras: [],
+    /** A named group directly in the scene (editable as one thing). */
+    group(name) { const g = named(new THREE.Group(), name); scene.add(g); return g; },
     setMood(name, seconds = 1.6) {
       const target = moods[name];
       if (!target || name === stage.mood) return;
@@ -196,6 +199,9 @@ function ground(color, radius = 26) {
   return g;
 }
 
+/** Give an object a name the stage editor and stories can use. */
+export function named(obj, name) { obj.name = name; return obj; }
+
 const std = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.7, ...extra });
 
 // ───────────────────────────── 1. Starry Valley (The Lost Star)
@@ -210,16 +216,19 @@ function buildStarryValley() {
   }, 'dusk');
   const { scene } = stage;
 
-  scene.add(ground('#3f7a4c'));
+  const G = stage.group;
+  scene.add(named(ground('#3f7a4c'), 'ground'));
   // Rolling hills at the back.
+  const hills = G('hills');
   const hillMat = std('#2f6340');
   for (const [x, z, r] of [[-14, -16, 9], [0, -20, 11], [14, -15, 8], [-24, -6, 8], [24, -6, 9]]) {
     const h = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), hillMat);
     h.position.set(x, -1, z);
     h.scale.y = 0.55;
-    scene.add(h);
+    hills.add(h);
   }
   // Trees around.
+  const trees = G('trees');
   const trunk = std('#6b4a2f');
   const leafMats = ['#2e8b57', '#3aa36a', '#2a7a5a'].map((c) => std(c));
   for (let i = 0; i < 16; i++) {
@@ -235,10 +244,12 @@ function buildStarryValley() {
     tr.add(t1, t2);
     tr.position.set(x, 0, z);
     tr.scale.setScalar(0.9 + (i % 4) * 0.15);
-    scene.add(tr);
+    tr.name = `tree-${trees.children.length + 1}`;
+    trees.add(tr);
   }
   // Glowing mushrooms.
   const mushrooms = [];
+  const mushGroup = G('mushrooms');
   for (let i = 0; i < 12; i++) {
     const g = new THREE.Group();
     const col = ['#ff6fb5', '#7bdff2', '#ffd166', '#b388ff'][i % 4];
@@ -252,18 +263,19 @@ function buildStarryValley() {
     const a = (i / 12) * Math.PI * 2;
     g.position.set(Math.cos(a) * (8 + (i % 3)), 0, Math.sin(a) * 5 - 2.5);
     if (g.position.z > 3.5) g.position.z -= 6;
-    scene.add(g);
+    g.name = `mushroom-${i + 1}`;
+    mushGroup.add(g);
     mushrooms.push({ cap, glow });
   }
   // Sky: stars + moon.
-  const stars = starField(420, 80, 0.9);
+  const stars = named(starField(420, 80, 0.9), 'sky-stars');
   scene.add(stars);
   const moon = new THREE.Group();
   const moonDisc = new THREE.Mesh(new THREE.CircleGeometry(3, 40), new THREE.MeshBasicMaterial({ color: '#fff7d6', fog: false }));
   moon.add(moonDisc, glowSprite('#fff2b0', 16, 0.55));
   moon.position.set(-22, 20, -50);
   moon.lookAt(0, 4, 12);
-  scene.add(moon);
+  scene.add(named(moon, 'moon'));
   // Fireflies.
   const ffCount = 60;
   const ffPos = new Float32Array(ffCount * 3);
@@ -272,7 +284,7 @@ function buildStarryValley() {
   const ffGeo = new THREE.BufferGeometry();
   ffGeo.setAttribute('position', new THREE.BufferAttribute(ffPos, 3));
   const fireflies = new THREE.Points(ffGeo, new THREE.PointsMaterial({ color: '#fff27a', size: 0.25, map: glowTexture(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
-  scene.add(fireflies);
+  scene.add(named(fireflies, 'fireflies'));
 
   // THE star of the story.
   const star = new THREE.Group();
@@ -282,7 +294,7 @@ function buildStarryValley() {
   const starGlow = glowSprite('#ffe680', 4.5, 0.9);
   star.add(starMesh, starGlow);
   star.position.set(4, 11, -12);
-  scene.add(star);
+  scene.add(named(star, 'star'));
   const starState = { follow: null, spin: 1 };
 
   stage.marks = {
@@ -367,7 +379,6 @@ function buildStarryValley() {
         ctx.sfx('sparkle');
       });
     },
-    glow(ctx) { const a = ctx.actor(ctx.action.target); if (a) stage.burst(a.sprite.position.clone().setY(a.sprite.position.y + 1), { count: 40, colors: ['#ffffff', '#ffe680', '#b9f5ff'], speed: 1.6, gravity: 0.3 }); },
   };
   return stage;
 }
@@ -385,8 +396,10 @@ function buildCoralReef() {
   const { scene } = stage;
   scene.fog.near = 14; scene.fog.far = 48;
 
-  scene.add(ground('#e8d39a'));
+  const G = stage.group;
+  scene.add(named(ground('#e8d39a'), 'ground'));
   // Corals.
+  const corals = G('corals');
   const coralCols = ['#ff6b8b', '#ff9f43', '#c56cf0', '#ffd166', '#ff7eb6', '#4ecdc4'];
   for (let i = 0; i < 28; i++) {
     const a = (i / 28) * Math.PI * 2;
@@ -403,10 +416,12 @@ function buildCoralReef() {
       default: mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.3, 2.2, 6), mat); mesh.position.y = 1.1; mesh.rotation.z = 0.25;
     }
     mesh.position.x = x; mesh.position.z = z;
-    scene.add(mesh);
+    mesh.name = `coral-${corals.children.length + 1}`;
+    corals.add(mesh);
   }
   // Seaweed.
   const weeds = [];
+  const seaweed = G('seaweed');
   const weedMat = std('#2fbf71');
   for (let i = 0; i < 18; i++) {
     const g = new THREE.Group();
@@ -417,17 +432,19 @@ function buildCoralReef() {
     }
     const side = i % 2 ? 1 : -1;
     g.position.set(side * (5 + Math.random() * 8), 0, -6 - Math.random() * 8);
-    scene.add(g);
+    g.name = `seaweed-${i + 1}`;
+    seaweed.add(g);
     weeds.push({ g, ph: Math.random() * 6 });
   }
   // Light rays.
   const rayMat = new THREE.MeshBasicMaterial({ color: '#e6fffb', transparent: true, opacity: 0.08, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false });
   const rays = [];
+  const rayGroup = G('light-rays');
   for (let i = 0; i < 6; i++) {
     const p = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 24), rayMat);
     p.position.set(-10 + i * 4, 10, -8);
     p.rotation.z = 0.35;
-    scene.add(p);
+    rayGroup.add(p);
     rays.push(p);
   }
   // Rising bubbles.
@@ -437,13 +454,13 @@ function buildCoralReef() {
   const bGeo = new THREE.BufferGeometry();
   bGeo.setAttribute('position', new THREE.BufferAttribute(bPos, 3));
   const bubbles = new THREE.Points(bGeo, new THREE.PointsMaterial({ color: '#dffcff', size: 0.22, map: glowTexture(), transparent: true, opacity: 0.8, depthWrite: false, fog: false }));
-  scene.add(bubbles);
+  scene.add(named(bubbles, 'bubbles'));
 
   // Big rock + treasure chest behind it.
   const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(1.9, 0), std('#7d8a96', { flatShading: true }));
   rock.position.set(0, 1.4, -6.6);
   rock.scale.set(1.4, 1, 1);
-  scene.add(rock);
+  scene.add(named(rock, 'rock'));
   const chest = new THREE.Group();
   const wood = std('#9c5a2c');
   const gold = std('#ffcc33', { metalness: 0.6, roughness: 0.3, emissive: new THREE.Color('#5a3d00'), emissiveIntensity: 0.4 });
@@ -461,7 +478,7 @@ function buildCoralReef() {
   chestGlow.position.y = 1.2;
   chest.add(base, band, lidPivot, chestGlow);
   chest.position.set(0, 0, -8.2);
-  scene.add(chest);
+  scene.add(named(chest, 'chest'));
 
   // Bottle with the map.
   const bottle = new THREE.Group();
@@ -470,7 +487,7 @@ function buildCoralReef() {
   bottle.add(glass, paper);
   bottle.rotation.z = Math.PI / 2.4;
   bottle.position.set(-1.5, 14, 0.6);
-  scene.add(bottle);
+  scene.add(named(bottle, 'bottle'));
 
   stage.marks = {
     village: { x: 0, z: -2.2 },
@@ -517,9 +534,9 @@ function buildCoralReef() {
     },
     rockMove() {
       const from = rock.position.clone();
-      const to = new THREE.Vector3(5.5, 1.4, -7);
+      const to = from.clone().add(new THREE.Vector3(5.5, 0, -0.4));
       stage.tweens.add(2.2, (k) => { rock.position.lerpVectors(from, to, ease(k)); rock.rotation.z = -ease(k) * 1.4; });
-      stage.burst(new THREE.Vector3(0, 0.3, -6.2), { count: 50, colors: ['#e8d39a', '#cdb57a'], speed: 2, life: 1.4, size: 0.4 });
+      stage.burst(from.clone().setY(0.3), { count: 50, colors: ['#e8d39a', '#cdb57a'], speed: 2, life: 1.4, size: 0.4 });
     },
     chestOpen(ctx) {
       stage.tweens.add(1.4, (k) => {
@@ -527,11 +544,10 @@ function buildCoralReef() {
         chestGlow.material.opacity = ease(k);
         chestGlow.scale.setScalar(0.1 + ease(k) * 7);
       }, () => {
-        stage.burst(new THREE.Vector3(0, 1.3, -8), { count: 180, speed: 5, size: 0.4, gravity: 1.2, life: 3 });
+        stage.burst(chest.position.clone().setY(1.3), { count: 180, speed: 5, size: 0.4, gravity: 1.2, life: 3 });
         ctx.sfx('sparkle');
       });
     },
-    glow(ctx) { const a = ctx.actor(ctx.action.target); if (a) stage.burst(a.sprite.position.clone().setY(a.sprite.position.y + 1), { count: 40, colors: ['#ffffff', '#b9f5ff'], speed: 1.6, gravity: 0.3 }); },
   };
   return stage;
 }
@@ -548,12 +564,14 @@ function buildMoonBase() {
   }, 'dusk');
   const { scene } = stage;
   scene.fog.near = 30; scene.fog.far = 90;
-  const stars = starField(600, 80, 0.8);
+  const stars = named(starField(600, 80, 0.8), 'sky-stars');
   scene.add(stars);
 
   // Act 1: tiny colorful planet with dome houses.
-  const act1 = new THREE.Group();
-  act1.add(ground('#5ac8b0'));
+  const act1 = named(new THREE.Group(), 'planet');
+  act1.add(named(ground('#5ac8b0'), 'planet-ground'));
+  const domes = named(new THREE.Group(), 'domes');
+  act1.add(domes);
   for (let i = 0; i < 9; i++) {
     const col = ['#ff7eb6', '#ffd166', '#7bdff2', '#b388ff'][i % 4];
     const dome = new THREE.Mesh(new THREE.SphereGeometry(1 + (i % 3) * 0.3, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), std(col));
@@ -561,7 +579,9 @@ function buildMoonBase() {
     dome.position.set(Math.cos(a) * -12, 0, -Math.sin(a) * 9 - 2);
     const win = glowSprite('#fff2a0', 0.9, 0.9);
     win.position.set(dome.position.x, 0.6, dome.position.z + 1.1);
-    act1.add(dome, win);
+    const house = named(new THREE.Group(), `dome-${i + 1}`);
+    house.add(dome, win);
+    domes.add(house);
   }
   const bigMoon = new THREE.Group();
   bigMoon.add(new THREE.Mesh(new THREE.CircleGeometry(5, 40), new THREE.MeshBasicMaterial({ color: '#f1f0e6', fog: false })));
@@ -573,19 +593,21 @@ function buildMoonBase() {
   bigMoon.add(glowSprite('#fffbe0', 22, 0.35));
   bigMoon.position.set(14, 18, -55);
   bigMoon.lookAt(0, 4, 12);
-  act1.add(bigMoon);
+  act1.add(named(bigMoon, 'big-moon'));
   scene.add(act1);
 
   // Act 2: the Moon surface + Earth in the sky.
-  const act2 = new THREE.Group();
-  act2.add(ground('#c9cbd3'));
+  const act2 = named(new THREE.Group(), 'moon-surface');
+  act2.add(named(ground('#c9cbd3'), 'moon-ground'));
+  const craters = named(new THREE.Group(), 'craters');
+  act2.add(craters);
   for (let i = 0; i < 16; i++) {
     const r = 0.6 + Math.random() * 1.4;
     const crater = new THREE.Mesh(new THREE.TorusGeometry(r, r * 0.18, 8, 28), std('#aeb1bc'));
     crater.rotation.x = -Math.PI / 2;
     crater.position.set((Math.random() - 0.5) * 30, 0.02, -Math.random() * 16 + 2);
     if (Math.abs(crater.position.x) < 6 && crater.position.z > -4) crater.position.x += 8 * Math.sign(crater.position.x || 1);
-    act2.add(crater);
+    craters.add(crater);
   }
   const earth = new THREE.Group();
   earth.add(new THREE.Mesh(new THREE.CircleGeometry(3.4, 40), new THREE.MeshBasicMaterial({ color: '#2f7fe0', fog: false })));
@@ -598,7 +620,7 @@ function buildMoonBase() {
   earth.add(earthGlow);
   earth.position.set(-16, 17, -55);
   earth.lookAt(0, 4, 12);
-  act2.add(earth);
+  act2.add(named(earth, 'earth'));
   // Flag (names drawn on it later).
   const flag = new THREE.Group();
   const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 3.4, 8), std('#e6e6e6', { metalness: 0.5 }));
@@ -611,7 +633,7 @@ function buildMoonBase() {
   cloth.position.set(1.1, 2.6, 0);
   flag.add(pole, cloth);
   flag.position.set(-2.2, -4, -1.6);
-  act2.add(flag);
+  act2.add(named(flag, 'flag'));
   act2.visible = false;
   scene.add(act2);
 
@@ -635,7 +657,7 @@ function buildMoonBase() {
   flame.position.y = -0.2;
   rocket.add(flame);
   rocket.position.set(3.6, 0, -3.6);
-  scene.add(rocket);
+  scene.add(named(rocket, 'rocket'));
   const rocketState = { shake: 0 };
 
   // Warp streaks.
@@ -645,7 +667,7 @@ function buildMoonBase() {
   const sGeo = new THREE.BufferGeometry();
   sGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3));
   const streaks = new THREE.Points(sGeo, new THREE.PointsMaterial({ color: '#cfe6ff', size: 0.5, map: glowTexture(), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
-  scene.add(streaks);
+  scene.add(named(streaks, 'warp-streaks'));
   const warp = { speed: 0 };
 
   stage.marks = {
@@ -708,7 +730,7 @@ function buildMoonBase() {
   };
 
   stage.effects = {
-    rocketShine() { stage.burst(new THREE.Vector3(3.6, 5.6, -3.2), { count: 50, colors: ['#ffffff', '#ffe680'], speed: 2, gravity: 0.4 }); },
+    rocketShine() { stage.burst(rocket.position.clone().add(new THREE.Vector3(0, 5.6, 0.4)), { count: 50, colors: ['#ffffff', '#ffe680'], speed: 2, gravity: 0.4 }); },
     launch(ctx) {
       flame.material.opacity = 1;
       rocketState.shake = 0.6;
@@ -749,18 +771,194 @@ function buildMoonBase() {
       stage.tweens.add(30, (k) => { cloth.rotation.y = Math.sin(k * 60) * 0.12; });
     },
     earthGlow() { stage.tweens.add(2, (k) => { earthGlow.scale.setScalar(12 + Math.sin(k * Math.PI) * 6); }); },
-    glow(ctx) { const a = ctx.actor(ctx.action.target); if (a) stage.burst(a.sprite.position.clone().setY(a.sprite.position.y + 1), { count: 40, colors: ['#ffffff', '#ffe680'], speed: 1.6, gravity: 0.3 }); },
   };
   return stage;
 }
 
-const STAGES = {
+
+// ───────────────────────────── Your own HTML page as a stage
+
+const MOOD_LIGHT = { day: 1, dusk: 0.75, night: 0.45, dark: 0.22, bright: 1.2 };
+
+/**
+ * A stand-alone three.js page (one <script type="module">) used as the story's environment —
+ * same rules as the html-scene worlds (docs/PROCEDURAL_WORLD_GUIDE.md §9).
+ */
+async function buildHtmlStage(def, { renderer, baseUrl }) {
+  if (!renderer) throw new Error('html stage needs the renderer');
+  const { buildHtmlScene } = await import('../worlds/htmlScene.js');
+  const saved = {
+    toneMapping: renderer.toneMapping, exposure: renderer.toneMappingExposure,
+    colorSpace: renderer.outputColorSpace, shadows: renderer.shadowMap.enabled,
+  };
+  const scene = new THREE.Scene();
+  const root = named(new THREE.Group(), 'stage-root');
+  scene.add(root);
+  const url = new URL(def.file || 'stage.html', baseUrl).href;
+  const built = await buildHtmlScene(root, { id: 'story-stage', environment: { file: def.file, useSceneCamera: true } }, { THREE, renderer, url });
+  const tweens = makeTweens();
+  let baseLights = null;
+  const lights = () => { const l = []; root.traverse((o) => { if (o.isLight) l.push(o); }); return l; };
+  const stage = {
+    scene, root, tweens, act: 1, mood: 'day', marks: {}, effects: {},
+    wide: built?.camera ? { pos: built.camera.position, target: built.camera.target, fov: built.camera.fov } : { pos: [0, 4.6, 13.5], target: [0, 1.6, -1] },
+    setMood(name, seconds = 1.6) {
+      if (!(name in MOOD_LIGHT) || name === stage.mood) return;
+      stage.mood = name;
+      if (!baseLights) baseLights = new Map(lights().map((l) => [l, l.intensity]));
+      const from = new Map([...baseLights.keys()].map((l) => [l, l.intensity]));
+      tweens.add(seconds, (k) => { for (const [l, base] of baseLights) l.intensity = from.get(l) + (base * MOOD_LIGHT[name] - from.get(l)) * ease(k); });
+    },
+    setAct(n) { stage.act = n; },
+    burst: (at, opts) => burst(stage, at, opts),
+    update(t, dt) { tweens.update(dt); built?.update?.(); },
+    dispose() {
+      tweens.clear();
+      scene.traverse((o) => {
+        o.geometry?.dispose?.();
+        const mats = Array.isArray(o.material) ? o.material : o.material ? [o.material] : [];
+        for (const m of mats) { if (m.map && m.map !== glowTex && !m.userData?.sharedMap) m.map.dispose?.(); m.dispose?.(); }
+      });
+      renderer.toneMapping = saved.toneMapping;
+      renderer.toneMappingExposure = saved.exposure;
+      renderer.outputColorSpace = saved.colorSpace;
+      renderer.shadowMap.enabled = saved.shadows;
+    },
+  };
+  return stage;
+}
+
+// ───────────────────────────── Objects: find / list / change things in a stage
+
+const IGNORE = (o) => o.isLight || o.isCamera || o.name === 'sky' || o.name === 'story-actors' || o.userData?.storyTemp;
+
+/** Attach the object helpers (used by stage.json "objects", the "object" action and the editor). */
+function attachObjectApi(stage, labels = {}) {
+  const root = stage.root;
+  let index = null;
+  stage.labels = { ...labels };
+
+  /** key → object. Unique names are their own key; everything else gets "#<path>" (e.g. "#3.0.2"). */
+  stage.listObjects = (maxDepth = 6) => {
+    if (index) return index;
+    const counts = new Map();
+    root.traverse((o) => { if (o !== root && o.name) counts.set(o.name, (counts.get(o.name) || 0) + 1); });
+    const list = [];
+    const walk = (node, prefix, depth) => {
+      node.children.forEach((child, i) => {
+        if (IGNORE(child)) return;
+        const path = prefix ? `${prefix}.${i}` : `${i}`;
+        const key = child.name && counts.get(child.name) === 1 ? child.name : `#${path}`;
+        list.push({ key, obj: child, depth, path });
+        if (depth < maxDepth) walk(child, path, depth + 1);
+      });
+    };
+    walk(root, '', 0);
+    index = list;
+    return list;
+  };
+  stage.resetIndex = () => { index = null; };
+  stage.keyOf = (obj) => stage.listObjects().find((e) => e.obj === obj)?.key || null;
+  stage.labelOf = (key) => Object.entries(stage.labels).find(([, k]) => k === key)?.[0] || null;
+
+  /** Find by label (from stage.json), key, or object name. */
+  stage.find = (name) => {
+    if (!name) return null;
+    const key = stage.labels[name] || name;
+    const hit = stage.listObjects().find((e) => e.key === key);
+    if (hit) return hit.obj;
+    return root.getObjectByName(name) || null;
+  };
+
+  /** Apply stage.json → objects { key: { label, visible, position, rotation (deg), scale } }. */
+  stage.applyObjects = (objects = {}) => {
+    const missing = [];
+    for (const [key, o] of Object.entries(objects)) {
+      if (o?.label) stage.labels[o.label] = key;
+      const obj = stage.find(key);
+      if (!obj) { missing.push(key); continue; }
+      if (typeof o.visible === 'boolean') obj.visible = o.visible;
+      if (Array.isArray(o.position)) obj.position.set(...o.position);
+      if (Array.isArray(o.rotation)) obj.rotation.set(...o.rotation.map((d) => THREE.MathUtils.degToRad(d)));
+      if (typeof o.scale === 'number') obj.scale.setScalar(o.scale);
+      else if (Array.isArray(o.scale)) obj.scale.set(...o.scale);
+    }
+    if (missing.length) console.warn('[story] stage.json objects not found:', missing.join(', '));
+    return missing;
+  };
+
+  /** Story action { do:"object", name, visible, to, by, scale, rotate, ms }. */
+  stage.animateObject = (name, a = {}) => {
+    const obj = stage.find(name);
+    if (!obj) { console.warn('[story] object not found:', name); return; }
+    const ms = Number.isFinite(a.ms) ? a.ms : 1200;
+    const s0 = obj.position.clone();
+    const sc0 = obj.scale.clone();
+    const r0 = obj.rotation.clone();
+    const p1 = Array.isArray(a.to) ? new THREE.Vector3(...a.to) : Array.isArray(a.by) ? s0.clone().add(new THREE.Vector3(...a.by)) : s0.clone();
+    let sc1 = sc0.clone();
+    if (typeof a.scale === 'number') sc1 = new THREE.Vector3(a.scale, a.scale, a.scale);
+    else if (Array.isArray(a.scale)) sc1 = new THREE.Vector3(...a.scale);
+    const r1 = Array.isArray(a.rotate) ? new THREE.Euler(...a.rotate.map((d) => THREE.MathUtils.degToRad(d))) : r0.clone();
+    const show = a.visible === true || a.show === true;
+    const hide = a.visible === false || a.hide === true;
+    if (show && !obj.visible) { obj.visible = true; sc0.set(0.001, 0.001, 0.001); }
+    const endScale = hide ? new THREE.Vector3(0.001, 0.001, 0.001) : sc1;
+    const keepScale = sc1.clone();
+    if (ms <= 0) {
+      obj.position.copy(p1); obj.scale.copy(keepScale); obj.rotation.copy(r1);
+      if (hide) obj.visible = false;
+      return;
+    }
+    stage.tweens.add(ms / 1000, (k) => {
+      const e = ease(k);
+      obj.position.lerpVectors(s0, p1, e);
+      obj.scale.lerpVectors(sc0, endScale, e);
+      obj.rotation.set(r0.x + (r1.x - r0.x) * e, r0.y + (r1.y - r0.y) * e, r0.z + (r1.z - r0.z) * e);
+    }, () => { if (hide) { obj.visible = false; obj.scale.copy(keepScale); } });
+  };
+
+  /** World position of a mark / object (for effects and the camera). */
+  stage.pointOf = (name) => {
+    const m = stage.marks?.[name];
+    if (m) return new THREE.Vector3(m.x, (m.y || 0) + (stage.groundY || 0), m.z);
+    const obj = stage.find(name);
+    if (obj) { const box = new THREE.Box3().setFromObject(obj); if (!box.isEmpty()) return box.getCenter(new THREE.Vector3()); return obj.getWorldPosition(new THREE.Vector3()); }
+    return null;
+  };
+}
+
+const BUILTINS = {
   'starry-valley': buildStarryValley,
   'coral-reef': buildCoralReef,
   'moon-base': buildMoonBase,
 };
 
-export function buildStage(id) {
-  const fn = STAGES[id] || STAGES['starry-valley'];
-  return fn();
+const DEFAULT_MARKS = {
+  front: { x: 0, z: 1.2 }, front2: { x: 0, z: -1 }, village: { x: 0, z: -2.8 },
+  offL: { x: -13, z: 1 }, offR: { x: 13, z: 1 },
+};
+
+/**
+ * Build a stage from stage.json.
+ * @param {object} def stage.json
+ * @param {{renderer?:THREE.WebGLRenderer, baseUrl?:string}} ctx baseUrl = the story folder URL
+ */
+export async function buildStage(def = {}, ctx = {}) {
+  let stage;
+  if (def.type === 'html') {
+    stage = await buildHtmlStage(def, ctx);
+  } else {
+    stage = (BUILTINS[def.builtin] || BUILTINS['starry-valley'])();
+    stage.root = stage.scene;
+  }
+  stage.type = def.type === 'html' ? 'html' : 'builtin';
+  const marks = def.marks && Object.keys(def.marks).length ? def.marks : stage.marks || {};
+  stage.marks = { ...DEFAULT_MARKS, ...JSON.parse(JSON.stringify(marks)) };
+  if (def.camera?.position && def.camera?.target) stage.wide = { pos: def.camera.position, target: def.camera.target, fov: def.camera.fov };
+  stage.groundY = Number.isFinite(def.groundY) ? def.groundY : 0;
+  stage.actorScale = def.actorScale > 0 ? def.actorScale : 1;
+  attachObjectApi(stage);
+  stage.missingObjects = stage.applyObjects(def.objects || {});
+  return stage;
 }

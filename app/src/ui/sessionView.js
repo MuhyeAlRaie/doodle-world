@@ -12,7 +12,7 @@ import { el, icon, openModal, toast } from './components.js';
 import { qrSvg } from './qr.js';
 import { buildUploadUrl } from '../remote/protocol.js';
 import { isRemoteConfigured } from '../remote/remote.js';
-import { STORIES, STORY_IDS } from '../story/scripts.js';
+import { loadStoryIndex } from '../story/storyLoader.js';
 import { loadVoices, voicesFor, savedVoiceName, saveVoiceName } from '../story/narrator.js';
 
 export function renderSessionView(app, { worldId, manifest, onExit }) {
@@ -82,8 +82,11 @@ export function renderSessionView(app, { worldId, manifest, onExit }) {
   const storyLabel = el('span', {}, '');
   const storyBtn = el('button', { class: 'btn btn-story', type: 'button', id: 'story-start' }, icon('play', 18), storyLabel);
   const storySelect = el('select', { class: 'input input-sm', id: 'story-select', 'aria-label': t('story.chooseStory') },
-    el('option', { value: 'auto' }, t('story.auto')),
-    ...STORY_IDS.map((id) => el('option', { value: id }, bi(STORIES[id].title))));
+    el('option', { value: 'auto' }, t('story.auto')));
+  // Stories come from app/stories/index.json — a new story folder appears here automatically.
+  loadStoryIndex().then((list) => {
+    for (const s of list) storySelect.appendChild(el('option', { value: s.id }, bi(s.title)));
+  }).catch((err) => console.warn('[story] index', err));
   const voiceSelect = el('select', { class: 'input input-sm', id: 'story-voice', 'aria-label': t('story.voice') });
   const paintVoices = async () => {
     const lang = currentLang();

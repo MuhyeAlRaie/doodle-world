@@ -1,0 +1,17 @@
+{
+  "subtitle": { "ar": "قصة من بطولة {count} من الرسّامين الصغار", "en": "A story starring {count} little artists" },
+  "subtitleSolo": { "ar": "قصة من بطولة {hero}", "en": "A story starring {hero}" },
+  "castIntro": { "ar": "والآن… تعرّفوا على أبطال قصتنا!", "en": "And now… meet the stars of our story!" },
+  "cast": {
+    "hero": { "ar": "في دور البطل… {name}!", "en": "Starring as the hero… {name}!" },
+    "friend": { "ar": "وفي دور الصديق الوفي… {name}!", "en": "As the best friend… {name}!" },
+    "guide": { "ar": "وفي دور الحكيم… {name}!", "en": "As the wise one… {name}!" },
+    "trickster": { "ar": "وفي دور المشاكس الظريف… {name}!", "en": "And as the little trickster… {name}!" },
+    "helpers": { "ar": "ومعهم الأصدقاء الأبطال: {names}!", "en": "With their hero friends: {names}!" },
+    "team": { "ar": "{team}: {names}!", "en": "{team}: {names}!" },
+    "generic": { "ar": "وفي دور {title}… {name}!", "en": "As {title}… {name}!" }
+  },
+  "credits": { "ar": "بطولة", "en": "Starring" },
+  "theEnd": { "ar": "النهاية", "en": "The End" },
+  "clap": { "ar": "صفّقوا لأبطالنا!", "en": "Give our heroes a big clap!" }
+}

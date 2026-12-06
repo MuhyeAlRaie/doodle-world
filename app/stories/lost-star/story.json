@@ -1,0 +1,183 @@
+{
+  "id": "lost-star",
+  "title": { "ar": "النجمة الضائعة", "en": "The Lost Star" },
+  "worlds": ["magical-garden", "enchanted-forest", "candy-land"],
+  "music": { "chord": [261.63, 329.63, 392, 523.25], "tempo": 0.42 },
+  "scenes": [
+    {
+      "mood": "dusk",
+      "camera": { "shot": "wide" },
+      "start": [{ "do": "gather", "who": "helpers", "to": "village" }],
+      "say": [
+        {
+          "ar": "كان يا ما كان، في وادٍ سحريٍّ بعيد، عاش أصدقاءٌ رسمتهم أيادٍ صغيرة.",
+          "en": "Once upon a time, in a faraway magic valley, lived friends drawn by little hands."
+        }
+      ]
+    },
+    { "cast": true },
+    {
+      "mood": "dusk",
+      "camera": { "shot": "wide" },
+      "start": [{ "do": "gather", "who": "main", "to": "front" }, { "do": "celebrate", "who": "all" }],
+      "say": [
+        {
+          "ar": "كانوا يلعبون معاً كل يوم، ويضحكون تحت سماءٍ مليئةٍ بالنجوم.",
+          "en": "They played together every day and laughed under a sky full of stars."
+        }
+      ]
+    },
+    {
+      "mood": "night",
+      "camera": { "shot": "wide" },
+      "start": [{ "do": "effect", "name": "starFall" }, { "do": "sfx", "name": "whoosh" }],
+      "say": [
+        {
+          "ar": "وفي ليلةٍ هادئة… سقطت نجمةٌ صغيرة من السماء، وانطفأ نورها!",
+          "en": "One quiet night… a little star fell from the sky, and its light went out!"
+        }
+      ],
+      "end": [{ "do": "wiggle", "who": "all" }]
+    },
+    {
+      "mood": "night",
+      "camera": { "shot": "focus", "on": ["hero"] },
+      "start": [{ "do": "move", "who": "hero", "to": "starSpot" }],
+      "say": [
+        {
+          "ar": "ركض {hero} نحو النجمة وقال: لا تحزني يا نجمة، سنعيدك إلى السماء!",
+          "en": "{hero} ran to the star and said: Don’t be sad, little star, we will take you home!"
+        }
+      ],
+      "end": [{ "do": "jump", "who": "hero" }]
+    },
+    {
+      "requires": ["friend"],
+      "mood": "night",
+      "camera": { "shot": "focus", "on": ["hero", "friend"] },
+      "start": [{ "do": "move", "who": "friend", "to": "besideStar" }],
+      "say": [
+        {
+          "ar": "وجاء {friend} مسرعاً وقال: وأنا معك يا {hero}! هيا نبحث عن طريقة!",
+          "en": "{friend} hurried over: I’m with you, {hero}! Let’s find a way!"
+        }
+      ],
+      "end": [{ "do": "jump", "who": "friend" }]
+    },
+    {
+      "requires": ["guide"],
+      "mood": "night",
+      "camera": { "shot": "focus", "on": ["guide", "hero", "friend"] },
+      "start": [
+        { "do": "move", "who": "guide", "to": "guideSpot" },
+        { "do": "effect", "name": "glow", "target": "guide" }
+      ],
+      "say": [
+        {
+          "ar": "ذهب الصديقان إلى {guide} الحكيم، فقال بهدوء:",
+          "en": "The two friends went to {guide}, the wise one, who said softly:"
+        },
+        {
+          "ar": "النجمة تعود إلى السماء… إذا ضحك كل الأصدقاء معاً!",
+          "en": "The star goes back to the sky… when all the friends laugh together!"
+        }
+      ]
+    },
+    {
+      "when": "solo",
+      "mood": "night",
+      "camera": { "shot": "focus", "on": ["hero"] },
+      "say": [
+        {
+          "ar": "فكّر {hero} قليلاً، ثم تذكّر أن النجوم تحب الضحك!",
+          "en": "{hero} thought for a moment… and remembered that stars love laughter!"
+        }
+      ]
+    },
+    {
+      "requires": ["trickster"],
+      "mood": "night",
+      "camera": { "shot": "wide" },
+      "start": [
+        { "do": "effect", "name": "starGrab", "target": "trickster" },
+        { "do": "chase", "who": "trickster" },
+        { "do": "sfx", "name": "giggle" }
+      ],
+      "say": [
+        {
+          "ar": "لكنّ {trickster} المشاكس خطف النجمة وطار بها وهو يضحك: امسكوني إن استطعتم!",
+          "en": "But {trickster} the trickster grabbed the star and zoomed away, giggling: Catch me if you can!"
+        }
+      ],
+      "end": [{ "do": "chase", "who": ["hero", "friend"], "target": "trickster" }]
+    },
+    {
+      "requires": ["trickster"],
+      "mood": "night",
+      "camera": { "shot": "focus", "on": ["trickster", "hero"] },
+      "start": [
+        { "do": "move", "who": "trickster", "to": "starSpot" },
+        { "do": "move", "who": ["hero", "friend"], "to": "besideStar" },
+        { "do": "effect", "name": "starDrop" }
+      ],
+      "say": [
+        {
+          "ar": "ثم توقّف {trickster} وقال: كنتُ أمزح! خذوا النجمة… أريد أن أضحك معكم!",
+          "en": "Then {trickster} stopped: I was only joking! Here’s the star… I want to laugh with you!"
+        }
+      ],
+      "end": [{ "do": "spin", "who": "trickster" }]
+    },
+    {
+      "requires": ["helpers"],
+      "mood": "night",
+      "camera": { "shot": "wide" },
+      "start": [{ "do": "gather", "who": "helpers", "to": "front2" }, { "do": "sfx", "name": "pop" }],
+      "say": [
+        {
+          "ar": "ونادى {hero} كلَّ الأصدقاء: {helpersCall}… تعالوا نضحك معاً!",
+          "en": "{hero} called everyone: {helpersCall}… come and laugh with us!"
+        }
+      ],
+      "end": [{ "do": "jump", "who": "helpers" }]
+    },
+    {
+      "mood": "night",
+      "camera": { "shot": "wide" },
+      "say": [
+        {
+          "ar": "هيا يا أصدقاء… اضحكوا معنا بصوتٍ عالٍ: ها ها ها!",
+          "en": "Come on, everyone… laugh out loud with us: ha ha ha!"
+        }
+      ],
+      "start": [{ "do": "celebrate", "who": "all" }, { "do": "sfx", "name": "giggle" }]
+    },
+    {
+      "mood": "bright",
+      "camera": { "shot": "wide" },
+      "start": [
+        { "do": "effect", "name": "starRise" },
+        { "do": "sfx", "name": "sparkle" },
+        { "do": "celebrate", "who": "all" }
+      ],
+      "say": [
+        {
+          "ar": "فارتفعت النجمة عالياً… عالياً… وأضاءت السماء من جديد!",
+          "en": "And the star rose up… up… and lit the whole sky again!"
+        }
+      ]
+    },
+    {
+      "mood": "bright",
+      "camera": { "shot": "wide" },
+      "start": [{ "do": "sfx", "name": "fanfare" }],
+      "say": [
+        {
+          "ar": "ومنذ ذلك اليوم، كلما لمعت نجمة، تذكّر الجميع أن الأصدقاء معاً أقوى.",
+          "en": "Since that day, whenever a star twinkles, everyone remembers: friends are stronger together."
+        }
+      ],
+      "hold": 600
+    }
+  ]
+}

@@ -1,7 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { assignRoles, joinNames, teamCount, kindOfProfile } from '../app/src/story/roles.js';
-import { STORIES, STORY_IDS, sceneApplies, fillText, storyForWorld } from '../app/src/story/scripts.js';
+import { readFileSync, readdirSync } from 'node:fs';
+import { sceneApplies, fillText, storyForWorld, validateStory, validateStage } from '../app/src/story/storyFormat.js';
+import { prettyJson } from '../app/src/story/prettyJson.js';
+
+const dir = new URL('../app/stories/', import.meta.url);
+const read = (p) => JSON.parse(readFileSync(new URL(p, dir), 'utf8'));
+const STORY_IDS = read('index.json').stories;
+const STORIES = Object.fromEntries(STORY_IDS.map((id) => [id, read(`${id}/story.json`)]));
+const STAGES = Object.fromEntries(STORY_IDS.map((id) => [id, read(`${id}/stage.json`)]));
 
 const seeded = (seed = 1) => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
 const make = (n, profiles = ['wander', 'fly', 'sway', 'hop']) => Array.from({ length: n }, (_, i) => ({
@@ -100,10 +108,88 @@ test('stories play for any group size with no empty placeholders', () => {
   }
 });
 
-test('story chosen by world', () => {
-  assert.equal(storyForWorld({ environment: { builder: 'underwater' } }), 'coral-treasure');
-  assert.equal(storyForWorld({ environment: { builder: 'space' } }), 'moon-trip');
-  assert.equal(storyForWorld({ environment: { builder: 'garden' } }), 'lost-star');
-  assert.equal(storyForWorld({ story: 'moon-trip', environment: { builder: 'garden' } }), 'moon-trip');
-  assert.equal(storyForWorld({ environment: { builder: 'garden' } }, 'coral-treasure'), 'coral-treasure');
+test('story chosen by world: panel → world.json → story.worlds → type', () => {
+  const list = STORY_IDS.map((id) => ({ id, worlds: STORIES[id].worlds }));
+  assert.equal(storyForWorld(list, { id: 'underwater-adventure', environment: { builder: 'underwater' } }), 'coral-treasure');
+  assert.equal(storyForWorld(list, { id: 'outer-space', environment: { builder: 'space' } }), 'moon-trip');
+  assert.equal(storyForWorld(list, { id: 'magical-garden', environment: { builder: 'garden' } }), 'lost-star');
+  assert.equal(storyForWorld(list, { id: 'uno-cafe' }), 'cafe-party');
+  assert.equal(storyForWorld(list, { id: 'x', story: 'moon-trip' }), 'moon-trip');
+  assert.equal(storyForWorld(list, { id: 'magical-garden' }, 'coral-treasure'), 'coral-treasure');
+  assert.equal(storyForWorld(list, { id: 'brand-new-world' }), 'lost-star');
+});
+
+test('every story folder passes the checker (npm run check-stories)', () => {
+  const worldIds = JSON.parse(readFileSync(new URL('../app/worlds/index.json', import.meta.url), 'utf8')).worlds;
+  for (const id of STORY_IDS) {
+    const st = validateStage(STAGES[id]);
+    const sr = validateStory(STORIES[id], STAGES[id], { worldIds });
+    assert.deepEqual([...st.errors, ...sr.errors], [], id);
+  }
+});
+
+test('checker catches common mistakes with a clear message', () => {
+  const stage = { type: 'builtin', builtin: 'starry-valley', marks: { front: { x: 0, z: 0 } } };
+  const story = { title: { ar: 'أ', en: 'A' }, scenes: [
+    { say: [{ ar: 'مرحبا {friend}', en: 'Hi {frend}' }], start: [{ do: 'move', who: 'hero', to: 'nowhere' }, { do: 'effect', name: 'boom' }, { do: 'object', name: 'castle' }] },
+  ] };
+  const { errors } = validateStory(story, stage);
+  const all = errors.join('\n');
+  assert.match(all, /requires/);
+  assert.match(all, /\{frend\}/);
+  assert.match(all, /nowhere/);
+  assert.match(all, /boom/);
+  assert.match(all, /castle/);
+  assert.ok(validateStage({ type: 'html' }).errors.length);
+});
+
+test('prettyJson round-trips and keeps short things on one line', () => {
+  for (const id of STORY_IDS) {
+    const txt = prettyJson(STORIES[id]);
+    assert.deepEqual(JSON.parse(txt), STORIES[id]);
+  }
+  assert.equal(prettyJson({ a: [1, 2], b: 'x' }), '{ "a": [1, 2], "b": "x" }\n');
+});
+
+test('custom roles: a story can define its own parts', async () => {
+  const roles = [
+    { id: 'king', title: { ar: 'الملك', en: 'The King' }, prefer: 'still', minDrawings: 1 },
+    { id: 'princess', title: { ar: 'الأميرة', en: 'The Princess' }, prefer: 'ground', minDrawings: 2 },
+    { id: 'dragon', title: { ar: 'التنين', en: 'The Dragon' }, prefer: 'air', minDrawings: 3 },
+    { id: 'knight', title: { ar: 'الفارس', en: 'The Knight' }, prefer: 'ground', minDrawings: 6 },
+  ];
+  const helpers = { title: { ar: 'أهل المملكة', en: 'Villager' }, teams: [{ ar: 'الفرسان', en: 'Knights' }, { ar: 'الحرّاس', en: 'Guards' }] };
+  const kids = [
+    { id: 'a', name: 'Flower', profile: 'sway' }, { id: 'b', name: 'Bird', profile: 'fly' },
+    { id: 'c', name: 'Cat', profile: 'wander' }, { id: 'd', name: 'Bunny', profile: 'hop' }, { id: 'e', name: 'Dog', profile: 'wander' },
+  ];
+  const c3 = assignRoles(kids.slice(0, 3), { roles, helpers, lang: 'ar' });
+  assert.equal(c3.king.name, 'Flower');
+  assert.equal(c3.dragon.name, 'Bird');
+  assert.equal(c3.princess.name, 'Cat');
+  assert.equal(c3.hero, undefined);
+  assert.equal(c3.king.title, 'الملك');
+  const c5 = assignRoles(kids, { roles, helpers, lang: 'ar' });
+  assert.equal(c5.knight, null);               // needs 6 drawings
+  assert.equal(c5.helpers.length, 2);
+  assert.equal(c5.helpers[0].title, 'أهل المملكة');
+  const c20 = assignRoles(make(20), { roles, helpers, lang: 'en' });
+  assert.ok(c20.knight);
+  assert.deepEqual(c20.teams.map((t) => t.name).slice(0, 2), ['Knights', 'Guards']);
+
+  const stage = { type: 'builtin', builtin: 'starry-valley', marks: { front: { x: 0, z: 0 } } };
+  const ok = { title: { ar: 'أ', en: 'A' }, roles, helpers, scenes: [
+    { say: [{ ar: 'عاش {king} في قصر', en: '{king} lived in a castle' }], start: [{ do: 'jump', who: 'king' }] },
+    { requires: ['dragon'], say: [{ ar: 'طار {dragon}', en: '{dragon} flew' }], start: [{ do: 'chase', who: 'dragon' }, { do: 'chase', who: ['princess'], target: 'dragon' }] },
+  ] };
+  assert.deepEqual(validateStory(ok, stage).errors, []);
+  const bad = JSON.parse(JSON.stringify(ok));
+  bad.roles.push({ id: 'all', title: { ar: 'x', en: 'x' } });
+  bad.scenes[0].say[0].ar = 'جاء {dragon} و{hero}';
+  bad.scenes[0].start.push({ do: 'jump', who: 'hero' });
+  const msgs = validateStory(bad, stage).errors.join('\n');
+  assert.match(msgs, /محجوز/);
+  assert.match(msgs, /dragon/);     // dragon used without requires
+  assert.match(msgs, /\{hero\}/);   // default role not in this story
+  assert.match(msgs, /who "hero"/);
 });

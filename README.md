@@ -21,6 +21,12 @@ are in the world right now (1–30) into the cast of a narrated mini-movie:
 * The world is untouched; drawings arriving during a story join the world quietly.
 * Fix: drawings no longer appear upside-down (ImageBitmap ignores `flipY` in WebGL).
 
+**v2.1 — stories as files + stage editor:** every story is a folder `app/stories/<id>/`
+(`story.json` script · `stage.json` environment · optional `stage.html` = your own three.js page),
+linked to worlds with `"worlds": [...]`. `npm run new-story -- <id> --ar "…" --en "…" --html file.html --world <world>`
+creates one; `stage-editor.html?story=<id>` moves / hides / resizes objects, places marks, sets the camera
+and previews the story; `npm run check-stories` validates everything (also in CI).
+
 Guide (AR): [`docs/STORY_MODE_GUIDE.md`](docs/STORY_MODE_GUIDE.md) · code: `app/src/story/` ·
 tests: `tests/storyRoles.test.mjs`. **Before deploying this copy as its own site, change `app/CNAME`.**
 

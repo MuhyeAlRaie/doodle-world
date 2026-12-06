@@ -1,0 +1,127 @@
+{
+  "id": "cafe-party",
+  "title": { "ar": "حفلة في المقهى", "en": "Party at the Café" },
+  "worlds": ["uno-cafe"],
+  "music": { "chord": [261.63, 329.63, 392, 523.25], "tempo": 0.44 },
+  "scenes": [
+    {
+      "mood": "day",
+      "camera": { "shot": "wide" },
+      "start": [{ "do": "gather", "who": "helpers", "to": "village" }],
+      "say": [
+        {
+          "ar": "في يومٍ مشمس، أمام مقهى أونو الجميل، اجتمع أصدقاءٌ رسمتهم أيادٍ صغيرة.",
+          "en": "On a sunny day, in front of the lovely UNO Café, friends drawn by little hands got together."
+        }
+      ]
+    },
+    { "cast": true },
+    {
+      "mood": "day",
+      "camera": { "shot": "focus", "on": ["hero"] },
+      "start": [{ "do": "gather", "who": "main", "to": "front" }, { "do": "jump", "who": "hero" }],
+      "say": [
+        {
+          "ar": "قال {hero}: اليوم سنقيم أجمل حفلةٍ أمام المقهى!",
+          "en": "{hero} said: Today we’ll throw the best party in front of the café!"
+        }
+      ]
+    },
+    {
+      "requires": ["friend"],
+      "camera": { "shot": "focus", "on": ["hero", "friend"] },
+      "start": [
+        { "do": "spin", "who": "friend" },
+        { "do": "effect", "name": "burst", "at": "friend" },
+        { "do": "sfx", "name": "pop" }
+      ],
+      "say": [
+        {
+          "ar": "وصاح {friend}: وأنا سأحضر البالونات الملوّنة!",
+          "en": "{friend} shouted: And I’ll bring the colorful balloons!"
+        }
+      ]
+    },
+    {
+      "requires": ["guide"],
+      "camera": { "shot": "focus", "on": ["guide"] },
+      "start": [{ "do": "effect", "name": "glow", "at": "guide" }],
+      "say": [
+        {
+          "ar": "وابتسم {guide} الحكيم وقال: أجمل الحفلات هي التي يشارك فيها الجميع.",
+          "en": "{guide}, the wise one, smiled: The best parties are the ones everyone joins."
+        }
+      ]
+    },
+    {
+      "requires": ["trickster"],
+      "camera": { "shot": "wide" },
+      "start": [
+        { "do": "chase", "who": "trickster" },
+        { "do": "object", "name": "الطاولة", "visible": false, "ms": 800 },
+        { "do": "sfx", "name": "giggle" }
+      ],
+      "say": [
+        {
+          "ar": "لكنّ {trickster} المشاكس خبّأ طاولة الكعكة وركض!",
+          "en": "But {trickster} the trickster hid the cake table and ran!"
+        },
+        {
+          "ar": "ثم ضحك {trickster} وأعادها… كانت مزحة صغيرة!",
+          "en": "Then {trickster} laughed and brought it back… just a little joke!"
+        }
+      ],
+      "end": [
+        { "do": "object", "name": "الطاولة", "visible": true, "ms": 800 },
+        { "do": "chase", "who": ["hero", "friend"], "target": "trickster" }
+      ]
+    },
+    {
+      "when": "solo",
+      "camera": { "shot": "focus", "on": ["hero"] },
+      "start": [{ "do": "celebrate", "who": "hero" }, { "do": "effect", "name": "burst", "at": "hero" }],
+      "say": [
+        {
+          "ar": "ونفخ {hero} البالونات وزيّن المكان… حتى صار كل شيءٍ جاهزاً!",
+          "en": "{hero} blew up the balloons and decorated everything… until it was all ready!"
+        }
+      ]
+    },
+    {
+      "requires": ["helpers"],
+      "camera": { "shot": "wide" },
+      "start": [{ "do": "gather", "who": "helpers", "to": "front2" }, { "do": "sfx", "name": "pop" }],
+      "say": [{ "ar": "وجاء {helpersCall} للمساعدة في تزيين المكان!", "en": "{helpersCall} came to help decorate!" }],
+      "end": [{ "do": "jump", "who": "helpers" }]
+    },
+    {
+      "mood": "bright",
+      "camera": { "shot": "wide" },
+      "start": [{ "do": "gather", "who": "main", "to": "front" }],
+      "say": [
+        {
+          "ar": "هيا نصفّق جميعاً بصوتٍ عالٍ: واحد… اثنان… ثلاثة!",
+          "en": "Let’s all clap out loud: one… two… three!"
+        }
+      ],
+      "end": [
+        { "do": "effect", "name": "burst", "at": "front" },
+        { "do": "effect", "name": "flash" },
+        { "do": "object", "name": "اللافتة", "scale": 1.25, "ms": 900 },
+        { "do": "celebrate", "who": "all" },
+        { "do": "sfx", "name": "fanfare" }
+      ]
+    },
+    {
+      "mood": "bright",
+      "camera": { "shot": "wide" },
+      "say": [
+        {
+          "ar": "وكانت أجمل حفلة… لأن الجميع كانوا معاً.",
+          "en": "And it was the best party ever… because everyone was together."
+        }
+      ],
+      "hold": 600
+    }
+  ]
+}

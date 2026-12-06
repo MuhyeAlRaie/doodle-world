@@ -80,9 +80,10 @@ function dummyElement() {
   return el;
 }
 
-export async function buildHtmlScene(group, manifest, { THREE, renderer }) {
+export async function buildHtmlScene(group, manifest, { THREE, renderer, url: fullUrl = null }) {
   const file = manifest.environment?.file || 'scene.html';
-  const url = `worlds/${manifest.id}/${file}`;
+  // Story Mode stages pass their own URL (app/stories/<id>/stage.html).
+  const url = fullUrl || `worlds/${manifest.id}/${file}`;
   const res = await fetch(url, { cache: 'force-cache' });
   if (!res.ok) throw new Error(`html-scene: ${url} (HTTP ${res.status})`);
   const { code, threeName, addons, problems } = transformSceneSource(await res.text());

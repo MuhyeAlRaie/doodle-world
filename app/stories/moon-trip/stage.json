@@ -1,0 +1,22 @@
+{
+  "type": "builtin",
+  "builtin": "moon-base",
+  "camera": { "position": [0, 4.6, 14], "target": [0, 2, -1.5], "fov": 50 },
+  "groundY": 0,
+  "actorScale": 1,
+  "marks": {
+    "village": { "x": -1, "z": -2.6 },
+    "front": { "x": -1, "z": 1.2 },
+    "front2": { "x": 0, "z": -1 },
+    "rocketSide": { "x": 1.4, "z": -1.4 },
+    "rocketSide2": { "x": 5.8, "z": -1.6 },
+    "rocketDoor": { "x": 3.6, "z": -1.2 },
+    "guideSpot": { "x": -4, "z": -0.6 },
+    "moonCrowd": { "x": 0, "z": -0.6 },
+    "moonFront": { "x": 1.8, "z": 1.4 },
+    "flagSpot": { "x": -1.2, "z": -0.8 },
+    "offL": { "x": -13, "z": 1 },
+    "offR": { "x": 13, "z": 1 }
+  },
+  "objects": {}
+}

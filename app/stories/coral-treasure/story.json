@@ -1,0 +1,169 @@
+{
+  "id": "coral-treasure",
+  "title": { "ar": "كنز الشعاب المرجانية", "en": "The Coral Treasure" },
+  "worlds": ["underwater-adventure"],
+  "music": { "chord": [220, 277.18, 329.63, 440], "tempo": 0.5 },
+  "scenes": [
+    {
+      "mood": "day",
+      "camera": { "shot": "wide" },
+      "start": [{ "do": "gather", "who": "helpers", "to": "village" }],
+      "say": [
+        {
+          "ar": "في أعماق البحر الأزرق، بين الشعاب المرجانية الملوّنة، عاش أصدقاءٌ رائعون.",
+          "en": "Deep in the blue sea, among colorful coral reefs, lived some wonderful friends."
+        }
+      ]
+    },
+    { "cast": true },
+    {
+      "mood": "day",
+      "camera": { "shot": "wide" },
+      "start": [
+        { "do": "gather", "who": "main", "to": "front" },
+        { "do": "celebrate", "who": "all" },
+        { "do": "sfx", "name": "bubbles" }
+      ],
+      "say": [
+        {
+          "ar": "كانوا يسبحون ويلعبون بين الفقاعات كل يوم.",
+          "en": "Every day they swam and played among the bubbles."
+        }
+      ]
+    },
+    {
+      "mood": "day",
+      "camera": { "shot": "focus", "on": ["hero"] },
+      "start": [
+        { "do": "move", "who": "hero", "to": "bottleSpot" },
+        { "do": "effect", "name": "bottle" },
+        { "do": "sfx", "name": "whoosh" }
+      ],
+      "say": [
+        {
+          "ar": "وفي يومٍ من الأيام، وجد {hero} زجاجةً قديمة… وفي داخلها خريطةُ كنز!",
+          "en": "One day, {hero} found an old bottle… and inside it was a treasure map!"
+        }
+      ],
+      "end": [{ "do": "jump", "who": "hero" }]
+    },
+    {
+      "requires": ["friend"],
+      "mood": "day",
+      "camera": { "shot": "focus", "on": ["hero", "friend"] },
+      "start": [{ "do": "move", "who": "friend", "to": "besideBottle" }],
+      "say": [
+        {
+          "ar": "صاح {friend}: يا لها من مغامرة! هيا نبحث عن الكنز معاً!",
+          "en": "{friend} shouted: What an adventure! Let’s find the treasure together!"
+        }
+      ],
+      "end": [{ "do": "spin", "who": "friend" }]
+    },
+    {
+      "requires": ["guide"],
+      "mood": "day",
+      "camera": { "shot": "focus", "on": ["guide", "hero"] },
+      "start": [
+        { "do": "move", "who": "guide", "to": "guideSpot" },
+        { "do": "effect", "name": "glow", "target": "guide" }
+      ],
+      "say": [
+        {
+          "ar": "سأل الصديقان {guide} الحكيم عن الخريطة، فقال:",
+          "en": "The friends asked {guide}, the wise one, about the map. The answer was:"
+        },
+        {
+          "ar": "الكنز خلف الصخرة الكبيرة… ولن يفتحه إلا فريقٌ متعاون!",
+          "en": "The treasure is behind the big rock… and only a team that works together can open it!"
+        }
+      ]
+    },
+    {
+      "requires": ["trickster"],
+      "mood": "dark",
+      "camera": { "shot": "wide" },
+      "start": [
+        { "do": "effect", "name": "inkCloud", "target": "trickster" },
+        { "do": "chase", "who": "trickster" },
+        { "do": "sfx", "name": "giggle" }
+      ],
+      "say": [
+        {
+          "ar": "فجأة! نفخ {trickster} المشاكس غيمةً من الحبر… فصار كل شيءٍ مظلماً!",
+          "en": "Suddenly! {trickster} the trickster puffed a cloud of ink… and everything went dark!"
+        }
+      ],
+      "end": [{ "do": "wiggle", "who": "all" }]
+    },
+    {
+      "requires": ["trickster"],
+      "mood": "day",
+      "camera": { "shot": "focus", "on": ["trickster", "hero"] },
+      "start": [{ "do": "move", "who": "trickster", "to": "rockSpot" }],
+      "say": [
+        {
+          "ar": "ثم ضحك {trickster} وقال: آسف، كانت مزحةً صغيرة! تعالوا، سأدلّكم على الطريق!",
+          "en": "Then {trickster} laughed: Sorry, just a little joke! Come, I’ll show you the way!"
+        }
+      ],
+      "end": [{ "do": "spin", "who": "trickster" }]
+    },
+    {
+      "requires": ["helpers"],
+      "mood": "day",
+      "camera": { "shot": "wide" },
+      "start": [{ "do": "gather", "who": "helpers", "to": "chain" }, { "do": "sfx", "name": "pop" }],
+      "say": [
+        {
+          "ar": "واصطفّ {helpersCall} في سلسلةٍ طويلة لدفع الصخرة الكبيرة!",
+          "en": "{helpersCall} lined up in one long chain to push the big rock!"
+        }
+      ]
+    },
+    {
+      "mood": "day",
+      "camera": { "shot": "wide" },
+      "start": [{ "do": "gather", "who": "main", "to": "front2" }],
+      "say": [
+        {
+          "ar": "هيا عدّوا معنا بصوتٍ عالٍ: واحد… اثنان… ثلاثة… ادفعوا!",
+          "en": "Count with us out loud: one… two… three… push!"
+        }
+      ],
+      "end": [
+        { "do": "effect", "name": "rockMove" },
+        { "do": "sfx", "name": "rumble" },
+        { "do": "jump", "who": "all" }
+      ],
+      "hold": 900
+    },
+    {
+      "mood": "bright",
+      "camera": { "shot": "wide" },
+      "start": [
+        { "do": "effect", "name": "chestOpen" },
+        { "do": "sfx", "name": "sparkle" },
+        { "do": "celebrate", "who": "all" }
+      ],
+      "say": [
+        {
+          "ar": "انفتح الصندوق… وكان في داخله ألوانٌ سحرية! الألوان التي رسمت كل واحدٍ منهم!",
+          "en": "The chest opened… and inside were magic colors! The very colors that drew each one of them!"
+        }
+      ]
+    },
+    {
+      "mood": "bright",
+      "camera": { "shot": "wide" },
+      "start": [{ "do": "sfx", "name": "fanfare" }, { "do": "celebrate", "who": "all" }],
+      "say": [
+        {
+          "ar": "وعرف الأصدقاء أن أجمل كنزٍ في البحر… هو الخيال، والأصدقاء.",
+          "en": "And the friends learned that the best treasure in the sea… is imagination, and friends."
+        }
+      ],
+      "hold": 600
+    }
+  ]
+}
