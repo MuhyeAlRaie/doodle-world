@@ -15,7 +15,7 @@
 
 import * as THREE from 'three';
 import { assignRoles, joinNames } from './roles.js';
-import { sceneApplies, fillText, GENERIC_EFFECTS } from './storyFormat.js';
+import { sceneApplies, fillText, GENERIC_EFFECTS, cleanAge, ageText } from './storyFormat.js';
 import { buildStage } from './stages.js';
 import { Narrator } from './narrator.js';
 import { StoryMusic } from './storyMusic.js';
@@ -294,7 +294,9 @@ export class StoryDirector {
    * @param {{engine, characters, manifest, host:HTMLElement, lang:'ar'|'en', bundle:object,
    *          options?:object, labels?:object, audio?:object}} p
    */
-  constructor({ engine, characters, manifest, host, lang, bundle, options = {}, labels = {} }) {
+  constructor({ engine, characters, manifest, host, lang, bundle, options = {}, labels = {}, picks = null, extras = null }) {
+    this.age = cleanAge(extras?.age); // optional age typed by the operator ("askAge")
+    this.picks = picks; // { roleId: characterId } chosen by the operator (roles with "pick": true)
     this.engine = engine;
     this.characters = characters;
     this.manifest = manifest;
@@ -440,6 +442,8 @@ export class StoryDirector {
       ...Object.fromEntries(this.roleIds.map((r) => [r, c[r]?.name])),
       helpersCall, everyoneCall: c.size <= 6 ? joinNames(c.all.map((m) => m.name), this.lang, 6) : (this.lang === 'ar' ? 'كلُّ الأصدقاء' : 'all the friends'),
       count: c.size,
+      age: this.age || undefined,
+      ageText: this.age ? ageText(this.age, this.lang) : undefined,
     };
   }
 
@@ -529,11 +533,19 @@ export class StoryDirector {
     const sources = this.characters.storyCast();
     if (!sources.length) throw new Error('no drawings in the world');
     const bySrc = new Map(sources.map((s) => [s.id, s]));
-    this.cast = assignRoles(sources, { lang: this.lang, roles: this.story.roles, helpers: this.story.helpers });
+    this.cast = assignRoles(sources, { lang: this.lang, roles: this.story.roles, helpers: this.story.helpers, picks: this.picks });
+    this.cast.age = this.age; // scenes with "requires": ["age"] play only when an age was typed
     this.roleIds = this.cast.roles.map((r) => r.id);
 
     // Stage, camera, actors.
     this.stage = await buildStage(this.bundle.stage, { renderer: this.engine.renderer, baseUrl: this.bundle.baseUrl });
+    // story.json "ageObjects": show exactly <age> of the numbered things (e.g. candle-1 … candle-10).
+    const ao = this.story.ageObjects;
+    if (this.age && ao && Array.isArray(ao.prefixes)) {
+      const max = Math.max(1, Math.min(50, ao.max || 10));
+      const shown = Math.min(this.age, max);
+      for (let i = 1; i <= max; i++) for (const p of ao.prefixes) this.stage.animateObject?.(`${p}${i}`, { visible: i <= shown, ms: 0 });
+    }
     // Actors live in their own group, lifted to the stage's ground height (HTML stages may differ).
     this.actorsRoot = new THREE.Group();
     this.actorsRoot.name = 'story-actors';
@@ -572,7 +584,7 @@ export class StoryDirector {
       // Title card.
       const title = this.L(this.story.title);
       const subtitle = size === 1
-        ? fillText(this.L(this.common.subtitleSolo), { hero: this.cast.hero.name })
+        ? fillText(this.L(this.common.subtitleSolo), { hero: (this.cast[this.roleIds[0]] || this.cast.all[0])?.name }) // custom roles: the first part
         : fillText(this.L(this.common.subtitle), { count: size });
       this.ui.showTitle(title, subtitle);
       this.music.sfx('sparkle');

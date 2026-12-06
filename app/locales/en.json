@@ -274,6 +274,11 @@
     "voice": "Narrator voice",
     "voiceAuto": "Best available voice (auto)",
     "noVoice": "No voice for this language — subtitles only",
-    "ended": "The story is over! The characters are back in the world."
+    "ended": "The story is over! The characters are back in the world.",
+    "pickTitle": "Choose {title}",
+    "pickHint": "Tap the drawing that plays {title}. All the other drawings join the story as guests.",
+    "pickRandom": "Choose automatically",
+    "ageLabel": "Age (optional)",
+    "agePlaceholder": "e.g. 5"
   }
 }

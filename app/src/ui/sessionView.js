@@ -14,6 +14,8 @@ import { qrSvg } from './qr.js';
 import { buildUploadUrl } from '../remote/protocol.js';
 import { isRemoteConfigured } from '../remote/remote.js';
 import { loadStoryIndex } from '../story/storyLoader.js';
+import { storyForWorld } from '../story/storyFormat.js';
+import { thumb } from '../story/storyUI.js';
 import { loadVoices, voicesFor, savedVoiceName, saveVoiceName } from '../story/narrator.js';
 
 export function renderSessionView(app, { worldId, manifest, onExit }) {
@@ -104,14 +106,71 @@ export function renderSessionView(app, { worldId, manifest, onExit }) {
     storyBtn.disabled = playing || charCount < minStory;
     storyBtn.title = charCount < minStory ? t('story.needDrawings', { min: minStory }) : '';
   };
-  storyBtn.addEventListener('click', () => {
-    if (storyBtn.disabled) return;
-    session.playStory({
-      host: layout,
-      lang: currentLang(),
-      storyId: storySelect.value,
-      labels: { stop: t('story.stop') },
+  const startStory = (picks = null, extras = null) => session.playStory({
+    host: layout,
+    lang: currentLang(),
+    storyId: storySelect.value,
+    labels: { stop: t('story.stop') },
+    picks,
+    extras,
+  });
+
+  /** Story roles with "pick": true (e.g. the birthday child): the operator taps the drawing. */
+  const pickDrawing = (role, cast, taken) => new Promise((resolve) => {
+    let done = false;
+    const ageInput = role.askAge ? el('input', {
+      class: 'input pick-age-input', type: 'number', min: '1', max: '120', step: '1', inputmode: 'numeric',
+      placeholder: t('story.agePlaceholder'), id: 'pick-age', 'aria-label': t('story.ageLabel'),
+    }) : null;
+    const finish = (v) => {
+      if (done) return; done = true; modal.close();
+      resolve(v === undefined ? undefined : { id: v, age: ageInput ? ageInput.value : null });
+    };
+    const grid = el('div', { class: 'pick-grid' });
+    for (const c of cast) {
+      if (taken.has(c.id)) continue;
+      const img = thumb(c.texture?.image, 110, !!c.texture?.userData?.flippedY);
+      grid.appendChild(el('button', { class: 'pick-card', type: 'button', onclick: () => finish(c.id) },
+        img, el('span', {}, c.name || '—')));
+    }
+    const modal = openModal({
+      title: t('story.pickTitle', { title: bi(role.title) }),
+      wide: true,
+      onClose: () => { if (!done) { done = true; resolve(undefined); } },
+      content: el('div', { class: 'pick-body' },
+        el('p', { class: 'muted' }, t('story.pickHint', { title: bi(role.title) })),
+        ageInput ? el('label', { class: 'pick-age' }, el('span', {}, t('story.ageLabel')), ageInput) : null,
+        grid,
+        el('div', { class: 'btn-row' },
+          el('button', { class: 'btn btn-secondary', type: 'button', onclick: () => finish(null) }, icon('refresh', 15), t('story.pickRandom')))),
     });
+  });
+
+  storyBtn.addEventListener('click', async () => {
+    if (storyBtn.disabled) return;
+    let picks = null;
+    let extras = null;
+    try {
+      const index = await loadStoryIndex();
+      const id = storyForWorld(index, session.manifest || manifest, storySelect.value || 'auto');
+      const roles = index.find((s) => s.id === id)?.picks || [];
+      const cast = roles.length ? (session.characters?.storyCast() || []) : [];
+      if (roles.length && cast.length) {
+        picks = {};
+        const taken = new Set();
+        for (const role of roles) {
+          if (taken.size >= cast.length) break;
+          const left = cast.filter((c) => !taken.has(c.id));
+          // One drawing and nothing to ask → no question.
+          const res = left.length === 1 && !role.askAge ? { id: left[0].id } : await pickDrawing(role, cast, taken);
+          if (res === undefined) return; // closed → no story
+          if (res.id) { picks[role.id] = res.id; taken.add(res.id); }
+          if (res.age) extras = { ...(extras || {}), age: res.age };
+        }
+      }
+    } catch (err) { console.warn('[story] pick', err); }
+    if (storyBtn.disabled) return;
+    startStory(picks, extras);
   });
   const storyPanel = storyEnabled ? el('div', { class: 'story-panel' },
     el('div', { class: 'panel-label' }, t('story.panelTitle')),

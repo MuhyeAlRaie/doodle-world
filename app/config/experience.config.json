@@ -1,14 +1,16 @@
 {
   "defaultWorld": "magical-garden",
   "enabledWorlds": [
+    
+    "forest-sunny",
+    "cosmic-ice",
+    "snowberry-creek",
+    "birthday-party",
     "magical-garden",
     "underwater-adventure",
     "outer-space",
     "enchanted-forest",
-    "candy-land",
-    "forest-sunny",
-    "cosmic-ice",
-    "snowberry-creek"
+    "candy-land"
   ],
   "welcomeMessages": {
     "en": "Welcome! Draw something, scan the code and watch it come to life!",

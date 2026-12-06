@@ -61,6 +61,8 @@ export function storyRoles(story) {
     prefer: KINDS.includes(r.prefer) ? r.prefer : (PREFERENCE[r.id]?.[0] || 'ground'),
     minDrawings: Number.isFinite(r.minDrawings) && r.minDrawings >= 1 ? r.minDrawings : i + 1,
     cast: r.cast || null,
+    pick: r.pick === true, // the operator chooses this drawing before the story starts
+    askAge: r.pick === true && r.askAge === true, // …and may type its age (birthday stories)
   }));
 }
 
@@ -118,7 +120,7 @@ export function teamCount(helpers) {
  *   helpers:object[], teams:Array<{name:string, members:object[]}>, all:object[]
  * }}
  */
-export function assignRoles(characters, { lang = 'ar', rand = Math.random, roles = null, helpers: helpersCfg = null } = {}) {
+export function assignRoles(characters, { lang = 'ar', rand = Math.random, roles = null, helpers: helpersCfg = null, picks = null } = {}) {
   const roleList = storyRoles({ roles });
   const L = lang === 'en' ? 'en' : 'ar';
   const list = (Array.isArray(characters) ? characters : []).filter((c) => c && c.id);
@@ -157,8 +159,15 @@ export function assignRoles(characters, { lang = 'ar', rand = Math.random, roles
   // Parts in order of priority; a part is given only when there are enough drawings for it.
   const byRole = {};
   const mainMembers = [];
+  // Parts the operator picked (e.g. the birthday child) are taken first, whatever their kind.
+  const picked = {};
   for (const r of roleList) {
-    const m = size >= r.minDrawings ? take(r.id, r.prefer) : null;
+    const wanted = picks?.[r.id];
+    const i = wanted ? pool.findIndex((m) => m.id === wanted) : -1;
+    if (i >= 0) { const [m] = pool.splice(i, 1); m.role = r.id; picked[r.id] = m; }
+  }
+  for (const r of roleList) {
+    const m = picked[r.id] || (size >= r.minDrawings ? take(r.id, r.prefer) : null);
     byRole[r.id] = m;
     if (m) { m.title = r.title[L] || r.title.en || r.id; mainMembers.push(m); }
   }

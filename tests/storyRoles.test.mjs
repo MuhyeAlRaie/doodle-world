@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { assignRoles, joinNames, teamCount, kindOfProfile } from '../app/src/story/roles.js';
 import { readFileSync, readdirSync } from 'node:fs';
-import { sceneApplies, fillText, storyForWorld, validateStory, validateStage } from '../app/src/story/storyFormat.js';
+import { sceneApplies, fillText, storyForWorld, validateStory, validateStage, placeholdersOf, roleIdsOf, ageText, cleanAge } from '../app/src/story/storyFormat.js';
 import { prettyJson } from '../app/src/story/prettyJson.js';
 
 const dir = new URL('../app/stories/', import.meta.url);
@@ -76,9 +76,9 @@ test('joinNames in both languages', () => {
 });
 
 test('stories: every scene has text in both languages and valid placeholders', () => {
-  const allowed = new Set(['hero', 'friend', 'guide', 'trickster', 'helpersCall', 'everyoneCall', 'count']);
   for (const id of STORY_IDS) {
     const st = STORIES[id];
+    const allowed = new Set(placeholdersOf(st)); // the story's own roles (or the defaults)
     assert.ok(st.title.ar && st.title.en);
     for (const sc of st.scenes) {
       for (const line of sc.say || []) {
@@ -99,8 +99,9 @@ test('stories: every scene has text in both languages and valid placeholders', (
 test('stories play for any group size with no empty placeholders', () => {
   for (const id of STORY_IDS) {
     for (const n of [1, 2, 3, 4, 5, 9, 17, 30]) {
-      const cast = assignRoles(make(n), { lang: 'ar', rand: seeded(n) });
-      const vars = { hero: cast.hero?.name, friend: cast.friend?.name, guide: cast.guide?.name, trickster: cast.trickster?.name, helpersCall: 'x', everyoneCall: 'y', count: n };
+      const st = STORIES[id];
+      const cast = assignRoles(make(n), { lang: 'ar', rand: seeded(n), roles: st.roles, helpers: st.helpers });
+      const vars = { ...Object.fromEntries(roleIdsOf(st).map((r) => [r, cast[r]?.name])), helpersCall: 'x', everyoneCall: 'y', count: n };
       const scenes = STORIES[id].scenes.filter((s) => s.cast || sceneApplies(s, cast));
       assert.ok(scenes.length >= 6, `${id} with ${n}: too few scenes`);
       for (const s of scenes) for (const l of s.say || []) assert.ok(!/\{\w+\}/.test(fillText(l.ar, vars)), `${id}/${n}: ${l.ar}`);
@@ -192,4 +193,40 @@ test('custom roles: a story can define its own parts', async () => {
   assert.match(msgs, /dragon/);     // dragon used without requires
   assert.match(msgs, /\{hero\}/);   // default role not in this story
   assert.match(msgs, /who "hero"/);
+});
+
+test('picked role: the operator\'s choice always gets the part, everyone else is a guest', () => {
+  const chars = Array.from({ length: 9 }, (_, i) => ({ id: `c${i}`, name: `Kid ${i}`, profile: i % 3 ? 'wander' : 'fly' }));
+  const roles = [{ id: 'birthday', title: { ar: 'صاحب العيد', en: 'Birthday star' }, prefer: 'ground', pick: true }];
+  for (let k = 0; k < 20; k++) {
+    const cast = assignRoles(chars, { lang: 'en', roles, picks: { birthday: 'c3' } });
+    assert.equal(cast.birthday.id, 'c3');
+    assert.equal(cast.helpers.length, 8);
+    assert.ok(!cast.helpers.some((h) => h.id === 'c3'));
+  }
+  // Unknown or missing pick → automatic choice, nobody left out.
+  const auto = assignRoles(chars, { lang: 'en', roles, picks: { birthday: 'nope' } });
+  assert.ok(auto.birthday);
+  assert.equal(auto.all.length, 9);
+});
+
+test('birthday age: Arabic/English wording, optional scenes, checker', () => {
+  assert.equal(ageText(1, 'ar'), 'سنة واحدة');
+  assert.equal(ageText(2, 'ar'), 'سنتين');
+  assert.equal(ageText(5, 'ar'), '5 سنوات');
+  assert.equal(ageText(12, 'ar'), '12 سنة');
+  assert.equal(ageText(1, 'en'), '1 year old');
+  assert.equal(ageText(7, 'en'), '7 years old');
+  assert.equal(cleanAge('6'), 6);
+  assert.equal(cleanAge(''), null);
+  assert.equal(cleanAge(0), null);
+  const scene = { requires: ['age'], say: [{ ar: 'عمر {birthday} {ageText}', en: '{birthday} is {ageText}' }] };
+  assert.equal(sceneApplies(scene, { size: 3, helpers: [], age: null }), false);
+  assert.equal(sceneApplies(scene, { size: 3, helpers: [], age: 6 }), true);
+  const roles = [{ id: 'birthday', title: { ar: 'صاحب العيد', en: 'Star' }, pick: true, askAge: true }];
+  const stage = { type: 'html', marks: { front: { x: 0, z: 8 } }, objects: {} };
+  const ok = validateStory({ title: { ar: 'أ', en: 'a' }, roles, scenes: [{ cast: true }, scene] }, stage);
+  assert.deepEqual(ok.errors, []);
+  const bad = validateStory({ title: { ar: 'أ', en: 'a' }, roles, scenes: [{ cast: true }, { say: scene.say }] }, stage);
+  assert.ok(bad.errors.some((e) => e.includes('requires')));
 });

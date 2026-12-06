@@ -302,6 +302,24 @@ body.in-session .session-panel.collapsed {
   body.in-session .world-stage { min-height: 0; }
 }
 
+/* ---------- Story: pick a drawing for a role (e.g. the birthday child) ---------- */
+.pick-body { display: grid; gap: 12px; }
+.pick-body p { margin: 0; }
+.pick-age { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--c-deep); }
+.pick-age-input { width: 120px; min-height: 42px; font-size: 18px; text-align: center; }
+.pick-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px;
+  max-height: min(60vh, 520px); overflow-y: auto; padding: 4px;
+}
+.pick-card {
+  display: grid; justify-items: center; gap: 6px; padding: 8px 6px 10px; cursor: pointer;
+  background: #fff; border: 3px solid var(--c-line); border-radius: 16px; font: inherit;
+  font-weight: 700; color: var(--c-deep); transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+}
+.pick-card canvas { width: 96px; height: 96px; }
+.pick-card span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+.pick-card:hover, .pick-card:focus-visible { border-color: var(--c-sunny); transform: translateY(-2px); box-shadow: var(--shadow-sm); outline: none; }
+
 /* ---------- Session: ambient sound control (toolbar) ---------- */
 .sound-ctl {
   display: inline-flex; align-items: center; gap: 8px;

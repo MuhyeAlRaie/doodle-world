@@ -1,0 +1,87 @@
+{
+  "type": "html",
+  "file": "stage.html",
+  "camera": {
+    "position": [
+      0,
+      3.9,
+      17
+    ],
+    "target": [
+      0,
+      2.1,
+      3
+    ],
+    "fov": 46
+  },
+  "groundY": 0,
+  "actorScale": 0.95,
+  "marks": {
+    "front": {
+      "x": 0,
+      "z": 8.4
+    },
+    "front2": {
+      "x": 0,
+      "z": 6.2
+    },
+    "village": {
+      "x": -1,
+      "z": 4.4
+    },
+    "cakeSpot": {
+      "x": -2.3,
+      "z": 1.8
+    },
+    "giftsSpot": {
+      "x": 5.2,
+      "z": 3.4
+    },
+    "balloonSpot": {
+      "x": -3,
+      "z": 3.2
+    },
+    "offL": {
+      "x": -17,
+      "z": 9
+    },
+    "offR": {
+      "x": 17,
+      "z": 9
+    },
+    "edgeL": {
+      "x": -10.5,
+      "z": 8.4
+    },
+    "cakeGuests": {
+      "x": 2.2,
+      "z": 3.4
+    }
+  },
+  "objects": {
+    "cake": {
+      "label": "الكعكة"
+    },
+    "candle-flames": {
+      "label": "الشموع"
+    },
+    "banner": {
+      "label": "اللافتة"
+    },
+    "gifts": {
+      "label": "الهدايا"
+    },
+    "big-balloon": {
+      "label": "البالون الكبير"
+    },
+    "balloons-l": {
+      "label": "بالونات اليسار"
+    },
+    "balloons-r": {
+      "label": "بالونات اليمين"
+    },
+    "confetti": {
+      "label": "القصاصات"
+    }
+  }
+}

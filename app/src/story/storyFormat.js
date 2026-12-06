@@ -27,7 +27,27 @@ export function roleIdsOf(story) { return storyRoles(story).map((r) => r.id); }
 /** Everything "who" may name in this story. */
 export function whoOf(story) { return [...roleIdsOf(story), ...GROUPS]; }
 /** {placeholders} allowed in this story's text. */
-export function placeholdersOf(story) { return [...roleIdsOf(story), 'helpersCall', 'everyoneCall', 'count']; }
+export function placeholdersOf(story) { return [...roleIdsOf(story), 'helpersCall', 'everyoneCall', 'count', ...AGE_PLACEHOLDERS]; }
+/** Optional age typed by the operator (a role with "askAge": true): {age} = number, {ageText} = "5 years old" / "5 سنوات". */
+export const AGE_PLACEHOLDERS = ['age', 'ageText'];
+export const MAX_AGE = 120;
+
+/** A valid age (1…120) or null. */
+export function cleanAge(v) {
+  const n = Math.round(Number(v));
+  return Number.isFinite(n) && n >= 1 && n <= MAX_AGE ? n : null;
+}
+
+/** "سنة واحدة" · "سنتين" · "5 سنوات" · "12 سنة" — "1 year old" · "5 years old". */
+export function ageText(age, lang = 'ar') {
+  const n = cleanAge(age);
+  if (!n) return '';
+  if (lang === 'en') return n === 1 ? '1 year old' : `${n} years old`;
+  if (n === 1) return 'سنة واحدة';
+  if (n === 2) return 'سنتين';
+  if (n <= 10) return `${n} سنوات`;
+  return `${n} سنة`;
+}
 export const MOODS = ['day', 'dusk', 'night', 'dark', 'bright'];
 export const PLACEHOLDERS = ['hero', 'friend', 'guide', 'trickster', 'helpersCall', 'everyoneCall', 'count'];
 export const SFX = ['whoosh', 'rumble', 'thud', 'pop', 'boing', 'bubbles', 'sparkle', 'giggle', 'drumroll', 'fanfare'];
@@ -60,6 +80,7 @@ export function sceneApplies(scene, cast) {
   if (scene.when === 'solo' && cast.size !== 1) return false;
   if (scene.when === 'group' && cast.size < 2) return false;
   for (const role of scene.requires || []) {
+    if (role === 'age') { if (!cleanAge(cast.age)) return false; continue; }
     if (role === 'helpers' ? !cast.helpers.length : !cast[role]) return false;
   }
   return true;
@@ -81,6 +102,9 @@ export function validateRoles(story) {
         seen.add(r.id);
         if (!r.title?.ar || !r.title?.en) errors.push(`${at} (${r.id}): "title" يحتاج "ar" و "en"`);
         if (r.prefer !== undefined && !KINDS.includes(r.prefer)) errors.push(`${at} (${r.id}): "prefer" يجب أن يكون ground أو air أو still`);
+        if (r.askAge !== undefined && typeof r.askAge !== 'boolean') errors.push(`${at} (${r.id}): "askAge" يجب أن يكون true أو false`);
+        if (r.askAge && !r.pick) warnings.push(`${at} (${r.id}): "askAge" يعمل فقط مع "pick": true`);
+        if (r.pick !== undefined && typeof r.pick !== 'boolean') errors.push(`${at} (${r.id}): "pick" يجب أن يكون true أو false`);
         if (r.minDrawings !== undefined && !(Number.isInteger(r.minDrawings) && r.minDrawings >= 1 && r.minDrawings <= 30)) errors.push(`${at} (${r.id}): "minDrawings" رقم من 1 إلى 30`);
         for (const lang of ['ar', 'en']) if (r.cast?.[lang] !== undefined && !r.cast[lang].includes('{name}')) warnings.push(`${at} (${r.id}): جملة التعريف (${lang}) لا تحتوي {name}`);
       });
@@ -197,7 +221,7 @@ export function validateStory(story, stage, { worldIds = null } = {}) {
   (story.scenes || []).forEach((sc, i) => {
     const where = `المشهد ${i + 1}`;
     if (sc.cast) return;
-    for (const r of sc.requires || []) if (![...roleIds, 'helpers'].includes(r)) errors.push(`${where}: requires "${r}" غير معروف (المتاح: ${[...roleIds, 'helpers'].join(', ')})`);
+    for (const r of sc.requires || []) if (![...roleIds, 'helpers', 'age'].includes(r)) errors.push(`${where}: requires "${r}" غير معروف (المتاح: ${[...roleIds, 'helpers', 'age'].join(', ')})`);
     if (sc.when && !['solo', 'group'].includes(sc.when)) errors.push(`${where}: when يجب أن يكون "solo" أو "group"`);
     if (sc.mood && !MOODS.includes(sc.mood)) errors.push(`${where}: mood "${sc.mood}" غير معروف (${MOODS.join(', ')})`);
     if (sc.camera) {
@@ -215,6 +239,7 @@ export function validateStory(story, stage, { worldIds = null } = {}) {
         if (txt.length > MAX_LINE) errors.push(`${at} (${lang}): الجملة طويلة (${txt.length} حرفاً) — قسّمها إلى جملتين أقصر من ${MAX_LINE}`);
         for (const [, k] of txt.matchAll(/\{(\w+)\}/g)) {
           if (!placeholders.includes(k)) errors.push(`${at} (${lang}): {${k}} غير معروف — المتاح: ${placeholders.map((p) => `{${p}}`).join(' ')}`);
+          else if (AGE_PLACEHOLDERS.includes(k) && !(sc.requires || []).includes('age')) errors.push(`${at}: يستخدم {${k}} — أضف "requires": ["age"] للمشهد (العمر اختياري وقد لا يُكتب)`);
           else if (optionalRoles.has(k) && !(sc.requires || []).includes(k)) errors.push(`${at}: يستخدم {${k}} — أضف "requires": ["${k}"] للمشهد (قد لا يوجد هذا الدور في المجموعات الصغيرة)`);
         }
       }
@@ -241,6 +266,12 @@ export function validateStory(story, stage, { worldIds = null } = {}) {
       });
     }
   });
+  if (story.ageObjects !== undefined) {
+    const ao = story.ageObjects;
+    if (!ao || !Array.isArray(ao.prefixes) || !ao.prefixes.length || ao.prefixes.some((p) => typeof p !== 'string' || !p)) errors.push('story.json: "ageObjects.prefixes" قائمة بدايات أسماء الأشياء، مثل ["candle-", "flame-"]');
+    if (!(Number.isInteger(ao?.max) && ao.max >= 1 && ao.max <= 50)) errors.push('story.json: "ageObjects.max" رقم من 1 إلى 50 (عدد الأشياء في البيئة)');
+    if (!storyRoles(story).some((r) => r.askAge)) warnings.push('story.json: "ageObjects" بدون دور فيه "askAge": true — لن يُسأل عن العمر');
+  }
   if (!(story.scenes || []).some((s) => s.cast)) warnings.push('لا يوجد مشهد { "cast": true } — لن تُقرأ أسماء الأطفال في البداية');
   return { errors, warnings };
 }

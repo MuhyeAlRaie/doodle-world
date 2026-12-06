@@ -6,14 +6,15 @@
     "ar": "العرض التجريبي"
   },
   "worlds": [
+    "forest-sunny",
+    "cosmic-ice",
+    "snowberry-creek",
+    "birthday-party",
     "magical-garden",
     "underwater-adventure",
     "outer-space",
     "enchanted-forest",
-    "candy-land",
-    "forest-sunny",
-    "cosmic-ice",
-    "snowberry-creek"
+    "candy-land"
   ],
   "defaultWorld": "magical-garden",
   "demo": {

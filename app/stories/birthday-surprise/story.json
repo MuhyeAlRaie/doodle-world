@@ -1,0 +1,296 @@
+{
+  "id": "birthday-surprise",
+  "title": { "ar": "مفاجأة عيد الميلاد", "en": "The Birthday Surprise" },
+  "worlds": ["birthday-party"],
+  "music": { "chord": [261.63, 329.63, 392, 523.25], "tempo": 0.5 },
+  "roles": [
+    {
+      "id": "birthday",
+      "title": { "ar": "صاحب العيد", "en": "The Birthday Star" },
+      "prefer": "ground",
+      "minDrawings": 1,
+      "pick": true,
+      "askAge": true,
+      "cast": {
+        "ar": "وصاحب العيد اليوم… {name}! كل عام وأنت بخير يا {name}!",
+        "en": "And today's birthday star is… {name}! Happy birthday, {name}!"
+      }
+    }
+  ],
+  "ageObjects": { "prefixes": ["candle-", "flame-"], "max": 10 },
+  "helpers": {
+    "title": { "ar": "من الضيوف", "en": "Party Guest" },
+    "cast": { "ar": "والضيوف الذين جاؤوا للاحتفال: {names}!", "en": "And the guests who came to celebrate: {names}!" },
+    "teams": [
+      { "ar": "فريق البالونات", "en": "Team Balloons" },
+      { "ar": "فريق الهدايا", "en": "Team Gifts" },
+      { "ar": "فريق الحلوى", "en": "Team Sweets" },
+      { "ar": "فريق الشموع", "en": "Team Candles" }
+    ]
+  },
+  "scenes": [
+    {
+      "mood": "day",
+      "camera": { "shot": "wide" },
+      "start": [{ "do": "effect", "name": "glow", "at": "اللافتة" }],
+      "say": [
+        {
+          "ar": "في صباحٍ مشمس، تزيّنت الحديقة بالبالونات والأعلام الملوّنة… فاليوم يومٌ مميّزٌ جداً!",
+          "en": "On a sunny morning, the garden was dressed in balloons and colourful flags… because today was a very special day!"
+        }
+      ]
+    },
+    { "cast": true },
+    {
+      "requires": ["helpers"],
+      "mood": "day",
+      "camera": { "shot": "wide" },
+      "start": [
+        { "do": "move", "who": "birthday", "to": "edgeL" },
+        { "do": "gather", "who": "helpers", "to": "village" },
+        { "do": "wiggle", "who": "helpers" }
+      ],
+      "say": [
+        { "ar": "همس الضيوف لبعضهم: لنحضّر مفاجأةً كبيرةً لـ{birthday}!", "en": "The guests whispered: Let's prepare a big surprise for {birthday}!" },
+        { "ar": "لنختبئ جميعاً… وعندما يصل نصرخ معاً: مفاجأة!", "en": "Let's all hide… and when the birthday star arrives, we shout together: Surprise!" }
+      ],
+      "end": [{ "do": "hide", "who": "helpers" }, { "do": "sfx", "name": "giggle" }]
+    },
+    {
+      "when": "solo",
+      "mood": "day",
+      "camera": { "shot": "focus", "on": ["birthday"] },
+      "start": [{ "do": "move", "who": "birthday", "to": "edgeL" }],
+      "say": [
+        {
+          "ar": "أما {birthday} فكان يتجوّل في الحديقة ويتساءل: هل تذكّر أحدٌ أن اليوم عيد ميلادي؟",
+          "en": "{birthday} was wandering through the garden, wondering: Did anyone remember that today is my birthday?"
+        }
+      ]
+    },
+    {
+      "mood": "dusk",
+      "camera": { "shot": "wide" },
+      "hold": 1200,
+      "start": [{ "do": "move", "who": "birthday", "to": "front" }],
+      "say": [
+        { "ar": "دخل {birthday} الحديقة بهدوء… كان كل شيء ساكناً. أين ذهب الجميع؟", "en": "{birthday} quietly walked into the garden… everything was still. Where had everyone gone?" }
+      ],
+      "end": [{ "do": "sfx", "name": "drumroll" }]
+    },
+    {
+      "requires": ["helpers"],
+      "mood": "bright",
+      "camera": { "shot": "wide" },
+      "start": [
+        { "do": "show", "who": "helpers" },
+        { "do": "gather", "who": "helpers", "to": "front2" },
+        { "do": "effect", "name": "flash" },
+        { "do": "effect", "name": "burst", "at": "front" },
+        { "do": "sfx", "name": "fanfare" },
+        { "do": "celebrate", "who": "all" },
+        { "do": "object", "name": "اللافتة", "scale": 1.12, "ms": 600 }
+      ],
+      "say": [
+        { "ar": "ثلاثة… اثنان… واحد… مفاجأة! خرج الضيوف من كل مكان وهم يهتفون: عيد ميلاد سعيد يا {birthday}!", "en": "Three… two… one… SURPRISE! The guests jumped out from everywhere, cheering: Happy birthday, {birthday}!" },
+        { "ar": "قفز {birthday} من الفرح… فما أجمل أن يكون حولك أصدقاءٌ يحبّونك!", "en": "{birthday} jumped for joy… how wonderful to have friends who love you!" }
+      ],
+      "end": [{ "do": "jump", "who": "birthday" }, { "do": "object", "name": "اللافتة", "scale": 1, "ms": 600 }]
+    },
+    {
+      "when": "solo",
+      "mood": "bright",
+      "camera": { "shot": "object", "on": "اللافتة" },
+      "start": [
+        { "do": "effect", "name": "flash" },
+        { "do": "effect", "name": "burst", "at": "اللافتة" },
+        { "do": "sfx", "name": "fanfare" },
+        { "do": "object", "name": "اللافتة", "scale": 1.12, "ms": 600 }
+      ],
+      "say": [
+        { "ar": "وفجأة… أضاءت اللافتة الكبيرة: عيد ميلاد سعيد يا {birthday}! كانت الحديقة كلها قد تزيّنت من أجله.", "en": "Suddenly… the big banner lit up: Happy birthday, {birthday}! The whole garden had been decorated just for the birthday star." }
+      ],
+      "end": [{ "do": "celebrate", "who": "birthday" }, { "do": "object", "name": "اللافتة", "scale": 1, "ms": 600 }]
+    },
+    {
+      "requires": ["age"],
+      "mood": "bright",
+      "camera": { "shot": "focus", "on": ["birthday"] },
+      "start": [
+        { "do": "jump", "who": "birthday" },
+        { "do": "effect", "name": "burst", "at": "birthday" },
+        { "do": "sfx", "name": "sparkle" }
+      ],
+      "say": [
+        { "ar": "واليوم أتمّ {birthday} {ageText}! هيّا نصفّق له!", "en": "Today {birthday} turns {ageText}! Let's clap!" }
+      ]
+    },
+    {
+      "camera": { "shot": "wide" },
+      "start": [
+        { "do": "object", "name": "البالون الكبير", "by": [0, 6.5, 0], "ms": 3600 },
+        { "do": "sfx", "name": "whoosh" }
+      ],
+      "say": [
+        { "ar": "لكن… هبّت نسمة هواءٍ قوية، فطار البالون الذهبي الكبير نحو السماء!", "en": "But then… a strong breeze blew, and the big golden balloon floated up into the sky!" }
+      ]
+    },
+    {
+      "requires": ["helpers"],
+      "camera": { "shot": "wide" },
+      "start": [
+        { "do": "move", "who": "birthday", "to": "balloonSpot" },
+        { "do": "gather", "who": "helpers", "to": "balloonSpot" },
+        { "do": "jump", "who": "all" }
+      ],
+      "say": [
+        { "ar": "ركض {birthday} وراءه، وركض خلفه {helpersCall}!", "en": "{birthday} ran after it, and {helpersCall} ran right behind!" },
+        { "ar": "قفز الجميع معاً: واحد، اثنان، ثلاثة… وأمسكوا بخيط البالون!", "en": "Everyone jumped together: one, two, three… and caught the balloon's string!" }
+      ],
+      "end": [
+        { "do": "object", "name": "البالون الكبير", "by": [0, -6.5, 0], "ms": 2200 },
+        { "do": "celebrate", "who": "all" },
+        { "do": "sfx", "name": "pop" }
+      ]
+    },
+    {
+      "requires": ["helpers"],
+      "camera": { "shot": "focus", "on": ["birthday"] },
+      "start": [{ "do": "spin", "who": "birthday" }],
+      "say": [
+        { "ar": "قال {birthday}: شكراً يا أصدقائي… معكم يصبح كل شيءٍ أسهل!", "en": "{birthday} said: Thank you, my friends… everything is easier with you!" }
+      ]
+    },
+    {
+      "when": "solo",
+      "camera": { "shot": "focus", "on": ["birthday"] },
+      "start": [{ "do": "move", "who": "birthday", "to": "balloonSpot" }, { "do": "jump", "who": "birthday" }],
+      "say": [
+        { "ar": "قفز {birthday} عالياً… أعلى… وأعلى… حتى أمسك بخيط البالون!", "en": "{birthday} jumped high… higher… and higher… until the balloon's string was caught!" }
+      ],
+      "end": [
+        { "do": "object", "name": "البالون الكبير", "by": [0, -6.5, 0], "ms": 2200 },
+        { "do": "celebrate", "who": "birthday" },
+        { "do": "sfx", "name": "pop" }
+      ]
+    },
+    {
+      "requires": ["helpers"],
+      "mood": "day",
+      "camera": { "shot": "wide" },
+      "start": [
+        { "do": "gather", "who": "helpers", "to": "giftsSpot" },
+        { "do": "object", "name": "الهدايا", "scale": 1.25, "ms": 700 },
+        { "do": "effect", "name": "burst", "at": "الهدايا" },
+        { "do": "sfx", "name": "sparkle" }
+      ],
+      "say": [
+        { "ar": "ثم أحضر الضيوف هداياهم الملوّنة، كلّ هديةٍ مربوطةٌ بشريطةٍ… وبابتسامة.", "en": "Then the guests brought their colourful gifts, each one tied with a ribbon… and a smile." },
+        { "ar": "لكنّ {birthday} قال: أجمل هديةٍ اليوم هي أنكم هنا معي!", "en": "But {birthday} said: The best gift today is that you are all here with me!" }
+      ],
+      "end": [{ "do": "object", "name": "الهدايا", "scale": 1, "ms": 700 }]
+    },
+    {
+      "when": "solo",
+      "mood": "day",
+      "camera": { "shot": "wide" },
+      "start": [
+        { "do": "move", "who": "birthday", "to": "giftsSpot" },
+        { "do": "object", "name": "الهدايا", "scale": 1.25, "ms": 700 },
+        { "do": "effect", "name": "burst", "at": "الهدايا" },
+        { "do": "sfx", "name": "sparkle" }
+      ],
+      "say": [
+        { "ar": "ووجد {birthday} قرب الكعكة هدايا ملوّنة مربوطةً بشرائط لامعة!", "en": "Next to the cake, {birthday} found colourful gifts tied with shiny ribbons!" }
+      ],
+      "end": [{ "do": "object", "name": "الهدايا", "scale": 1, "ms": 700 }]
+    },
+    {
+      "mood": "dark",
+      "camera": { "shot": "object", "on": "الكعكة" },
+      "start": [
+        { "do": "move", "who": "birthday", "to": "cakeSpot" },
+        { "do": "gather", "who": "helpers", "to": "cakeGuests" },
+        { "do": "effect", "name": "glow", "at": "الشموع" },
+        { "do": "sfx", "name": "drumroll" }
+      ],
+      "say": [
+        { "ar": "ثم خفتت الأضواء… وظهرت الكعكة الكبيرة بشموعها المضيئة.", "en": "Then the lights went down… and there was the big cake with its glowing candles." }
+      ]
+    },
+    {
+      "requires": ["age"],
+      "mood": "dark",
+      "camera": { "shot": "object", "on": "الشموع" },
+      "start": [{ "do": "effect", "name": "glow", "at": "الشموع" }],
+      "say": [
+        { "ar": "شمعةٌ لكلّ سنة… {ageText} من الضحك واللعب يا {birthday}!", "en": "One candle for every year… {birthday} is {ageText} today, full of laughs and play!" }
+      ]
+    },
+    {
+      "mood": "dark",
+      "camera": { "shot": "object", "on": "الكعكة" },
+      "say": [
+        { "ar": "همس الجميع: أغمض عينيك يا {birthday}… وتمنَّ أمنية!", "en": "Everyone whispered: Close your eyes, {birthday}… and make a wish!" }
+      ]
+    },
+    {
+      "mood": "dark",
+      "camera": { "shot": "object", "on": "الكعكة" },
+      "start": [
+        { "do": "sfx", "name": "whoosh" },
+        { "do": "object", "name": "الشموع", "visible": false, "ms": 500 }
+      ],
+      "say": [
+        { "ar": "أخذ {birthday} نفساً عميقاً… وفوووو! انطفأت الشموع كلّها مرةً واحدة!", "en": "{birthday} took a deep breath… and WHOOOSH! All the candles went out at once!" }
+      ],
+      "end": [
+        { "do": "effect", "name": "burst", "at": "الكعكة" },
+        { "do": "sfx", "name": "fanfare" },
+        { "do": "celebrate", "who": "all" }
+      ]
+    },
+    {
+      "when": "group",
+      "mood": "bright",
+      "camera": { "shot": "wide" },
+      "start": [
+        { "do": "gather", "who": "all", "to": "front" },
+        { "do": "celebrate", "who": "all" },
+        { "do": "spin", "who": "birthday" },
+        { "do": "object", "name": "الشموع", "visible": true, "ms": 600 }
+      ],
+      "say": [
+        { "ar": "وغنّى الجميع بصوتٍ واحد: سنة حلوة يا {birthday}… سنة حلوة يا جميل!", "en": "And everyone sang together: Happy birthday to you… happy birthday, dear {birthday}!" }
+      ],
+      "end": [{ "do": "effect", "name": "burst", "at": "front" }]
+    },
+    {
+      "when": "solo",
+      "mood": "bright",
+      "camera": { "shot": "wide" },
+      "start": [
+        { "do": "move", "who": "birthday", "to": "front" },
+        { "do": "celebrate", "who": "birthday" },
+        { "do": "object", "name": "الشموع", "visible": true, "ms": 600 }
+      ],
+      "say": [
+        { "ar": "ومن كلّ مكانٍ في الحديقة، غنّت العصافير والبالونات: سنة حلوة يا {birthday}!", "en": "From every corner of the garden, the birds and balloons sang: Happy birthday, {birthday}!" }
+      ],
+      "end": [{ "do": "effect", "name": "burst", "at": "front" }]
+    },
+    {
+      "mood": "bright",
+      "camera": { "shot": "focus", "on": ["birthday"] },
+      "start": [
+        { "do": "jump", "who": "birthday" },
+        { "do": "effect", "name": "burst", "at": "birthday" }
+      ],
+      "say": [
+        { "ar": "وهكذا كان أجمل عيد ميلاد… مليءٌ بالضحك والأصدقاء والكعك!", "en": "And that was the best birthday ever… full of laughter, friends and cake!" },
+        { "ar": "كلّ عامٍ وأنت بخير يا {birthday}!", "en": "Happy birthday, {birthday}!" }
+      ],
+      "end": [{ "do": "celebrate", "who": "all" }, { "do": "sfx", "name": "fanfare" }]
+    }
+  ]
+}

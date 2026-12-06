@@ -30,7 +30,8 @@ export function loadStoryIndex() {
       for (const id of ids) {
         try {
           const story = await loadStoryJson(id);
-          out.push({ id, title: story.title, worlds: story.worlds || [] });
+          const picks = (Array.isArray(story.roles) ? story.roles : []).filter((r) => r?.pick === true && r.id).map((r) => ({ id: r.id, title: r.title || { ar: r.id, en: r.id }, askAge: r.askAge === true }));
+          out.push({ id, title: story.title, worlds: story.worlds || [], picks });
         } catch (err) {
           console.warn('[story] skipped', id, err);
         }

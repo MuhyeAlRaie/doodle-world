@@ -205,7 +205,7 @@ export class SessionManager {
    * Story Mode: play a story with the drawings that are in the world now.
    * @param {{host:HTMLElement, lang:'ar'|'en', storyId?:string, labels?:object}} p
    */
-  async playStory({ host, lang, storyId = null, labels = {} }) {
+  async playStory({ host, lang, storyId = null, labels = {}, picks = null, extras = null }) {
     if (!this.active || this.story) return;
     const cfg = getConfig();
     const opts = cfg.experience.story || {};
@@ -217,7 +217,7 @@ export class SessionManager {
       id = storyForWorld(index, this.manifest, storyId || opts.default || 'auto');
       if (!id) throw new Error('no stories in app/stories/index.json');
       const bundle = await loadStory(id);
-      director = new StoryDirector({ engine: this.engine, characters: this.characters, manifest: this.manifest, host, lang, bundle, options: opts, labels });
+      director = new StoryDirector({ engine: this.engine, characters: this.characters, manifest: this.manifest, host, lang, bundle, options: opts, labels, picks, extras });
     } catch (err) {
       this.story = null;
       handleError(err, { area: 'story' });
