@@ -1,0 +1,180 @@
+{
+  "_notes": "World guide: categories, ages, teacher guide and printable coloring pages. Edit freely — docs/WORLD_GUIDES_AND_PRINTABLES.md. 'art' ids come from app/src/guides/art.js; 'type' = the character type id in world.json.",
+  "categories": [
+    "nature-animals",
+    "fantasy-adventure"
+  ],
+  "ages": {
+    "min": 3,
+    "max": 8
+  },
+  "duration": {
+    "ar": "٢٠–٣٠ دقيقة",
+    "en": "20–30 minutes"
+  },
+  "about": {
+    "ar": "عالم تحت الماء من الشعاب المرجانية والأعشاب والفقاعات. الشخصيات تسبح وتطفو بهدوء، والأطفال يكتشفون حياة البحر.",
+    "en": "An underwater world of coral, seaweed and bubbles. Characters swim and float gently while children discover sea life."
+  },
+  "goals": [
+    {
+      "ar": "التعرّف على كائنات البحر: سمكة، سلطعون، قنديل، أخطبوط.",
+      "en": "Meet sea creatures: fish, crab, jellyfish, octopus."
+    },
+    {
+      "ar": "فهم فكرة الطفو والغرق.",
+      "en": "Understand floating and sinking."
+    },
+    {
+      "ar": "الحفاظ على البحر نظيفاً.",
+      "en": "Keep the sea clean."
+    },
+    {
+      "ar": "ملاحظة الأشكال والأنماط في الطبيعة.",
+      "en": "Notice shapes and patterns in nature."
+    }
+  ],
+  "before": [
+    {
+      "ar": "شغّلوا صوت أمواج البحر واسألوا: من يعيش هناك؟",
+      "en": "Play ocean sounds and ask: who lives down there?"
+    },
+    {
+      "ar": "اعرضوا أنواع الحركة: يسبح، يزحف، يطفو، نبتة بحرية.",
+      "en": "Show the movement types: swims, crawls, floats, sea plant."
+    }
+  ],
+  "during": [
+    {
+      "ar": "اسألوا: هل حيوانك يسبح بسرعة أم ببطء؟",
+      "en": "Ask: does your creature swim fast or slow?"
+    },
+    {
+      "ar": "عدّوا أذرع الأخطبوط والفقاعات على الشاشة.",
+      "en": "Count the octopus’s arms and the bubbles on screen."
+    }
+  ],
+  "after": [
+    {
+      "ar": "شغّلوا قصة «كنز الشعاب المرجانية» وناقشوا العمل الجماعي.",
+      "en": "Play “The Coral Treasure” story and talk about teamwork."
+    },
+    {
+      "ar": "اصنعوا لوحة بحر جماعية من رسومات الأطفال على الحائط.",
+      "en": "Make a class sea mural from the children’s drawings."
+    }
+  ],
+  "activities": [
+    {
+      "skill": "science",
+      "title": {
+        "ar": "يطفو أم يغرق؟",
+        "en": "Float or sink?"
+      },
+      "steps": {
+        "ar": "ضعوا وعاء ماء وأشياء صغيرة (فلّينة، حجر، ملعقة) وليتوقّع الأطفال قبل التجربة.",
+        "en": "Use a bowl of water and small objects (cork, stone, spoon); children predict before testing."
+      }
+    },
+    {
+      "skill": "numbers",
+      "title": {
+        "ar": "أذرع الأخطبوط",
+        "en": "Octopus arms"
+      },
+      "steps": {
+        "ar": "للأخطبوط ٨ أذرع: عدّوها، ثم ارسموا أخطبوطاً بـ ٨ أذرع ولوّنوا كل ذراع بلون.",
+        "en": "An octopus has 8 arms: count them, draw one with 8 arms and colour each arm differently."
+      }
+    },
+    {
+      "skill": "letters",
+      "title": {
+        "ar": "حروف البحر",
+        "en": "Sea letters"
+      },
+      "steps": {
+        "ar": "س: سمكة، ح: حوت، م: موجة، ق: قنديل. ابحثوا عن الحرف في اسم كل طفل.",
+        "en": "F: fish, C: crab, S: sea, W: wave. Find the letter in each child’s name."
+      }
+    },
+    {
+      "skill": "values",
+      "title": {
+        "ar": "بحر نظيف",
+        "en": "Clean sea"
+      },
+      "steps": {
+        "ar": "ارسموا بحراً فيه نفايات، ثم أزيلوها معاً وتحدّثوا لماذا تؤذي الكائنات.",
+        "en": "Draw a sea with litter, then clear it together and talk about why it hurts sea animals."
+      }
+    }
+  ],
+  "questions": [
+    {
+      "ar": "كيف تتنفّس السمكة تحت الماء؟",
+      "en": "How does a fish breathe underwater?"
+    },
+    {
+      "ar": "كم ذراعاً للأخطبوط؟",
+      "en": "How many arms does an octopus have?"
+    },
+    {
+      "ar": "ماذا نفعل لنحمي البحر؟",
+      "en": "What can we do to protect the sea?"
+    }
+  ],
+  "freeDraw": {
+    "ar": "ارسم كائناً بحرياً — حقيقياً أو من خيالك.",
+    "en": "Draw a sea creature — real or imaginary."
+  },
+  "motif": "bubble",
+  "suggestedCharacters": [
+    {
+      "art": "fish",
+      "type": "fish",
+      "name": {
+        "ar": "السمكة",
+        "en": "Fish"
+      }
+    },
+    {
+      "art": "crab",
+      "type": "crawler",
+      "name": {
+        "ar": "السلطعون",
+        "en": "Crab"
+      }
+    },
+    {
+      "art": "jellyfish",
+      "type": "jelly",
+      "name": {
+        "ar": "قنديل البحر",
+        "en": "Jellyfish"
+      }
+    },
+    {
+      "art": "octopus",
+      "type": "fish",
+      "name": {
+        "ar": "الأخطبوط",
+        "en": "Octopus"
+      }
+    }
+  ],
+  "tips": [
+    {
+      "ar": "استخدموا أقلام تلوين عريضة وغامقة لتحديد الرسمة — هكذا يقصّها التطبيق بدقة أكبر.",
+      "en": "Use thick, dark markers for the outline — the app cuts the drawing out more cleanly."
+    },
+    {
+      "ar": "رسمة واحدة في كل ورقة، ولوّنوها بالكامل بدون فراغات بيضاء كبيرة.",
+      "en": "One drawing per sheet, coloured in fully without big white gaps."
+    },
+    {
+      "ar": "صوّروا الورقة في مكان مضاء ومن الأعلى مباشرة.",
+      "en": "Photograph the sheet in good light, straight from above."
+    }
+  ]
+}

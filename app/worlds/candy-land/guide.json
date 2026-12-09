@@ -1,0 +1,179 @@
+{
+  "_notes": "World guide: categories, ages, teacher guide and printable coloring pages. Edit freely — docs/WORLD_GUIDES_AND_PRINTABLES.md. 'art' ids come from app/src/guides/art.js; 'type' = the character type id in world.json.",
+  "categories": [
+    "fantasy-adventure"
+  ],
+  "ages": {
+    "min": 3,
+    "max": 7
+  },
+  "duration": {
+    "ar": "١٥–٢٥ دقيقة",
+    "en": "15–25 minutes"
+  },
+  "about": {
+    "ar": "عالم حلو من مصّاصات عملاقة وحلوى هلامية وبيوت من الحلوى تحت غيوم من غزل البنات.",
+    "en": "A sweet world of giant lollipops, gumdrops and candy houses under cotton-candy clouds."
+  },
+  "goals": [
+    {
+      "ar": "التعرّف على الأشكال: دائرة، مثلث، مربع.",
+      "en": "Recognise shapes: circle, triangle, square."
+    },
+    {
+      "ar": "الأنماط والألوان المتكررة.",
+      "en": "Repeating patterns and colours."
+    },
+    {
+      "ar": "الأكل الصحي: الحلوى أحياناً فقط.",
+      "en": "Healthy eating: sweets only sometimes."
+    },
+    {
+      "ar": "العدّ والمشاركة بالتساوي.",
+      "en": "Counting and sharing equally."
+    }
+  ],
+  "before": [
+    {
+      "ar": "اعرضوا العالم واسألوا: ما الأشكال التي ترونها؟",
+      "en": "Show the world and ask: which shapes can you see?"
+    },
+    {
+      "ar": "تحدّثوا عن الحلوى المفضلة لكل طفل.",
+      "en": "Talk about each child’s favourite sweet."
+    }
+  ],
+  "during": [
+    {
+      "ar": "اطلبوا من الأطفال رسم نمط مخطّط على المصّاصة: أحمر–أبيض–أحمر.",
+      "en": "Ask children to draw a striped pattern on the lollipop: red–white–red."
+    },
+    {
+      "ar": "عدّوا الشخصيات الدائرية والمثلثة على الشاشة.",
+      "en": "Count the round and triangular characters on screen."
+    }
+  ],
+  "after": [
+    {
+      "ar": "ارسموا «صحناً صحياً» وصحن حلوى وقارنوا بينهما.",
+      "en": "Draw a “healthy plate” and a sweets plate and compare."
+    },
+    {
+      "ar": "وزّعوا حبات حلوى ورقية بالتساوي بين الأصدقاء.",
+      "en": "Share paper candies equally between friends."
+    }
+  ],
+  "activities": [
+    {
+      "skill": "numbers",
+      "title": {
+        "ar": "نقسم بالتساوي",
+        "en": "Share it fairly"
+      },
+      "steps": {
+        "ar": "استخدموا ١٢ حبة (أو أزراراً) ووزّعوها على ٢ ثم ٣ ثم ٤ أطفال.",
+        "en": "Use 12 counters and share them between 2, then 3, then 4 children."
+      }
+    },
+    {
+      "skill": "numbers",
+      "title": {
+        "ar": "أنماط ملوّنة",
+        "en": "Colour patterns"
+      },
+      "steps": {
+        "ar": "أكملوا النمط على المصّاصة: أ-ب-أ-ب أو أ-أ-ب.",
+        "en": "Continue the lollipop pattern: AB-AB or AAB."
+      }
+    },
+    {
+      "skill": "letters",
+      "title": {
+        "ar": "حرف الحاء",
+        "en": "Sweet letters"
+      },
+      "steps": {
+        "ar": "ح: حلوى، ك: كعكة، م: مصّاصة. اكتبوا الحرف بخط عريض ولوّنوه كالحلوى.",
+        "en": "C: candy, L: lollipop, I: ice cream. Write the letter fat and colour it like candy."
+      }
+    },
+    {
+      "skill": "values",
+      "title": {
+        "ar": "صحتي أولاً",
+        "en": "Health first"
+      },
+      "steps": {
+        "ar": "صنّفوا صوراً لأطعمة: كل يوم، أحياناً، نادراً.",
+        "en": "Sort food pictures: every day, sometimes, rarely."
+      }
+    }
+  ],
+  "questions": [
+    {
+      "ar": "ما شكل المصّاصة؟",
+      "en": "What shape is a lollipop?"
+    },
+    {
+      "ar": "لماذا لا نأكل الحلوى كل يوم؟",
+      "en": "Why don’t we eat sweets every day?"
+    },
+    {
+      "ar": "لو بنيت بيتاً من الحلوى، مما تصنعه؟",
+      "en": "If you built a candy house, what would it be made of?"
+    }
+  ],
+  "freeDraw": {
+    "ar": "ارسم حلوى عجيبة لها وجه وأرجل!",
+    "en": "Draw a wonderful sweet with a face and legs!"
+  },
+  "motif": "candy",
+  "suggestedCharacters": [
+    {
+      "art": "gingerbread",
+      "type": "walker",
+      "name": {
+        "ar": "رجل الزنجبيل",
+        "en": "Gingerbread"
+      }
+    },
+    {
+      "art": "cupcake",
+      "type": "hopper",
+      "name": {
+        "ar": "الكب كيك",
+        "en": "Cupcake"
+      }
+    },
+    {
+      "art": "lollipop",
+      "type": "plant",
+      "name": {
+        "ar": "المصّاصة",
+        "en": "Lollipop"
+      }
+    },
+    {
+      "art": "icecream",
+      "type": "hopper",
+      "name": {
+        "ar": "البوظة",
+        "en": "Ice cream"
+      }
+    }
+  ],
+  "tips": [
+    {
+      "ar": "استخدموا أقلام تلوين عريضة وغامقة لتحديد الرسمة — هكذا يقصّها التطبيق بدقة أكبر.",
+      "en": "Use thick, dark markers for the outline — the app cuts the drawing out more cleanly."
+    },
+    {
+      "ar": "رسمة واحدة في كل ورقة، ولوّنوها بالكامل بدون فراغات بيضاء كبيرة.",
+      "en": "One drawing per sheet, coloured in fully without big white gaps."
+    },
+    {
+      "ar": "صوّروا الورقة في مكان مضاء ومن الأعلى مباشرة.",
+      "en": "Photograph the sheet in good light, straight from above."
+    }
+  ]
+}

@@ -13,6 +13,7 @@ import { audio } from './core/audio.js';
 import { session } from './core/session.js';
 import { renderDashboard } from './ui/dashboard.js';
 import { renderSessionView } from './ui/sessionView.js';
+import { renderWorldPage } from './ui/worldPage.js';
 import { toast, el } from './ui/components.js';
 import { checkReadiness, repairOfflineFiles, readinessState } from './pwa/readiness.js';
 import { registerServiceWorker } from './pwa/register.js';
@@ -153,10 +154,17 @@ export function renderView(view, params = {}) {
   } else if (view === 'dashboard') {
     renderDashboard(app, {
       onStartSession: (worldId) => startSession(worldId),
+      onOpenWorld: (worldId) => renderView('world', { worldId }),
       settings,
       onSettingsChanged: () => saveSettings(settings),
       onSignOut: client?.auth ? () => signOut() : null,
       license: checkLicense(client),
+    });
+  } else if (view === 'world') {
+    renderWorldPage(app, {
+      worldId: params.worldId,
+      onBack: () => renderView('dashboard'),
+      onStartSession: (worldId) => startSession(worldId),
     });
   } else if (view === 'session') {
     const v = renderSessionView(app, {
@@ -191,7 +199,7 @@ async function endSession() {
 function rerender() {
   if (!currentView) return;
   // Re-render the active view in the new language/direction.
-  if (['dashboard', 'login', 'blocked', 'demoEnded'].includes(currentView.view)) renderView(currentView.view, currentView.params);
+  if (['dashboard', 'world', 'login', 'blocked', 'demoEnded'].includes(currentView.view)) renderView(currentView.view, currentView.params);
   // Session view re-renders labels only (3D world must not reload).
 }
 window.addEventListener('online', () => checkReadiness());

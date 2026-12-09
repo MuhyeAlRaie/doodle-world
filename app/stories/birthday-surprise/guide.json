@@ -1,0 +1,63 @@
+{
+  "_notes": "Story guide shown on each world page (summary, ages, values, roles to draw as coloring sheets). Does not change how the story plays — story.json does that.",
+  "ages": {
+    "min": 3,
+    "max": 10
+  },
+  "summary": {
+    "ar": "في صباح مشمس يجهّز الضيوف مفاجأة لصاحب العيد ويختبئون. يدخل الحديقة متسائلاً إن كان أحد قد تذكّر يومه، فيقفز الجميع: «مفاجأة!». يطير البالون الذهبي فيلحقه الأصدقاء معاً، ثم تأتي الهدايا والكعكة والأمنية وأغنية عيد الميلاد. يُدخل المعلم اسم صاحب العيد وعمره لتُروى القصة عنه.",
+    "en": "On a sunny morning the guests prepare a surprise and hide. The birthday child walks in wondering if anyone remembered — and everyone jumps out: “Surprise!”. The golden balloon floats away and the friends catch it together, then come gifts, the cake, a wish and the birthday song. The teacher enters the child’s name and age so the story is about them."
+  },
+  "values": [
+    {
+      "ar": "الامتنان",
+      "en": "Gratitude"
+    },
+    {
+      "ar": "الصداقة",
+      "en": "Friendship"
+    },
+    {
+      "ar": "الفرح بالآخرين",
+      "en": "Being happy for others"
+    }
+  ],
+  "questions": [
+    {
+      "ar": "كيف شعر صاحب العيد عندما ظنّ أن الجميع نسي؟",
+      "en": "How did the birthday child feel when they thought everyone forgot?"
+    },
+    {
+      "ar": "ما أجمل هدية في القصة؟",
+      "en": "What was the best gift in the story?"
+    },
+    {
+      "ar": "كيف نُفرح صديقاً في يوم ميلاده؟",
+      "en": "How can we make a friend happy on their birthday?"
+    }
+  ],
+  "drawRoles": [
+    {
+      "id": "birthday",
+      "title": {
+        "ar": "صاحب العيد",
+        "en": "The birthday star"
+      },
+      "prompt": {
+        "ar": "ارسم صاحب العيد — يمكن أن يرسم نفسه!",
+        "en": "Draw the birthday star — they can draw themselves!"
+      }
+    },
+    {
+      "id": "helpers",
+      "title": {
+        "ar": "الضيوف",
+        "en": "The guests"
+      },
+      "prompt": {
+        "ar": "ارسم ضيفاً جاء إلى الحفلة ومعه هدية.",
+        "en": "Draw a guest who came to the party with a gift."
+      }
+    }
+  ]
+}

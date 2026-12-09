@@ -1,0 +1,176 @@
+{
+  "_notes": "World guide: categories, ages, teacher guide and printable coloring pages. Edit freely — docs/WORLD_GUIDES_AND_PRINTABLES.md. 'art' ids come from app/src/guides/art.js; 'type' = the character type id in world.json.",
+  "categories": [
+    "fantasy-adventure",
+    "nature-animals"
+  ],
+  "ages": {
+    "min": 4,
+    "max": 9
+  },
+  "duration": {
+    "ar": "٢٥–٣٥ دقيقة",
+    "en": "25–35 minutes"
+  },
+  "about": {
+    "ar": "غابة مسحورة عند الغروب بأشجار عالية ويراعات مضيئة وفطر يتوهّج وضباب ناعم. عالم مصمَّم لرواية القصص وإطلاق الخيال.",
+    "en": "A twilight enchanted forest with tall trees, glowing fireflies, shining mushrooms and soft mist. A world made for storytelling and imagination."
+  },
+  "goals": [
+    {
+      "ar": "تنمية الخيال ومهارة سرد القصة.",
+      "en": "Grow imagination and storytelling skills."
+    },
+    {
+      "ar": "التمييز بين الليل والنهار والحيوانات الليلية.",
+      "en": "Tell night from day and meet nocturnal animals."
+    },
+    {
+      "ar": "التعبير عن المشاعر: الخوف، الشجاعة، الفرح.",
+      "en": "Express feelings: fear, courage, joy."
+    }
+  ],
+  "before": [
+    {
+      "ar": "خفّفوا إضاءة الغرفة قليلاً ليشعر الأطفال بجوّ الغابة الليلي.",
+      "en": "Dim the lights a little so the room feels like the night forest."
+    },
+    {
+      "ar": "اسألوا: من يستيقظ في الليل وينام في النهار؟",
+      "en": "Ask: who wakes up at night and sleeps during the day?"
+    }
+  ],
+  "during": [
+    {
+      "ar": "اطلبوا من كل طفل أن يعطي شخصيته «قوة سحرية».",
+      "en": "Ask each child to give their character a “magic power”."
+    },
+    {
+      "ar": "ابنوا قصة جماعية: كل شخصية جديدة تضيف جملة للقصة.",
+      "en": "Build a group story: every new character adds one sentence."
+    }
+  ],
+  "after": [
+    {
+      "ar": "شغّلوا زر القصة وناقشوا: من كان البطل؟ ومن ساعده؟",
+      "en": "Play the story and discuss: who was the hero? Who helped?"
+    },
+    {
+      "ar": "ارسموا خريطة للغابة المسحورة وأين يعيش كل صديق.",
+      "en": "Draw a map of the enchanted forest and where each friend lives."
+    }
+  ],
+  "activities": [
+    {
+      "skill": "language",
+      "title": {
+        "ar": "سلسلة الحكاية",
+        "en": "Story chain"
+      },
+      "steps": {
+        "ar": "يبدأ المعلم بجملة «في ليلة هادئة…» وكل طفل يكمل بجملة عن شخصيته.",
+        "en": "The teacher starts “On a quiet night…” and each child adds a sentence about their character."
+      }
+    },
+    {
+      "skill": "science",
+      "title": {
+        "ar": "أصدقاء الليل",
+        "en": "Night friends"
+      },
+      "steps": {
+        "ar": "تعرّفوا على البومة واليراعة والقنفذ: لماذا تنشط في الليل؟",
+        "en": "Meet the owl, firefly and hedgehog: why are they active at night?"
+      }
+    },
+    {
+      "skill": "numbers",
+      "title": {
+        "ar": "نمط الضوء",
+        "en": "Light pattern"
+      },
+      "steps": {
+        "ar": "صفّقوا نمطاً: مضيء–مطفأ–مضيء… واطلبوا من الأطفال إكماله ورسمه بالنقاط.",
+        "en": "Clap a pattern: light–dark–light… children continue it and draw it with dots."
+      }
+    },
+    {
+      "skill": "values",
+      "title": {
+        "ar": "البطل الشجاع",
+        "en": "The brave helper"
+      },
+      "steps": {
+        "ar": "تحدّثوا عن موقف شعر فيه الطفل بالخوف، وكيف ساعده صديق.",
+        "en": "Talk about a time the child felt scared and how a friend helped."
+      }
+    }
+  ],
+  "questions": [
+    {
+      "ar": "لماذا تضيء اليراعة؟",
+      "en": "Why does a firefly glow?"
+    },
+    {
+      "ar": "لو كانت لك قوة سحرية، ماذا تفعل بها؟",
+      "en": "If you had a magic power, what would you do?"
+    },
+    {
+      "ar": "كيف نساعد صديقاً خائفاً؟",
+      "en": "How can we help a friend who is scared?"
+    }
+  ],
+  "freeDraw": {
+    "ar": "ارسم مخلوقاً سحرياً يعيش في الغابة المسحورة.",
+    "en": "Draw a magical creature that lives in the enchanted forest."
+  },
+  "motif": "moon",
+  "suggestedCharacters": [
+    {
+      "art": "owl",
+      "type": "flyer",
+      "name": {
+        "ar": "البومة",
+        "en": "Owl"
+      }
+    },
+    {
+      "art": "fox",
+      "type": "walker",
+      "name": {
+        "ar": "الثعلب",
+        "en": "Fox"
+      }
+    },
+    {
+      "art": "firefly",
+      "type": "flyer",
+      "name": {
+        "ar": "اليراعة",
+        "en": "Firefly"
+      }
+    },
+    {
+      "art": "hedgehog",
+      "type": "walker",
+      "name": {
+        "ar": "القنفذ",
+        "en": "Hedgehog"
+      }
+    }
+  ],
+  "tips": [
+    {
+      "ar": "استخدموا أقلام تلوين عريضة وغامقة لتحديد الرسمة — هكذا يقصّها التطبيق بدقة أكبر.",
+      "en": "Use thick, dark markers for the outline — the app cuts the drawing out more cleanly."
+    },
+    {
+      "ar": "رسمة واحدة في كل ورقة، ولوّنوها بالكامل بدون فراغات بيضاء كبيرة.",
+      "en": "One drawing per sheet, coloured in fully without big white gaps."
+    },
+    {
+      "ar": "صوّروا الورقة في مكان مضاء ومن الأعلى مباشرة.",
+      "en": "Photograph the sheet in good light, straight from above."
+    }
+  ]
+}

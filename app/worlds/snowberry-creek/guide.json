@@ -1,0 +1,183 @@
+{
+  "_notes": "World guide: categories, ages, teacher guide and printable coloring pages. Edit freely — docs/WORLD_GUIDES_AND_PRINTABLES.md. 'art' ids come from app/src/guides/art.js; 'type' = the character type id in world.json.",
+  "categories": [
+    "holidays"
+  ],
+  "occasions": [
+    "christmas",
+    "new-year"
+  ],
+  "ages": {
+    "min": 3,
+    "max": 10
+  },
+  "duration": {
+    "ar": "٢٠–٣٠ دقيقة",
+    "en": "20–30 minutes"
+  },
+  "about": {
+    "ar": "ساحة قرية مغطّاة بالثلج في ليلة عيد الميلاد: شجرة كبيرة بنجمة ذهبية، رجل ثلج يلوّح، بيوت دافئة، ولافتة «سنة سعيدة». الساحة فارغة وتنتظر رسومات الأطفال.",
+    "en": "A snowy village square on Christmas night: a big tree with a golden star, a waving snowman, warm cottages and a HAPPY NEW YEAR banner. The square is empty and waiting for the children’s drawings."
+  },
+  "goals": [
+    {
+      "ar": "التعرّف على فصل الشتاء والطقس البارد.",
+      "en": "Learn about winter and cold weather."
+    },
+    {
+      "ar": "احترام تقاليد الأعياد عند الآخرين.",
+      "en": "Respect other people’s holiday traditions."
+    },
+    {
+      "ar": "العطاء واللطف وتقديم الهدايا.",
+      "en": "Giving, kindness and sharing gifts."
+    },
+    {
+      "ar": "التعبير عن الأمنيات للسنة الجديدة.",
+      "en": "Express wishes for the new year."
+    }
+  ],
+  "before": [
+    {
+      "ar": "تحدّثوا عن الشتاء: ماذا نلبس؟ كيف يكون الطقس؟",
+      "en": "Talk about winter: what do we wear? What is the weather like?"
+    },
+    {
+      "ar": "اسألوا: كيف تحتفل العائلات بالأعياد ورأس السنة؟",
+      "en": "Ask: how do families celebrate holidays and the new year?"
+    }
+  ],
+  "during": [
+    {
+      "ar": "ليقل كل طفل أمنية للسنة الجديدة عند إرسال رسمته.",
+      "en": "Each child says a new-year wish when sending their drawing."
+    },
+    {
+      "ar": "عدّوا الزينة والهدايا في الساحة.",
+      "en": "Count the decorations and gifts in the square."
+    }
+  ],
+  "after": [
+    {
+      "ar": "اصنعوا بطاقة تهنئة لشخص يحبه الطفل.",
+      "en": "Make a greeting card for someone the child loves."
+    },
+    {
+      "ar": "اختاروا معاً عملاً لطيفاً تفعله المجموعة هذا الأسبوع.",
+      "en": "Choose one kind act the group will do this week."
+    }
+  ],
+  "activities": [
+    {
+      "skill": "language",
+      "title": {
+        "ar": "بطاقة الأمنيات",
+        "en": "Wish card"
+      },
+      "steps": {
+        "ar": "يكتب الطفل (أو يملي) أمنية واحدة للسنة الجديدة ويزيّن البطاقة.",
+        "en": "The child writes (or dictates) one new-year wish and decorates the card."
+      }
+    },
+    {
+      "skill": "numbers",
+      "title": {
+        "ar": "زيّن الشجرة",
+        "en": "Decorate the tree"
+      },
+      "steps": {
+        "ar": "اطلبوا: ٥ كرات حمراء و٣ زرقاء ونجمة واحدة — كم المجموع؟",
+        "en": "Ask for 5 red baubles, 3 blue and 1 star — how many in total?"
+      }
+    },
+    {
+      "skill": "science",
+      "title": {
+        "ar": "لماذا يتساقط الثلج؟",
+        "en": "Why does it snow?"
+      },
+      "steps": {
+        "ar": "اشرحوا ببساطة كيف تتجمّد قطرات الماء في الغيوم الباردة.",
+        "en": "Explain simply how water drops freeze in cold clouds."
+      }
+    },
+    {
+      "skill": "social",
+      "title": {
+        "ar": "هدية لصديق",
+        "en": "A gift for a friend"
+      },
+      "steps": {
+        "ar": "يرسم كل طفل هدية لصديق ويخبره لماذا اختارها له.",
+        "en": "Each child draws a gift for a friend and says why they chose it."
+      }
+    }
+  ],
+  "questions": [
+    {
+      "ar": "ما أمنيتك للسنة الجديدة؟",
+      "en": "What is your wish for the new year?"
+    },
+    {
+      "ar": "كيف نُسعد شخصاً في العيد؟",
+      "en": "How can we make someone happy on a holiday?"
+    },
+    {
+      "ar": "ماذا يحتاج رجل الثلج كي لا يذوب؟",
+      "en": "What does a snowman need so it doesn’t melt?"
+    }
+  ],
+  "freeDraw": {
+    "ar": "ارسم شيئاً يحتفل معنا في ليلة العيد الثلجية.",
+    "en": "Draw something celebrating with us on the snowy holiday night."
+  },
+  "motif": "snowflake",
+  "suggestedCharacters": [
+    {
+      "art": "snowman",
+      "type": "walker",
+      "name": {
+        "ar": "رجل الثلج",
+        "en": "Snowman"
+      }
+    },
+    {
+      "art": "gift",
+      "type": "hopper",
+      "name": {
+        "ar": "الهدية",
+        "en": "Gift"
+      }
+    },
+    {
+      "art": "christmas-tree",
+      "type": "plant",
+      "name": {
+        "ar": "الشجرة",
+        "en": "Tree"
+      }
+    },
+    {
+      "art": "star",
+      "type": "flyer",
+      "name": {
+        "ar": "النجمة",
+        "en": "Star"
+      }
+    }
+  ],
+  "tips": [
+    {
+      "ar": "استخدموا أقلام تلوين عريضة وغامقة لتحديد الرسمة — هكذا يقصّها التطبيق بدقة أكبر.",
+      "en": "Use thick, dark markers for the outline — the app cuts the drawing out more cleanly."
+    },
+    {
+      "ar": "رسمة واحدة في كل ورقة، ولوّنوها بالكامل بدون فراغات بيضاء كبيرة.",
+      "en": "One drawing per sheet, coloured in fully without big white gaps."
+    },
+    {
+      "ar": "صوّروا الورقة في مكان مضاء ومن الأعلى مباشرة.",
+      "en": "Photograph the sheet in good light, straight from above."
+    }
+  ]
+}

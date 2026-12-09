@@ -1,0 +1,180 @@
+{
+  "_notes": "World guide: categories, ages, teacher guide and printable coloring pages. Edit freely — docs/WORLD_GUIDES_AND_PRINTABLES.md. 'art' ids come from app/src/guides/art.js; 'type' = the character type id in world.json.",
+  "categories": [
+    "nature-animals",
+    "fantasy-adventure"
+  ],
+  "ages": {
+    "min": 3,
+    "max": 7
+  },
+  "duration": {
+    "ar": "١٥–٢٥ دقيقة",
+    "en": "15–25 minutes"
+  },
+  "about": {
+    "ar": "حديقة سحرية ملوّنة بأشجار وأزهار وفطر وفراشات ترفرف. عالم هادئ ولطيف، مثالي للأطفال الأصغر سناً ولأول تجربة مع دودل وورلد.",
+    "en": "A colourful magical garden with trees, flowers, mushrooms and fluttering butterflies. Calm and gentle — perfect for the youngest children and a first Doodle World session."
+  },
+  "goals": [
+    {
+      "ar": "تسمية الألوان الأساسية والثانوية.",
+      "en": "Name primary and secondary colours."
+    },
+    {
+      "ar": "التعرّف على كائنات الحديقة الصغيرة: النحلة، الدعسوقة، الحلزون.",
+      "en": "Meet small garden creatures: bee, ladybug, snail."
+    },
+    {
+      "ar": "معرفة أجزاء النبتة: جذر، ساق، ورقة، زهرة.",
+      "en": "Learn plant parts: root, stem, leaf, flower."
+    },
+    {
+      "ar": "الرفق بالكائنات الحيّة.",
+      "en": "Be gentle with living things."
+    }
+  ],
+  "before": [
+    {
+      "ar": "اقرؤوا أسماء الألوان مع الأطفال واختاروا «لون اليوم».",
+      "en": "Read colour names with the children and pick a “colour of the day”."
+    },
+    {
+      "ar": "اعرضوا صورة حقيقية لنحلة أو دعسوقة وتحدّثوا عنها.",
+      "en": "Show a real photo of a bee or a ladybug and talk about it."
+    }
+  ],
+  "during": [
+    {
+      "ar": "اسألوا عند دخول كل رسمة: ما الألوان التي استخدمتها؟",
+      "en": "As each drawing arrives ask: which colours did you use?"
+    },
+    {
+      "ar": "ابحثوا معاً عن «لون اليوم» في الحديقة وفي الرسومات.",
+      "en": "Hunt for the “colour of the day” in the garden and the drawings."
+    }
+  ],
+  "after": [
+    {
+      "ar": "ازرعوا بذرة حقيقية في كوب وتابعوها كل يوم.",
+      "en": "Plant a real seed in a cup and check on it every day."
+    },
+    {
+      "ar": "يخبر كل طفل صديقه عن أجمل شيء رآه في الحديقة.",
+      "en": "Each child tells a friend the nicest thing they saw in the garden."
+    }
+  ],
+  "activities": [
+    {
+      "skill": "art",
+      "title": {
+        "ar": "صيد الألوان",
+        "en": "Colour hunt"
+      },
+      "steps": {
+        "ar": "نادوا لوناً ويشير الأطفال إلى كل شيء بهذا اللون على الشاشة.",
+        "en": "Call out a colour; children point to everything of that colour on screen."
+      }
+    },
+    {
+      "skill": "numbers",
+      "title": {
+        "ar": "بتلات الزهرة",
+        "en": "Flower petals"
+      },
+      "steps": {
+        "ar": "ارسموا زهرة بخمس بتلات ثم بثلاث ثم بسبع، وعدّوا البتلات بصوت عالٍ.",
+        "en": "Draw a flower with five petals, then three, then seven — count the petals aloud."
+      }
+    },
+    {
+      "skill": "science",
+      "title": {
+        "ar": "من البذرة إلى الزهرة",
+        "en": "Seed to flower"
+      },
+      "steps": {
+        "ar": "رتّبوا أربع صور: بذرة، برعم، نبتة، زهرة — واحكوا القصة.",
+        "en": "Order four pictures: seed, sprout, plant, flower — and tell the story."
+      }
+    },
+    {
+      "skill": "letters",
+      "title": {
+        "ar": "حرف الأسبوع",
+        "en": "Letter of the week"
+      },
+      "steps": {
+        "ar": "ز: زهرة، ن: نحلة، ف: فطر. ليكتب الطفل الحرف بلون زهرته.",
+        "en": "F: flower, B: bee, S: snail. The child writes the letter in their flower’s colour."
+      }
+    }
+  ],
+  "questions": [
+    {
+      "ar": "ماذا تحتاج الزهرة لتكبر؟",
+      "en": "What does a flower need to grow?"
+    },
+    {
+      "ar": "لماذا تزور النحلة الأزهار؟",
+      "en": "Why do bees visit flowers?"
+    },
+    {
+      "ar": "ما أكثر لون تحبه في الحديقة؟",
+      "en": "Which colour do you like best in the garden?"
+    }
+  ],
+  "freeDraw": {
+    "ar": "ارسم زهرة سحرية أو حشرة صغيرة تعيش في الحديقة.",
+    "en": "Draw a magic flower or a little bug that lives in the garden."
+  },
+  "motif": "flower",
+  "suggestedCharacters": [
+    {
+      "art": "bee",
+      "type": "flyer",
+      "name": {
+        "ar": "النحلة",
+        "en": "Bee"
+      }
+    },
+    {
+      "art": "ladybug",
+      "type": "walker",
+      "name": {
+        "ar": "الدعسوقة",
+        "en": "Ladybug"
+      }
+    },
+    {
+      "art": "snail",
+      "type": "walker",
+      "name": {
+        "ar": "الحلزون",
+        "en": "Snail"
+      }
+    },
+    {
+      "art": "mushroom",
+      "type": "plant",
+      "name": {
+        "ar": "الفطر",
+        "en": "Mushroom"
+      }
+    }
+  ],
+  "tips": [
+    {
+      "ar": "استخدموا أقلام تلوين عريضة وغامقة لتحديد الرسمة — هكذا يقصّها التطبيق بدقة أكبر.",
+      "en": "Use thick, dark markers for the outline — the app cuts the drawing out more cleanly."
+    },
+    {
+      "ar": "رسمة واحدة في كل ورقة، ولوّنوها بالكامل بدون فراغات بيضاء كبيرة.",
+      "en": "One drawing per sheet, coloured in fully without big white gaps."
+    },
+    {
+      "ar": "صوّروا الورقة في مكان مضاء ومن الأعلى مباشرة.",
+      "en": "Photograph the sheet in good light, straight from above."
+    }
+  ]
+}

@@ -1,0 +1,179 @@
+{
+  "_notes": "World guide: categories, ages, teacher guide and printable coloring pages. Edit freely — docs/WORLD_GUIDES_AND_PRINTABLES.md. 'art' ids come from app/src/guides/art.js; 'type' = the character type id in world.json.",
+  "categories": [
+    "fantasy-adventure"
+  ],
+  "ages": {
+    "min": 4,
+    "max": 10
+  },
+  "duration": {
+    "ar": "٢٥–٣٥ دقيقة",
+    "en": "25–35 minutes"
+  },
+  "about": {
+    "ar": "مغامرة فضائية ملوّنة بين النجوم والكواكب والسُّدم والكويكبات. الشخصيات تطفو وتدور حول الكواكب، وفيه قصة «رحلة إلى القمر».",
+    "en": "A colourful space adventure among stars, planets, nebulae and asteroids. Characters float and orbit — with the “Trip to the Moon” story."
+  },
+  "goals": [
+    {
+      "ar": "معرفة الشمس والقمر والكواكب بشكل مبسّط.",
+      "en": "Learn simple facts about the Sun, Moon and planets."
+    },
+    {
+      "ar": "العدّ التنازلي والتصاعدي.",
+      "en": "Count down and count up."
+    },
+    {
+      "ar": "التخيّل والتصميم: كوكب من اختراعي.",
+      "en": "Imagine and design: a planet of my own."
+    },
+    {
+      "ar": "التعاون في الفريق.",
+      "en": "Cooperate as a team."
+    }
+  ],
+  "before": [
+    {
+      "ar": "اسألوا: ماذا نرى في السماء ليلاً؟ وماذا نرى نهاراً؟",
+      "en": "Ask: what do we see in the sky at night? And during the day?"
+    },
+    {
+      "ar": "تدرّبوا على العدّ التنازلي من ١٠ إلى ٠ قبل «الإطلاق».",
+      "en": "Practise counting down from 10 to 0 before “launch”."
+    }
+  ],
+  "during": [
+    {
+      "ar": "قبل إرسال كل رسمة يعدّ الجميع: ٣… ٢… ١… انطلق!",
+      "en": "Before each drawing is sent everyone counts: 3… 2… 1… lift off!"
+    },
+    {
+      "ar": "اسألوا: هل شخصيتك رائد فضاء، صاروخ، أم كوكب؟",
+      "en": "Ask: is your character an astronaut, a rocket or a planet?"
+    }
+  ],
+  "after": [
+    {
+      "ar": "شغّلوا قصة «رحلة إلى القمر» وناقشوا: لماذا بقي الأصدقاء معاً؟",
+      "en": "Play “Trip to the Moon” and ask: why did the friends stick together?"
+    },
+    {
+      "ar": "ليصمم كل طفل علماً يحمل اسمه ليضعه على القمر.",
+      "en": "Each child designs a flag with their name to plant on the Moon."
+    }
+  ],
+  "activities": [
+    {
+      "skill": "numbers",
+      "title": {
+        "ar": "العدّ التنازلي",
+        "en": "Countdown"
+      },
+      "steps": {
+        "ar": "اكتبوا الأرقام من ١٠ إلى ٠ على صاروخ ورقي، والأطفال يلصقون نجمة على كل رقم أثناء العدّ.",
+        "en": "Write 10 to 0 on a paper rocket; children stick a star on each number as you count."
+      }
+    },
+    {
+      "skill": "science",
+      "title": {
+        "ar": "ترتيب الكواكب",
+        "en": "Planet order"
+      },
+      "steps": {
+        "ar": "غنّوا أسماء الكواكب بالترتيب، وقارنوا: الأكبر والأصغر، الأقرب للشمس والأبعد.",
+        "en": "Sing the planets in order and compare: biggest and smallest, nearest and farthest from the Sun."
+      }
+    },
+    {
+      "skill": "letters",
+      "title": {
+        "ar": "حروف السماء",
+        "en": "Sky letters"
+      },
+      "steps": {
+        "ar": "ق: قمر، ش: شمس، ن: نجمة، ك: كوكب. ارسموا الحرف داخل نجمة.",
+        "en": "M: moon, S: sun/star, P: planet. Write each letter inside a star."
+      }
+    },
+    {
+      "skill": "art",
+      "title": {
+        "ar": "كوكبي الخاص",
+        "en": "My own planet"
+      },
+      "steps": {
+        "ar": "يصمّم كل طفل كوكباً جديداً ويعطيه اسماً ولوناً وسكّاناً.",
+        "en": "Each child invents a new planet with a name, colours and inhabitants."
+      }
+    }
+  ],
+  "questions": [
+    {
+      "ar": "لماذا يطفو رائد الفضاء؟",
+      "en": "Why does an astronaut float?"
+    },
+    {
+      "ar": "ماذا تأخذ معك في رحلة إلى القمر؟",
+      "en": "What would you take on a trip to the Moon?"
+    },
+    {
+      "ar": "لو اكتشفت كوكباً، ماذا تسمّيه؟",
+      "en": "If you found a planet, what would you name it?"
+    }
+  ],
+  "freeDraw": {
+    "ar": "ارسم رائد فضاء، صاروخاً، أو مخلوقاً من كوكب آخر.",
+    "en": "Draw an astronaut, a rocket or a creature from another planet."
+  },
+  "motif": "star",
+  "suggestedCharacters": [
+    {
+      "art": "rocket",
+      "type": "rocket",
+      "name": {
+        "ar": "الصاروخ",
+        "en": "Rocket"
+      }
+    },
+    {
+      "art": "astronaut",
+      "type": "floater",
+      "name": {
+        "ar": "رائد الفضاء",
+        "en": "Astronaut"
+      }
+    },
+    {
+      "art": "alien",
+      "type": "floater",
+      "name": {
+        "ar": "الكائن الفضائي",
+        "en": "Alien"
+      }
+    },
+    {
+      "art": "planet",
+      "type": "planet",
+      "name": {
+        "ar": "الكوكب",
+        "en": "Planet"
+      }
+    }
+  ],
+  "tips": [
+    {
+      "ar": "استخدموا أقلام تلوين عريضة وغامقة لتحديد الرسمة — هكذا يقصّها التطبيق بدقة أكبر.",
+      "en": "Use thick, dark markers for the outline — the app cuts the drawing out more cleanly."
+    },
+    {
+      "ar": "رسمة واحدة في كل ورقة، ولوّنوها بالكامل بدون فراغات بيضاء كبيرة.",
+      "en": "One drawing per sheet, coloured in fully without big white gaps."
+    },
+    {
+      "ar": "صوّروا الورقة في مكان مضاء ومن الأعلى مباشرة.",
+      "en": "Photograph the sheet in good light, straight from above."
+    }
+  ]
+}

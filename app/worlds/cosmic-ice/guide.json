@@ -1,0 +1,179 @@
+{
+  "_notes": "World guide: categories, ages, teacher guide and printable coloring pages. Edit freely — docs/WORLD_GUIDES_AND_PRINTABLES.md. 'art' ids come from app/src/guides/art.js; 'type' = the character type id in world.json.",
+  "categories": [
+    "fantasy-adventure"
+  ],
+  "ages": {
+    "min": 5,
+    "max": 10
+  },
+  "duration": {
+    "ar": "٢٠–٣٠ دقيقة",
+    "en": "20–30 minutes"
+  },
+  "about": {
+    "ar": "كوكب جليدي بنفسجي تحت مجرّة مرسومة، بقمم حادّة ونيازك عائمة وكواكب عملاقة في السماء. رسومات الأطفال تتجوّل على السهل المتجمّد.",
+    "en": "A purple ice planet under a painted galaxy, with jagged peaks, floating meteors and giant planets overhead. Children’s drawings roam the frozen plain."
+  },
+  "goals": [
+    {
+      "ar": "المقارنة بين البارد والحار.",
+      "en": "Compare cold and hot."
+    },
+    {
+      "ar": "حالات الماء: جليد، ماء، بخار.",
+      "en": "States of water: ice, water, steam."
+    },
+    {
+      "ar": "استخدام الصفات في الوصف: لامع، زلق، بارد.",
+      "en": "Use describing words: shiny, slippery, cold."
+    },
+    {
+      "ar": "التماثل في الأشكال (ندفة الثلج).",
+      "en": "Symmetry in shapes (the snowflake)."
+    }
+  ],
+  "before": [
+    {
+      "ar": "أحضروا مكعّب ثلج ودعوا الأطفال يلمسونه ويصفونه.",
+      "en": "Bring an ice cube; let children touch it and describe it."
+    },
+    {
+      "ar": "اسألوا: كيف سيكون شكل الحياة على كوكب متجمّد؟",
+      "en": "Ask: what would life look like on a frozen planet?"
+    }
+  ],
+  "during": [
+    {
+      "ar": "اطلبوا وصف الشخصية بثلاث صفات قبل إرسالها.",
+      "en": "Ask for three describing words before each character is sent."
+    },
+    {
+      "ar": "لاحظوا معاً: من ينزلق ومن يقفز ومن يطير؟",
+      "en": "Notice together: who slides, who hops, who flies?"
+    }
+  ],
+  "after": [
+    {
+      "ar": "راقبوا مكعّب الثلج: كم دقيقة احتاج ليذوب؟",
+      "en": "Check the ice cube: how many minutes did it take to melt?"
+    },
+    {
+      "ar": "اصنعوا ندفة ثلج ورقية بطيّ الورقة وقصّها.",
+      "en": "Make a paper snowflake by folding and cutting."
+    }
+  ],
+  "activities": [
+    {
+      "skill": "science",
+      "title": {
+        "ar": "سباق الذوبان",
+        "en": "Melting race"
+      },
+      "steps": {
+        "ar": "ضعوا مكعّبات ثلج في أماكن مختلفة (شمس، ظل، ماء دافئ) وتوقّعوا أيّها يذوب أولاً.",
+        "en": "Place ice cubes in different spots (sun, shade, warm water) and predict which melts first."
+      }
+    },
+    {
+      "skill": "numbers",
+      "title": {
+        "ar": "من الأكبر؟",
+        "en": "Which is bigger?"
+      },
+      "steps": {
+        "ar": "رتّبوا الكواكب الظاهرة في السماء من الأصغر إلى الأكبر.",
+        "en": "Order the planets in the sky from smallest to biggest."
+      }
+    },
+    {
+      "skill": "language",
+      "title": {
+        "ar": "صفات جليدية",
+        "en": "Icy words"
+      },
+      "steps": {
+        "ar": "اجمعوا كلمات تصف الجليد واكتبوها حول رسمة ندفة ثلج.",
+        "en": "Collect words that describe ice and write them around a snowflake drawing."
+      }
+    },
+    {
+      "skill": "art",
+      "title": {
+        "ar": "ندفة متماثلة",
+        "en": "Symmetric snowflake"
+      },
+      "steps": {
+        "ar": "ارسموا نصف ندفة ثلج وليكمل الطفل النصف الآخر بشكل متطابق.",
+        "en": "Draw half a snowflake; the child completes the matching half."
+      }
+    }
+  ],
+  "questions": [
+    {
+      "ar": "ماذا يحدث للجليد عندما يسخن؟",
+      "en": "What happens to ice when it warms up?"
+    },
+    {
+      "ar": "كيف يحمي البطريق نفسه من البرد؟",
+      "en": "How does a penguin keep warm?"
+    },
+    {
+      "ar": "ماذا تلبس لو زرت هذا الكوكب؟",
+      "en": "What would you wear to visit this planet?"
+    }
+  ],
+  "freeDraw": {
+    "ar": "ارسم مخلوقاً يعيش على الكوكب الجليدي.",
+    "en": "Draw a creature that lives on the ice planet."
+  },
+  "motif": "snowflake",
+  "suggestedCharacters": [
+    {
+      "art": "penguin",
+      "type": "walker",
+      "name": {
+        "ar": "البطريق",
+        "en": "Penguin"
+      }
+    },
+    {
+      "art": "ufo",
+      "type": "flyer",
+      "name": {
+        "ar": "الصحن الطائر",
+        "en": "UFO"
+      }
+    },
+    {
+      "art": "alien",
+      "type": "hopper",
+      "name": {
+        "ar": "الكائن الفضائي",
+        "en": "Alien"
+      }
+    },
+    {
+      "art": "snowflake",
+      "type": "plant",
+      "name": {
+        "ar": "ندفة الثلج",
+        "en": "Snowflake"
+      }
+    }
+  ],
+  "tips": [
+    {
+      "ar": "استخدموا أقلام تلوين عريضة وغامقة لتحديد الرسمة — هكذا يقصّها التطبيق بدقة أكبر.",
+      "en": "Use thick, dark markers for the outline — the app cuts the drawing out more cleanly."
+    },
+    {
+      "ar": "رسمة واحدة في كل ورقة، ولوّنوها بالكامل بدون فراغات بيضاء كبيرة.",
+      "en": "One drawing per sheet, coloured in fully without big white gaps."
+    },
+    {
+      "ar": "صوّروا الورقة في مكان مضاء ومن الأعلى مباشرة.",
+      "en": "Photograph the sheet in good light, straight from above."
+    }
+  ]
+}

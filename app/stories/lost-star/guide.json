@@ -1,0 +1,100 @@
+{
+  "_notes": "Story guide shown on each world page (summary, ages, values, roles to draw as coloring sheets). Does not change how the story plays — story.json does that.",
+  "ages": {
+    "min": 3,
+    "max": 7
+  },
+  "summary": {
+    "ar": "في وادٍ سحري تسقط نجمة صغيرة من السماء وينطفئ نورها. البطل وصديقه يسألان الحكيم، فيعرفان أن النجمة تعود إلى السماء عندما يضحك كل الأصدقاء معاً. يخطف المشاغب النجمة مازحاً ثم يعتذر وينضم إليهم، فيضحك الجميع وتعود النجمة لتضيء السماء.",
+    "en": "In a magic valley a little star falls from the sky and its light goes out. The hero and a friend ask the wise one and learn the star returns when all the friends laugh together. The trickster snatches the star as a joke, then says sorry and joins in — everyone laughs and the star lights up the sky again."
+  },
+  "values": [
+    {
+      "ar": "الصداقة",
+      "en": "Friendship"
+    },
+    {
+      "ar": "العمل الجماعي",
+      "en": "Teamwork"
+    },
+    {
+      "ar": "المسامحة",
+      "en": "Forgiveness"
+    },
+    {
+      "ar": "الفرح المشترك",
+      "en": "Shared joy"
+    }
+  ],
+  "questions": [
+    {
+      "ar": "لماذا انطفأ نور النجمة؟",
+      "en": "Why did the star’s light go out?"
+    },
+    {
+      "ar": "هل كان المشاغب شريراً؟ لماذا سامحه الأصدقاء؟",
+      "en": "Was the trickster bad? Why did the friends forgive him?"
+    },
+    {
+      "ar": "ما الذي يجعلك تضحك مع أصدقائك؟",
+      "en": "What makes you laugh with your friends?"
+    }
+  ],
+  "drawRoles": [
+    {
+      "id": "hero",
+      "title": {
+        "ar": "البطل",
+        "en": "The hero"
+      },
+      "prompt": {
+        "ar": "ارسم البطل الذي سيعيد النجمة إلى السماء.",
+        "en": "Draw the hero who will bring the star home."
+      }
+    },
+    {
+      "id": "friend",
+      "title": {
+        "ar": "الصديق",
+        "en": "The friend"
+      },
+      "prompt": {
+        "ar": "ارسم الصديق الذي يساعد البطل.",
+        "en": "Draw the friend who helps the hero."
+      }
+    },
+    {
+      "id": "guide",
+      "title": {
+        "ar": "الحكيم",
+        "en": "The wise one"
+      },
+      "prompt": {
+        "ar": "ارسم الحكيم الذي يعرف السرّ.",
+        "en": "Draw the wise one who knows the secret."
+      }
+    },
+    {
+      "id": "trickster",
+      "title": {
+        "ar": "المشاغب",
+        "en": "The trickster"
+      },
+      "prompt": {
+        "ar": "ارسم المشاغب المرح الذي يحب المزاح.",
+        "en": "Draw the playful trickster who loves jokes."
+      }
+    },
+    {
+      "id": "helpers",
+      "title": {
+        "ar": "المساعدون",
+        "en": "The helpers"
+      },
+      "prompt": {
+        "ar": "ارسم صديقاً يضحك مع الجميع.",
+        "en": "Draw a friend who laughs with everyone."
+      }
+    }
+  ]
+}

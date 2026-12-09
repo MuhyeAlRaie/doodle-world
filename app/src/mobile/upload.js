@@ -156,7 +156,7 @@ function header() {
   }, lang === 'ar' ? 'العربية' : 'English'));
   return el('header', { class: 'm-header' },
     el('div', { class: 'm-brand' },
-      el('img', { src: 'assets/branding/logo.svg', alt: '', class: 'm-logo', onerror: (e) => e.target.remove() }),
+      el('img', { src: 'assets/branding/logo-wordmark.webp', alt: 'Doodle World', class: 'm-logo', onerror: (e) => e.target.remove() }),
       el('div', {},
         el('h1', {}, t('mobile.pageTitle')),
         state.manifest ? el('p', { class: 'm-world' }, t('mobile.toWorld', { world: bi(state.manifest.name) })) : null,

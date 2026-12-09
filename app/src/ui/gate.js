@@ -12,8 +12,8 @@ function shell(...children) {
   return el('div', { class: 'gate-screen' },
     el('div', { class: 'gate-card' },
       el('div', { class: 'gate-brand' },
-        el('img', { src: cfg.branding.logo.header, alt: '', class: 'brand-logo', onerror: (e) => e.target.remove() }),
-        el('h1', { class: 'brand-name' }, bi(cfg.branding.businessName))
+        el('img', { src: cfg.branding.logo.header, alt: '', class: cfg.branding.logo.isWordmark ? 'brand-logo brand-wordmark' : 'brand-logo', onerror: (e) => e.target.remove() }),
+        el('h1', { class: cfg.branding.logo.isWordmark ? 'brand-name sr-only' : 'brand-name' }, bi(cfg.branding.businessName))
       ),
       ...children,
       langs.length > 1

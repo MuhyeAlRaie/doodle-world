@@ -1,0 +1,182 @@
+{
+  "_notes": "World guide: categories, ages, teacher guide and printable coloring pages. Edit freely — docs/WORLD_GUIDES_AND_PRINTABLES.md. 'art' ids come from app/src/guides/art.js; 'type' = the character type id in world.json.",
+  "categories": [
+    "occasions"
+  ],
+  "occasions": [
+    "birthday"
+  ],
+  "ages": {
+    "min": 3,
+    "max": 10
+  },
+  "duration": {
+    "ar": "٢٠–٣٠ دقيقة",
+    "en": "20–30 minutes"
+  },
+  "about": {
+    "ar": "حديقة احتفال ملوّنة فيها كعكة بشموع مضيئة، ولافتة «عيد ميلاد سعيد»، وبالونات وهدايا وقصاصات ملوّنة — مع قصة «مفاجأة عيد الميلاد» التي يكون بطلها صاحب العيد.",
+    "en": "A colourful party garden with a candle-lit cake, a HAPPY BIRTHDAY banner, balloons, gifts and confetti — with “The Birthday Surprise” story starring the birthday child."
+  },
+  "goals": [
+    {
+      "ar": "الاحتفال بصديق وإشعاره بأنه مميّز.",
+      "en": "Celebrate a friend and make them feel special."
+    },
+    {
+      "ar": "العدّ حتى عمر صاحب العيد.",
+      "en": "Count up to the birthday child’s age."
+    },
+    {
+      "ar": "التعبير عن المشاعر والشكر.",
+      "en": "Express feelings and gratitude."
+    },
+    {
+      "ar": "آداب الحفلة: المشاركة وانتظار الدور.",
+      "en": "Party manners: sharing and taking turns."
+    }
+  ],
+  "before": [
+    {
+      "ar": "اعرفوا اسم صاحب العيد وعمره لإدخالهما في القصة.",
+      "en": "Find out the birthday child’s name and age for the story."
+    },
+    {
+      "ar": "وزّعوا أوراق التلوين: يرسم الضيوف هدايا وبالونات.",
+      "en": "Hand out the sheets: guests draw gifts and balloons."
+    }
+  ],
+  "during": [
+    {
+      "ar": "ليرسم صاحب العيد نفسه أولاً ويختار دور «صاحب العيد».",
+      "en": "Let the birthday child draw themselves first and pick the “birthday star” role."
+    },
+    {
+      "ar": "يقول كل ضيف جملة لطيفة لصاحب العيد عند إرسال رسمته.",
+      "en": "Each guest says something kind to the birthday child when sending."
+    }
+  ],
+  "after": [
+    {
+      "ar": "شغّلوا القصة وغنّوا أغنية عيد الميلاد معاً.",
+      "en": "Play the story and sing happy birthday together."
+    },
+    {
+      "ar": "اطبعوا لقطة شاشة أو صورة جماعية كذكرى للحفلة.",
+      "en": "Take a screenshot or group photo as a party keepsake."
+    }
+  ],
+  "activities": [
+    {
+      "skill": "numbers",
+      "title": {
+        "ar": "شموع العمر",
+        "en": "Age candles"
+      },
+      "steps": {
+        "ar": "ارسموا شموعاً بعدد عمر صاحب العيد وعدّوها معاً؛ من الأكبر عمراً ومن الأصغر في المجموعة؟",
+        "en": "Draw as many candles as the birthday child’s age and count them; who is older or younger in the group?"
+      }
+    },
+    {
+      "skill": "letters",
+      "title": {
+        "ar": "حروف اسمي",
+        "en": "Letters of my name"
+      },
+      "steps": {
+        "ar": "اكتبوا اسم صاحب العيد بحروف كبيرة وليلوّن كل ضيف حرفاً.",
+        "en": "Write the birthday child’s name in big letters; each guest colours one letter."
+      }
+    },
+    {
+      "skill": "social",
+      "title": {
+        "ar": "دائرة المديح",
+        "en": "Compliment circle"
+      },
+      "steps": {
+        "ar": "يجلس الأطفال في دائرة ويقول كل واحد صفة جميلة في صاحب العيد.",
+        "en": "Children sit in a circle and each says one nice thing about the birthday child."
+      }
+    },
+    {
+      "skill": "art",
+      "title": {
+        "ar": "بطاقة المعايدة",
+        "en": "Birthday card"
+      },
+      "steps": {
+        "ar": "يصمّم الأطفال بطاقة جماعية فيها رسوماتهم وتواقيعهم.",
+        "en": "Children design a group card with their drawings and signatures."
+      }
+    }
+  ],
+  "questions": [
+    {
+      "ar": "كم عمر صاحب العيد؟ وكم ستصبح السنة القادمة؟",
+      "en": "How old is the birthday child? How old next year?"
+    },
+    {
+      "ar": "ما أجمل هدية لا تُشترى بالمال؟",
+      "en": "What is the best gift money can’t buy?"
+    },
+    {
+      "ar": "كيف نشكر من يحتفل بنا؟",
+      "en": "How do we thank people who celebrate us?"
+    }
+  ],
+  "freeDraw": {
+    "ar": "ارسم هدية أو ضيفاً مميّزاً لحفلة عيد الميلاد.",
+    "en": "Draw a gift or a special guest for the birthday party."
+  },
+  "motif": "balloon",
+  "suggestedCharacters": [
+    {
+      "art": "cake",
+      "type": "plant",
+      "name": {
+        "ar": "الكعكة",
+        "en": "Cake"
+      }
+    },
+    {
+      "art": "balloon",
+      "type": "flyer",
+      "name": {
+        "ar": "البالون",
+        "en": "Balloon"
+      }
+    },
+    {
+      "art": "gift",
+      "type": "hopper",
+      "name": {
+        "ar": "الهدية",
+        "en": "Gift"
+      }
+    },
+    {
+      "art": "cupcake",
+      "type": "walker",
+      "name": {
+        "ar": "الكب كيك",
+        "en": "Cupcake"
+      }
+    }
+  ],
+  "tips": [
+    {
+      "ar": "استخدموا أقلام تلوين عريضة وغامقة لتحديد الرسمة — هكذا يقصّها التطبيق بدقة أكبر.",
+      "en": "Use thick, dark markers for the outline — the app cuts the drawing out more cleanly."
+    },
+    {
+      "ar": "رسمة واحدة في كل ورقة، ولوّنوها بالكامل بدون فراغات بيضاء كبيرة.",
+      "en": "One drawing per sheet, coloured in fully without big white gaps."
+    },
+    {
+      "ar": "صوّروا الورقة في مكان مضاء ومن الأعلى مباشرة.",
+      "en": "Photograph the sheet in good light, straight from above."
+    }
+  ]
+}

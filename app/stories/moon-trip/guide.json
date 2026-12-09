@@ -1,0 +1,96 @@
+{
+  "_notes": "Story guide shown on each world page (summary, ages, values, roles to draw as coloring sheets). Does not change how the story plays — story.json does that.",
+  "ages": {
+    "min": 4,
+    "max": 9
+  },
+  "summary": {
+    "ar": "على كوكب صغير ملوّن يحلم الأصدقاء بزيارة القمر. يبني البطل وصديقه صاروخاً، ويوصيهم الحكيم أن يبقوا معاً. يعدّ الجميع ٣… ٢… ١… وينطلقون بين النجوم حتى يهبطوا على القمر، يقفزون بخفّة، ويرفع البطل علماً عليه أسماء كل الأبطال.",
+    "en": "On a tiny colourful planet the friends dream of visiting the Moon. The hero and a friend build a rocket and the wise one tells them to stay together. Everyone counts 3… 2… 1… and they fly past the stars, land on the Moon, bounce lightly and raise a flag with every hero’s name."
+  },
+  "values": [
+    {
+      "ar": "التعاون",
+      "en": "Cooperation"
+    },
+    {
+      "ar": "الفضول وحب الاكتشاف",
+      "en": "Curiosity"
+    },
+    {
+      "ar": "الإصرار على تحقيق الحلم",
+      "en": "Following your dream"
+    }
+  ],
+  "questions": [
+    {
+      "ar": "لماذا قال الحكيم: ابقوا معاً؟",
+      "en": "Why did the wise one say “stay together”?"
+    },
+    {
+      "ar": "كيف يكون القفز على القمر؟",
+      "en": "What is jumping on the Moon like?"
+    },
+    {
+      "ar": "ما الحلم الذي تريد تحقيقه؟",
+      "en": "What dream would you like to reach?"
+    }
+  ],
+  "drawRoles": [
+    {
+      "id": "hero",
+      "title": {
+        "ar": "البطل",
+        "en": "The hero"
+      },
+      "prompt": {
+        "ar": "ارسم البطل الذي يقود الصاروخ.",
+        "en": "Draw the hero who flies the rocket."
+      }
+    },
+    {
+      "id": "friend",
+      "title": {
+        "ar": "الصديق",
+        "en": "The friend"
+      },
+      "prompt": {
+        "ar": "ارسم الصديق الذي يبني الصاروخ.",
+        "en": "Draw the friend who builds the rocket."
+      }
+    },
+    {
+      "id": "guide",
+      "title": {
+        "ar": "الحكيم",
+        "en": "The wise one"
+      },
+      "prompt": {
+        "ar": "ارسم الحكيم الذي يعطي النصيحة.",
+        "en": "Draw the wise one who gives advice."
+      }
+    },
+    {
+      "id": "trickster",
+      "title": {
+        "ar": "المشاغب",
+        "en": "The trickster"
+      },
+      "prompt": {
+        "ar": "ارسم المشاغب الذي يركب ذيل المذنّب.",
+        "en": "Draw the trickster riding a comet’s tail."
+      }
+    },
+    {
+      "id": "helpers",
+      "title": {
+        "ar": "المساعدون",
+        "en": "The helpers"
+      },
+      "prompt": {
+        "ar": "ارسم رائد فضاء يسافر مع الفريق.",
+        "en": "Draw an astronaut who travels with the team."
+      }
+    }
+  ]
+}

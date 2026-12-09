@@ -1,0 +1,214 @@
+{
+  "_notes": "World categories shown as filters on the dashboard. A world joins categories in worlds/<id>/guide.json → \"categories\" (and optional \"occasions\"). A category with no world yet shows as 'coming soon'. Order here = order on screen. Docs: docs/WORLD_GUIDES_AND_PRINTABLES.md",
+  "skills": {
+    "letters": {
+      "ar": "الحروف والكلمات",
+      "en": "Letters & words"
+    },
+    "numbers": {
+      "ar": "الأرقام والعدّ",
+      "en": "Numbers & counting"
+    },
+    "language": {
+      "ar": "اللغة والتعبير",
+      "en": "Language & expression"
+    },
+    "science": {
+      "ar": "العلوم والاكتشاف",
+      "en": "Science & discovery"
+    },
+    "art": {
+      "ar": "الفن والألوان",
+      "en": "Art & colours"
+    },
+    "motor": {
+      "ar": "الحركة",
+      "en": "Movement"
+    },
+    "social": {
+      "ar": "المهارات الاجتماعية",
+      "en": "Social skills"
+    },
+    "values": {
+      "ar": "القيم والسلوك",
+      "en": "Values"
+    }
+  },
+  "categories": [
+    {
+      "id": "letters-words",
+      "icon": "🔤",
+      "color": "#5B5FE9",
+      "name": {
+        "ar": "الحروف والكلمات",
+        "en": "Letters & Words"
+      },
+      "description": {
+        "ar": "عوالم تساعد الطفل على التعرّف على الحروف وبناء أول كلماته.",
+        "en": "Worlds that help children meet letters and build their first words."
+      }
+    },
+    {
+      "id": "numbers-math",
+      "icon": "🔢",
+      "color": "#2EC4B6",
+      "name": {
+        "ar": "الأرقام والرياضيات",
+        "en": "Numbers & Math"
+      },
+      "description": {
+        "ar": "عدّ وأشكال وأنماط ومقارنات من خلال اللعب.",
+        "en": "Counting, shapes, patterns and comparing — through play."
+      }
+    },
+    {
+      "id": "nature-animals",
+      "icon": "🌿",
+      "color": "#2FA96C",
+      "name": {
+        "ar": "الطبيعة والحيوانات",
+        "en": "Nature & Animals"
+      },
+      "description": {
+        "ar": "غابات وحدائق وبحار مليئة بالكائنات الحيّة.",
+        "en": "Forests, gardens and seas full of living creatures."
+      }
+    },
+    {
+      "id": "fantasy-adventure",
+      "icon": "🚀",
+      "color": "#8B5CF6",
+      "name": {
+        "ar": "الخيال والمغامرة",
+        "en": "Fantasy & Adventure"
+      },
+      "description": {
+        "ar": "فضاء وكواكب وغابات مسحورة وأراضٍ من الحلوى.",
+        "en": "Space, planets, enchanted forests and candy lands."
+      }
+    },
+    {
+      "id": "sports-play",
+      "icon": "⚽",
+      "color": "#F97316",
+      "name": {
+        "ar": "الرياضة واللعب",
+        "en": "Sports & Play"
+      },
+      "description": {
+        "ar": "ملاعب وسباقات وألعاب جماعية.",
+        "en": "Playgrounds, races and team games."
+      }
+    },
+    {
+      "id": "holidays",
+      "icon": "🎊",
+      "color": "#E9A23B",
+      "name": {
+        "ar": "الأعياد",
+        "en": "Holidays"
+      },
+      "description": {
+        "ar": "احتفالات الأعياد وتقاليدها.",
+        "en": "Holiday celebrations and traditions."
+      },
+      "occasions": [
+        {
+          "id": "eid-al-fitr",
+          "icon": "🌙",
+          "name": {
+            "ar": "عيد الفطر",
+            "en": "Eid al-Fitr"
+          }
+        },
+        {
+          "id": "eid-al-adha",
+          "icon": "🐑",
+          "name": {
+            "ar": "عيد الأضحى",
+            "en": "Eid al-Adha"
+          }
+        },
+        {
+          "id": "christmas",
+          "icon": "🎄",
+          "name": {
+            "ar": "عيد الميلاد المجيد",
+            "en": "Christmas"
+          }
+        },
+        {
+          "id": "new-year",
+          "icon": "🎆",
+          "name": {
+            "ar": "رأس السنة",
+            "en": "New Year"
+          }
+        },
+        {
+          "id": "independence-day",
+          "icon": "🇯🇴",
+          "name": {
+            "ar": "عيد الاستقلال",
+            "en": "Independence Day"
+          }
+        }
+      ]
+    },
+    {
+      "id": "occasions",
+      "icon": "🎉",
+      "color": "#FF6B6B",
+      "name": {
+        "ar": "المناسبات",
+        "en": "Special Occasions"
+      },
+      "description": {
+        "ar": "أيام مميّزة نحتفل بها معاً.",
+        "en": "Special days we celebrate together."
+      },
+      "occasions": [
+        {
+          "id": "ramadan",
+          "icon": "🏮",
+          "name": {
+            "ar": "رمضان",
+            "en": "Ramadan"
+          }
+        },
+        {
+          "id": "birthday",
+          "icon": "🎂",
+          "name": {
+            "ar": "عيد ميلاد",
+            "en": "Birthday"
+          }
+        },
+        {
+          "id": "mothers-day",
+          "icon": "💐",
+          "name": {
+            "ar": "عيد الأم",
+            "en": "Mother's Day"
+          }
+        },
+        {
+          "id": "back-to-school",
+          "icon": "🎒",
+          "name": {
+            "ar": "العودة إلى المدرسة",
+            "en": "Back to School"
+          }
+        },
+        {
+          "id": "graduation",
+          "icon": "🎓",
+          "name": {
+            "ar": "التخرّج",
+            "en": "Graduation"
+          }
+        }
+      ]
+    }
+  ]
+}

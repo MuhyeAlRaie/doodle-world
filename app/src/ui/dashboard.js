@@ -14,8 +14,13 @@ import { loadWorldManifest, worldPreviewUrl } from '../world/worldLoader.js';
 import { session } from '../core/session.js';
 import { readinessState, repairOfflineFiles } from '../pwa/readiness.js';
 import { el, icon, statusChip, openModal, toast } from './components.js';
+import { loadCategories, loadWorldGuide, categoryById } from '../guides/guides.js';
+import { matchesFilter, countByCategory } from '../guides/guideFormat.js';
+import { agesLabel } from './worldPage.js';
 
 let worldCache = null;
+/** Dashboard filter (kept while the operator opens a world page and comes back). */
+const filter = { category: 'all', occasion: null, age: null };
 
 async function fetchWorlds() {
   if (worldCache) return worldCache;
@@ -35,7 +40,7 @@ async function fetchWorlds() {
 }
 
 export function renderDashboard(app, opts) {
-  const { onStartSession, settings, onSettingsChanged, onSignOut = null, license = null } = opts;
+  const { onStartSession, onOpenWorld = null, settings, onSettingsChanged, onSignOut = null, license = null } = opts;
   const cfg = getConfig();
   const plan = cfg.license?.plan || 'standard';
   const offs = [
@@ -54,9 +59,9 @@ export function renderDashboard(app, opts) {
 
   // — Header —
   const brand = el('div', { class: 'brand' },
-    el('img', { src: cfg.branding.logo.header, alt: '', class: 'brand-logo', onerror: (e) => e.target.remove() }),
+    el('img', { src: cfg.branding.logo.header, alt: '', class: cfg.branding.logo.isWordmark ? 'brand-logo brand-wordmark' : 'brand-logo', onerror: (e) => e.target.remove() }),
     el('div', {},
-      el('h1', { class: 'brand-name' }, bi(cfg.branding.businessName)),
+      el('h1', { class: cfg.branding.logo.isWordmark ? 'brand-name sr-only' : 'brand-name' }, bi(cfg.branding.businessName)),
       el('div', { class: 'brand-sub' }, cfg.product.poweredByVisible ? t('common.poweredBy') : '')
     )
   );
@@ -127,8 +132,10 @@ export function renderDashboard(app, opts) {
 
   // — World cards —
   const grid = el('div', { class: 'world-grid', id: 'world-grid' });
+  const filterBar = el('div', { class: 'filter-bar', role: 'group', 'aria-label': t('guide.filterLabel') });
   const section = el('section', { class: 'dash-section' },
     el('h2', { class: 'section-title' }, t('dashboard.selectWorld')),
+    filterBar,
     grid
   );
 
@@ -138,43 +145,108 @@ export function renderDashboard(app, opts) {
     window.scrollTo(0, scroll);
   }
 
-  fetchWorlds().then((worlds) => {
-    grid.innerHTML = '';
-    if (!worlds.length) {
-      grid.appendChild(el('div', { class: 'empty-note' }, t('dashboard.noWorlds')));
-      return;
+  Promise.all([fetchWorlds(), loadCategories()]).then(async ([worlds, categories]) => {
+    const guides = await Promise.all(worlds.map((w) => loadWorldGuide(w.id)));
+    const items = worlds.map((w, i) => ({ w, guide: guides[i] }));
+    const counts = countByCategory(guides);
+
+    function drawFilters() {
+      filterBar.innerHTML = '';
+      const chip = (label, active, onClick, extra = {}) => el('button', {
+        class: `btn btn-chip filter-chip${active ? ' active' : ''}${extra.soon ? ' soon' : ''}`,
+        'aria-pressed': active ? 'true' : 'false', onclick: onClick, style: extra.color ? `--chip:${extra.color}` : null,
+      }, ...label);
+      const cats = categories.categories || [];
+      const row = el('div', { class: 'filter-row' },
+        chip([t('guide.all'), el('span', { class: 'chip-count' }, String(items.length))], filter.category === 'all', () => { filter.category = 'all'; filter.occasion = null; refresh(); }),
+        ...cats.map((c) => {
+          const n = counts[c.id] || 0;
+          return chip([`${c.icon || ''} `, bi(c.name), el('span', { class: 'chip-count' }, n ? String(n) : t('guide.soon'))],
+            filter.category === c.id, () => { filter.category = c.id; filter.occasion = null; refresh(); }, { soon: !n, color: c.color });
+        }));
+      const ageSel = el('select', { class: 'input age-select', 'aria-label': t('guide.ageFilter') },
+        el('option', { value: '' }, t('guide.anyAge')),
+        ...Array.from({ length: 10 }, (_, i) => i + 3).map((n) => el('option', { value: String(n) }, t('guide.ageN', { n }))));
+      ageSel.value = filter.age == null ? '' : String(filter.age);
+      ageSel.addEventListener('change', () => { filter.age = ageSel.value ? Number(ageSel.value) : null; refresh(); });
+      row.appendChild(el('label', { class: 'age-filter' }, el('span', {}, '👶 ', t('guide.ageFilter')), ageSel));
+      filterBar.appendChild(row);
+
+      const cat = categoryById(categories, filter.category);
+      if (cat?.occasions?.length) {
+        filterBar.appendChild(el('div', { class: 'filter-row filter-sub' },
+          chip([t('guide.allOccasions')], !filter.occasion, () => { filter.occasion = null; refresh(); }),
+          ...cat.occasions.map((o) => {
+            const n = counts[`occasion:${o.id}`] || 0;
+            return chip([`${o.icon || ''} `, bi(o.name), el('span', { class: 'chip-count' }, n ? String(n) : t('guide.soon'))],
+              filter.occasion === o.id, () => { filter.occasion = o.id; refresh(); }, { soon: !n });
+          })));
+      }
     }
-    for (const w of worlds) {
-      const card = el('article', { class: `world-card${w.id === selectedWorld ? ' selected' : ''}`, role: 'button', tabindex: '0' },
-        el('div', { class: 'world-thumb' },
-          el('img', {
-            src: worldPreviewUrl(w.id, cfg.worlds.worldsRoot),
-            alt: bi(w.name),
-            loading: 'lazy',
-            onerror: (e) => { e.target.style.display = 'none'; e.target.parentElement.classList.add('fallback', `wf-${w.id}`); },
-          }),
-          el('span', { class: 'world-badge' }, w.id === selectedWorld ? t('worldCard.selected') : '')
-        ),
-        el('div', { class: 'world-body' },
-          el('h3', {}, bi(w.name)),
-          el('p', {}, bi(w.description)),
-          el('button', {
-            class: 'btn btn-primary',
-            onclick: (e) => { e.stopPropagation(); onStartSession(w.id); },
-          }, icon('play', 16), t('worldCard.start'))
-        )
-      );
-      const select = () => {
-        selectedWorld = w.id;
-        grid.querySelectorAll('.world-card').forEach((c) => c.classList.remove('selected'));
-        card.classList.add('selected');
-        grid.querySelectorAll('.world-badge').forEach((b) => (b.textContent = ''));
-        card.querySelector('.world-badge').textContent = t('worldCard.selected');
-      };
-      card.addEventListener('click', select);
-      card.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(); } });
-      grid.appendChild(card);
+
+    function drawGrid() {
+      grid.innerHTML = '';
+      if (!worlds.length) {
+        grid.appendChild(el('div', { class: 'empty-note' }, t('dashboard.noWorlds')));
+        return;
+      }
+      const shown = items.filter(({ guide }) => matchesFilter(guide, filter));
+      if (!shown.length) {
+        const cat = categoryById(categories, filter.category);
+        grid.appendChild(el('div', { class: 'empty-note soon-note' },
+          el('div', { class: 'soon-icon' }, cat?.icon || '🌍'),
+          el('strong', {}, cat ? t('guide.soonTitle', { name: bi(cat.name) }) : t('guide.noMatch')),
+          el('p', {}, cat ? bi(cat.description) : ''),
+          el('button', { class: 'btn btn-secondary btn-sm', onclick: () => { filter.category = 'all'; filter.occasion = null; filter.age = null; refresh(); } }, t('guide.showAll'))));
+        return;
+      }
+      for (const { w, guide } of shown) {
+        const meta = el('div', { class: 'world-meta' },
+          guide?.ages ? el('span', { class: 'tag tag-age' }, '👶 ', agesLabel(guide.ages)) : null,
+          ...(guide?.categories || []).map((id) => {
+            const c = categoryById(categories, id);
+            return c ? el('span', { class: 'tag', title: bi(c.name), style: `--tag:${c.color || '#5B5FE9'}` }, `${c.icon || ''} `, bi(c.name)) : null;
+          }));
+        const card = el('article', { class: `world-card${w.id === selectedWorld ? ' selected' : ''}`, role: 'button', tabindex: '0' },
+          el('div', { class: 'world-thumb' },
+            el('img', {
+              src: worldPreviewUrl(w.id, cfg.worlds.worldsRoot),
+              alt: bi(w.name),
+              loading: 'lazy',
+              onerror: (e) => { e.target.style.display = 'none'; e.target.parentElement.classList.add('fallback', `wf-${w.id}`); },
+            }),
+            el('span', { class: 'world-badge' }, w.id === selectedWorld ? t('worldCard.selected') : '')
+          ),
+          el('div', { class: 'world-body' },
+            el('h3', {}, bi(w.name)),
+            meta,
+            el('p', {}, bi(w.description)),
+            el('div', { class: 'world-actions' },
+              el('button', {
+                class: 'btn btn-primary',
+                onclick: (e) => { e.stopPropagation(); onStartSession(w.id); },
+              }, icon('play', 16), t('worldCard.start')),
+              onOpenWorld ? el('button', {
+                class: 'btn btn-ghost',
+                onclick: (e) => { e.stopPropagation(); onOpenWorld(w.id); },
+              }, '📘 ', t('guide.openGuide')) : null)
+          )
+        );
+        const select = () => {
+          selectedWorld = w.id;
+          grid.querySelectorAll('.world-card').forEach((c) => c.classList.remove('selected'));
+          card.classList.add('selected');
+          grid.querySelectorAll('.world-badge').forEach((b) => (b.textContent = ''));
+          card.querySelector('.world-badge').textContent = t('worldCard.selected');
+        };
+        card.addEventListener('click', select);
+        card.addEventListener('keydown', (e) => { if (e.target === card && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); select(); } });
+        grid.appendChild(card);
+      }
     }
+
+    function refresh() { drawFilters(); drawGrid(); }
+    refresh();
   });
 
   // — Settings modal —

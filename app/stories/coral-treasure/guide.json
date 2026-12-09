@@ -1,0 +1,96 @@
+{
+  "_notes": "Story guide shown on each world page (summary, ages, values, roles to draw as coloring sheets). Does not change how the story plays — story.json does that.",
+  "ages": {
+    "min": 4,
+    "max": 8
+  },
+  "summary": {
+    "ar": "في أعماق البحر يجد البطل زجاجة فيها خريطة كنز. يخبرهم الحكيم أن الكنز خلف الصخرة الكبيرة ولا يفتحه إلا فريق يعمل معاً. ينفث المشاغب حبراً ثم يعتذر ويدلّهم على الطريق، فيدفع الجميع الصخرة معاً ويجدون كنزاً من الألوان السحرية.",
+    "en": "Deep in the sea the hero finds a bottle with a treasure map. The wise one says the treasure is behind the big rock and only a team can open it. The trickster puffs ink, then says sorry and shows the way; everyone pushes the rock together and finds a chest of magic colours."
+  },
+  "values": [
+    {
+      "ar": "العمل الجماعي",
+      "en": "Teamwork"
+    },
+    {
+      "ar": "الخيال",
+      "en": "Imagination"
+    },
+    {
+      "ar": "المثابرة",
+      "en": "Perseverance"
+    }
+  ],
+  "questions": [
+    {
+      "ar": "لماذا لم يستطع البطل دفع الصخرة وحده؟",
+      "en": "Why couldn’t the hero push the rock alone?"
+    },
+    {
+      "ar": "ما الكنز الحقيقي في القصة؟",
+      "en": "What was the real treasure in the story?"
+    },
+    {
+      "ar": "متى عملت مع فريق لتنجز شيئاً صعباً؟",
+      "en": "When did you work with a team on something hard?"
+    }
+  ],
+  "drawRoles": [
+    {
+      "id": "hero",
+      "title": {
+        "ar": "البطل",
+        "en": "The hero"
+      },
+      "prompt": {
+        "ar": "ارسم البطل الذي وجد خريطة الكنز.",
+        "en": "Draw the hero who found the treasure map."
+      }
+    },
+    {
+      "id": "friend",
+      "title": {
+        "ar": "الصديق",
+        "en": "The friend"
+      },
+      "prompt": {
+        "ar": "ارسم الصديق المتحمّس للمغامرة.",
+        "en": "Draw the friend who loves adventure."
+      }
+    },
+    {
+      "id": "guide",
+      "title": {
+        "ar": "الحكيم",
+        "en": "The wise one"
+      },
+      "prompt": {
+        "ar": "ارسم الحكيم الذي يقرأ الخريطة.",
+        "en": "Draw the wise one who reads the map."
+      }
+    },
+    {
+      "id": "trickster",
+      "title": {
+        "ar": "المشاغب",
+        "en": "The trickster"
+      },
+      "prompt": {
+        "ar": "ارسم المشاغب الذي ينفث الحبر.",
+        "en": "Draw the trickster who puffs the ink."
+      }
+    },
+    {
+      "id": "helpers",
+      "title": {
+        "ar": "المساعدون",
+        "en": "The helpers"
+      },
+      "prompt": {
+        "ar": "ارسم صديقاً يدفع الصخرة مع الفريق.",
+        "en": "Draw a friend who pushes the rock with the team."
+      }
+    }
+  ]
+}

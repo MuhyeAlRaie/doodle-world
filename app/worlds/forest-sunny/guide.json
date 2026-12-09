@@ -1,0 +1,187 @@
+{
+  "_notes": "World guide: categories, ages, teacher guide and printable coloring pages. Edit freely — docs/WORLD_GUIDES_AND_PRINTABLES.md. 'art' ids come from app/src/guides/art.js; 'type' = the character type id in world.json.",
+  "categories": [
+    "nature-animals"
+  ],
+  "ages": {
+    "min": 3,
+    "max": 8
+  },
+  "duration": {
+    "ar": "٢٠–٣٠ دقيقة",
+    "en": "20–30 minutes"
+  },
+  "about": {
+    "ar": "غابة كرتونية دافئة تحت الشمس، فيها أشجار عملاقة بجذور ملتوية وأزهار وكروم متدلية. يرسم الأطفال حيوانات الغابة ونباتاتها، ثم يشاهدونها تمشي وتقفز وتطير بين الأشجار.",
+    "en": "A warm cartoon forest under the sun with giant rooted trees, flowers and hanging vines. Children draw forest animals and plants, then watch them walk, hop and fly between the trees."
+  },
+  "goals": [
+    {
+      "ar": "التعرّف على حيوانات الغابة وطريقة حركة كل منها.",
+      "en": "Recognise forest animals and how each one moves."
+    },
+    {
+      "ar": "بناء مفردات الطبيعة: شجرة، ورقة، جذر، زهرة.",
+      "en": "Build nature vocabulary: tree, leaf, root, flower."
+    },
+    {
+      "ar": "الملاحظة والوصف بجمل بسيطة.",
+      "en": "Observe and describe in simple sentences."
+    },
+    {
+      "ar": "انتظار الدور ومشاركة الشاشة مع الأصدقاء.",
+      "en": "Take turns and share the screen with friends."
+    }
+  ],
+  "before": [
+    {
+      "ar": "اعرضوا العالم على الشاشة واسألوا: ما الحيوانات التي تعيش في الغابة؟",
+      "en": "Show the world on screen and ask: which animals live in a forest?"
+    },
+    {
+      "ar": "اشرحوا أنواع الحركة الأربعة: يمشي، يقفز، يطير، ثابت في مكانه.",
+      "en": "Explain the four movement types: walks, hops, flies, stays in place."
+    }
+  ],
+  "during": [
+    {
+      "ar": "اطلبوا من كل طفل أن يقول اسم حيوانه وكيف يتحرك قبل الإرسال.",
+      "en": "Ask each child to name their animal and how it moves before sending."
+    },
+    {
+      "ar": "علّقوا عند دخول كل شخصية: «انظروا! أرنب سارة يقفز قرب الشجرة الكبيرة».",
+      "en": "Narrate each arrival: “Look! Sara’s bunny is hopping by the big tree.”"
+    },
+    {
+      "ar": "عدّوا الشخصيات معاً كلما زاد عددها.",
+      "en": "Count the characters together as more arrive."
+    }
+  ],
+  "after": [
+    {
+      "ar": "يصف كل طفل حيوانه بجملة واحدة: لونه، أين يعيش، ماذا يأكل.",
+      "en": "Each child describes their animal in one sentence: its colour, home and food."
+    },
+    {
+      "ar": "ارسموا بيتاً لكل حيوان: عشّ، جحر، أو بركة.",
+      "en": "Draw a home for each animal: a nest, a burrow or a pond."
+    }
+  ],
+  "activities": [
+    {
+      "skill": "numbers",
+      "title": {
+        "ar": "عدّ القافزين",
+        "en": "Count the hoppers"
+      },
+      "steps": {
+        "ar": "عدّوا كم شخصية تقفز وكم تطير وكم تمشي، وسجّلوا العدد بخطوط على اللوح ثم قارنوا: أيّها أكثر؟",
+        "en": "Count how many characters hop, fly and walk; tally them on the board and compare: which is most?"
+      }
+    },
+    {
+      "skill": "letters",
+      "title": {
+        "ar": "الحرف الأول",
+        "en": "First letter"
+      },
+      "steps": {
+        "ar": "اكتبوا أول حرف من اسم كل حيوان (أ: أرنب، ف: فراشة، ض: ضفدع) وليرسمه الطفل تحت رسمته.",
+        "en": "Write the first letter of each animal (B: bunny, F: frog) and let the child trace it under the drawing."
+      }
+    },
+    {
+      "skill": "science",
+      "title": {
+        "ar": "من يعيش أين؟",
+        "en": "Who lives where?"
+      },
+      "steps": {
+        "ar": "صنّفوا الحيوانات: فوق الشجرة، على الأرض، في السماء، في الماء.",
+        "en": "Sort the animals: up in the tree, on the ground, in the sky, in water."
+      }
+    },
+    {
+      "skill": "motor",
+      "title": {
+        "ar": "تحرّك مثل حيوانك",
+        "en": "Move like your animal"
+      },
+      "steps": {
+        "ar": "كل طفل يقلّد حركة حيوانه: قفزة الأرنب، رفرفة الفراشة، مشية الثعلب.",
+        "en": "Each child copies their animal: bunny hops, butterfly flaps, fox walks."
+      }
+    }
+  ],
+  "questions": [
+    {
+      "ar": "ماذا يأكل حيوانك؟",
+      "en": "What does your animal eat?"
+    },
+    {
+      "ar": "أين ينام في الليل؟",
+      "en": "Where does it sleep at night?"
+    },
+    {
+      "ar": "أيّ حيوان هو الأسرع في غابتنا؟",
+      "en": "Which animal is the fastest in our forest?"
+    },
+    {
+      "ar": "كيف نحافظ على الغابة نظيفة؟",
+      "en": "How can we keep the forest clean?"
+    }
+  ],
+  "freeDraw": {
+    "ar": "ارسم حيواناً أو نبتة تعيش في الغابة.",
+    "en": "Draw an animal or a plant that lives in the forest."
+  },
+  "motif": "leaf",
+  "suggestedCharacters": [
+    {
+      "art": "bunny",
+      "type": "hopper",
+      "name": {
+        "ar": "الأرنب",
+        "en": "Bunny"
+      }
+    },
+    {
+      "art": "butterfly",
+      "type": "flyer",
+      "name": {
+        "ar": "الفراشة",
+        "en": "Butterfly"
+      }
+    },
+    {
+      "art": "frog",
+      "type": "hopper",
+      "name": {
+        "ar": "الضفدع",
+        "en": "Frog"
+      }
+    },
+    {
+      "art": "flower",
+      "type": "plant",
+      "name": {
+        "ar": "الزهرة",
+        "en": "Flower"
+      }
+    }
+  ],
+  "tips": [
+    {
+      "ar": "استخدموا أقلام تلوين عريضة وغامقة لتحديد الرسمة — هكذا يقصّها التطبيق بدقة أكبر.",
+      "en": "Use thick, dark markers for the outline — the app cuts the drawing out more cleanly."
+    },
+    {
+      "ar": "رسمة واحدة في كل ورقة، ولوّنوها بالكامل بدون فراغات بيضاء كبيرة.",
+      "en": "One drawing per sheet, coloured in fully without big white gaps."
+    },
+    {
+      "ar": "صوّروا الورقة في مكان مضاء ومن الأعلى مباشرة.",
+      "en": "Photograph the sheet in good light, straight from above."
+    }
+  ]
+}
