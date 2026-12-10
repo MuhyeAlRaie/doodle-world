@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>مزرعة العدّ — Counting Farm (Three.js r160)</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#a8ddff}canvas{display:block}</style>
+<script type="importmap">{ "imports": { "three": "https://esm.sh/three@0.160.0", "three/addons/": "https://esm.sh/three@0.160.0/examples/jsm/" } }</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { makeKit } from '../_kit/kit.js';
+
+/* =========================================================================
+   COUNTING FARM — four numbered pens: pen ١ holds 1 animal, pen ٢ holds 2,
+   pen ٣ holds 3, pen ٤ holds 4 (10 places). The children's animals fill the
+   pens in order, so the group can count together. Vegetables grow in the
+   garden rows, tractors drive the farm road, ducklings follow their mum.
+   Named objects: "barn", "barn-door", "silo", "windmill", "well", "pen-1…4",
+   "garden", "scarecrow", "apple-tree", "hay".
+   ========================================================================= */
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+document.body.appendChild(renderer.domElement);
+const K = makeKit(THREE, { seed: 9 });
+K.setupRenderer(renderer, { exposure: 1.02 });
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xa8ddff);
+scene.fog = new THREE.Fog(0xd5efff, 55, 140);
+const camera = new THREE.PerspectiveCamera(46, innerWidth / innerHeight, 0.1, 300);
+camera.position.set(0, 7.8, 20.5);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 1.8, 0);
+controls.update();
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+
+K.sky(scene, [[0, '#2f8fdc'], [0.5, '#7cc8f6'], [0.8, '#d4f0ff'], [1, '#fff4d8']]);
+K.disc(scene, { x: 40, y: 50, z: -140, r: 10 });
+K.clouds(scene, 9, { y: [22, 34] });
+K.lights(scene, { sky: 0xe6f6ff, ground: 0x8a7a4a, hemi: 1.0, sunI: 2.4, sunPos: [-12, 22, 14], area: 20 });
+K.hills(scene, { colors: ['#a7d77c', '#8cc76a'], z: -64 });
+
+/* ------------------------------------------------------------ ground */
+const G = { w: 80, d: 60, cx: 0, cz: 0, res: 1536 };
+const g2c = K.g2c(G);
+// pens ١ ٢ ٣ ٤ — sizes grow with the number
+const PENS = [{ n: 1, x: -7.15, w: 3.0 }, { n: 2, x: -3.85, w: 3.6 }, { n: 3, x: 0.55, w: 4.2 }, { n: 4, x: 5.65, w: 5.0 }];
+const ROAD = [[-11.4, 7.2], [11.4, 7.2], [12.2, 3], [11.4, -1.1], [-11.4, -1.1], [-12.2, 3]];
+K.ground(scene, {
+  ...G,
+  draw(ctx, w, h) {
+    ctx.fillStyle = '#8fca63'; ctx.fillRect(0, 0, w, h);
+    K.speckle(ctx, w, h, 1500, ['rgba(70,130,40,0.22)', 'rgba(190,230,120,0.25)', 'rgba(255,240,140,0.2)'], 1, 4);
+    // farm road loop
+    ctx.strokeStyle = '#d7b98a'; ctx.lineWidth = 46; ctx.lineJoin = 'round';
+    ctx.beginPath(); ROAD.forEach(([x, z], i) => { const [cx, cy] = g2c(x, z); i ? ctx.lineTo(cx, cy) : ctx.moveTo(cx, cy); }); ctx.closePath(); ctx.stroke();
+    ctx.strokeStyle = 'rgba(150,110,60,0.35)'; ctx.lineWidth = 4; ctx.setLineDash([14, 18]); ctx.stroke(); ctx.setLineDash([]);
+    // pens: trampled earth
+    PENS.forEach((p) => { const [a, b] = g2c(p.x - p.w / 2, 1.6), [c, d] = g2c(p.x + p.w / 2, 4.6); ctx.fillStyle = 'rgba(190,150,90,0.55)'; K.roundRect(ctx, a, b, c - a, d - b, 14); ctx.fill(); });
+    // garden soil
+    for (let r = 0; r < 2; r++) { const [a, b] = g2c(2, -5.0 + r * 1.2), [c, d] = g2c(8.6, -4.3 + r * 1.2); ctx.fillStyle = '#8a5a36'; K.roundRect(ctx, a, b, c - a, d - b, 10); ctx.fill(); ctx.strokeStyle = 'rgba(60,35,20,0.4)'; ctx.lineWidth = 3; for (let x = a + 10; x < c; x += 18) { ctx.beginPath(); ctx.moveTo(x, b + 4); ctx.lineTo(x, d - 4); ctx.stroke(); } }
+    // duck pond
+    const [px, py] = g2c(10.4, 9.4); ctx.fillStyle = '#6a4f2e'; ctx.beginPath(); ctx.ellipse(px, py, 44, 25, 0, 0, 7); ctx.fill();
+  },
+});
+K.water(scene, { w: 3.6, d: 1.9, x: 10.4, z: 9.4, y: 0.06, round: true, color: 0x5cc0e6, deep: 0x2e86b5, seg: 16, amp: 0.02 });
+for (let i = 0; i < 5; i++) K.rock(scene, 10.4 + Math.cos(i * 1.3) * 2.0, 9.4 + Math.sin(i * 1.3) * 1.1, 0.4);
+
+/* ------------------------------------------------------------- pens */
+const AR_NUM = ['٠', '١', '٢', '٣', '٤'];
+PENS.forEach((p) => {
+  const g = K.group({ x: p.x, z: 3.1, name: `pen-${p.n}`, parent: scene });
+  const hw = p.w / 2;
+  K.fence(g, [-hw, -1.5], [hw, -1.5], { color: 0xf6efe0, h: 0.8 });
+  K.fence(g, [-hw, -1.5], [-hw, 1.5], { color: 0xf6efe0, h: 0.8 });
+  K.fence(g, [hw, -1.5], [hw, 1.5], { color: 0xf6efe0, h: 0.8 });
+  K.fence(g, [-hw + 1.0, 1.5], [hw, 1.5], { color: 0xf6efe0, h: 0.7 });
+  // number sign on the gate
+  const sg = K.group({ x: -hw + 0.55, y: 0, z: 1.62, s: 0.85, parent: g });
+  [-0.5, 0.5].forEach((x) => K.block(0.14, 1.5, 0.14, K.mat(0x8a5a36), { x, parent: sg }));
+  K.sign(sg, AR_NUM[p.n], { y: 1.8, w: 0.95, h: 0.95, bg: '#ffd34d', fg: '#c0392b', border: '#8a5a36', borderW: 12, radius: 50, sub: String(p.n), subSize: 54, size: 110, px: 256 });
+  // little dots = how many places in this pen
+  for (let i = 0; i < p.n; i++) K.ball(0.07, K.mat(0xc0392b), { x: -0.25 * (p.n - 1) / 2 + i * 0.25, y: 1.2, z: 0.08, parent: sg, cast: false }, 8);
+  // hay + trough
+  K.block(0.9, 0.3, 0.4, K.mat(0x8a5a36), { x: -hw + 0.7, z: -1.0, parent: g });
+  K.box(0.8, 0.08, 0.3, K.glow(0x7ec8ff), { x: -hw + 0.7, y: 0.27, z: -1.0, parent: g, cast: false });
+});
+
+/* ------------------------------------------------------------- barn */
+const barn = K.group({ x: -7.2, z: -7.4, name: 'barn', parent: scene });
+const barnRed = K.mat(0xc8463f, { rough: 0.8 });
+K.block(6, 3.6, 4.4, barnRed, { parent: barn });
+const roofShape = new THREE.Shape(); roofShape.moveTo(-3.4, 0); roofShape.lineTo(-2.1, 1.6); roofShape.lineTo(0, 2.5); roofShape.lineTo(2.1, 1.6); roofShape.lineTo(3.4, 0); roofShape.lineTo(-3.4, 0);
+const roofGeo = new THREE.ExtrudeGeometry(roofShape, { depth: 4.8, bevelEnabled: false }); roofGeo.translate(0, 0, -2.4);
+K.mesh(roofGeo, K.mat(0x7a4a3a, { flat: true }), { y: 3.6, parent: barn });
+const front = K.group({ z: 2.22, parent: barn });
+K.box(6, 0.18, 0.06, K.mat(0xffffff), { y: 3.6, parent: front });
+const door = K.group({ name: 'barn-door', parent: front });
+K.block(2.4, 2.6, 0.08, K.mat(0xa83a34), { parent: door });
+[[0, 1.3, 2.4, 0.14, 0], [0, 1.3, 3.4, 0.14, 0.82], [0, 1.3, 3.4, 0.14, -0.82]].forEach(([x, y, w, h, r]) => K.box(w, h, 0.06, K.mat(0xffffff), { x, y, z: 0.06, rz: r, parent: door }));
+[[0, 0.07], [0, 2.53]].forEach(([x, y]) => K.box(2.5, 0.14, 0.06, K.mat(0xffffff), { x, y, z: 0.06, parent: door }));
+K.box(1.1, 0.9, 0.08, K.mat(0x3a2a22), { y: 3.7, parent: front });
+K.block(0.9, 0.6, 0.1, K.mat(0xf2d16b), { y: 3.45, z: 0.05, parent: front });
+K.sign(front, 'مزرعة العدّ', { y: 5.0, z: 0.2, w: 3.0, h: 0.75, bg: '#fff7e0', fg: '#8a3a2a', radius: 20, sub: 'COUNTING FARM', subSize: 28 });
+// silo
+const silo = K.group({ x: -3.4, z: -8.2, name: 'silo', parent: scene });
+K.cyl(1.1, 1.1, 5.2, K.mat(0xdfe5ea, { metal: 0.3, rough: 0.5 }), { y: 2.6, parent: silo }, 20);
+for (let i = 1; i < 5; i++) K.torus(1.11, 0.04, K.mat(0xaeb7c2, { metal: 0.5 }), { y: i * 1.05, rx: Math.PI / 2, parent: silo });
+K.mesh(new THREE.SphereGeometry(1.15, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), K.mat(0xc8463f), { y: 5.2, parent: silo });
+// hay bales
+const hay = K.group({ x: -10.6, z: -3.6, name: 'hay', parent: scene });
+[[0, 0.45, 0], [1.1, 0.45, 0.2], [0.55, 1.3, 0.1]].forEach(([x, y, z]) => K.cyl(0.55, 0.55, 0.9, K.mat(0xe8c15a, { rough: 1 }), { x, y, z, rx: Math.PI / 2, parent: hay }, 16));
+
+/* --------------------------------------------------------- windmill */
+const mill = K.group({ x: 10.4, z: -8.6, name: 'windmill', parent: scene });
+for (const [x, z] of [[-0.7, -0.7], [0.7, -0.7], [-0.7, 0.7], [0.7, 0.7]]) K.cyl(0.07, 0.07, 6.6, K.mat(0x9aa3b0, { metal: 0.4 }), { x: x * 0.7, y: 3.2, z: z * 0.7, rx: -z * 0.08, rz: x * 0.08, parent: mill }, 6);
+const hub = K.group({ y: 6.6, z: 0.5, parent: mill });
+const blades = K.group({ parent: hub });
+for (let i = 0; i < 8; i++) { const b = K.box(0.36, 1.6, 0.04, K.mat(i % 2 ? 0xffffff : 0xe5484d), { y: 0.95, parent: K.group({ rz: (i / 8) * Math.PI * 2, parent: blades }) }); b.rotation.y = 0.3; }
+K.ball(0.22, K.mat(0x30333b), { parent: hub });
+K.box(0.15, 0.6, 1.4, K.mat(0xe5484d), { y: 0, z: -0.9, parent: hub });
+K.spin(blades, 1.4, 'z');
+
+/* ----------------------------------------------- well + apple tree */
+const well = K.group({ x: -1.2, z: -3.8, name: 'well', parent: scene });
+K.cyl(0.85, 0.9, 0.8, K.mat(0xb6aa98, { rough: 1, flat: true }), { y: 0.4, parent: well }, 12);
+K.cyl(0.7, 0.7, 0.05, K.glow(0x3b6f9a), { y: 0.78, parent: well, cast: false }, 16);
+[-0.75, 0.75].forEach((x) => K.block(0.1, 1.8, 0.1, K.mat(0x8a5a36), { x, y: 0.7, parent: well }));
+K.mesh(new THREE.CylinderGeometry(0.01, 1.2, 0.7, 4), K.mat(0xc8463f, { flat: true }), { y: 2.75, ry: Math.PI / 4, parent: well });
+const bucket = K.cyl(0.15, 0.12, 0.25, K.mat(0x8a8f99, { metal: 0.6 }), { y: 1.5, parent: well }, 10);
+K.bob(bucket, 0.15, 0.6);
+K.tree(scene, -11.6, -6.0, 1.5, { fruit: 0xe5484d, name: 'apple-tree' });
+K.tree(scene, 14.5, -3.0, 1.4);
+K.tree(scene, -15.5, 1.5, 1.6, { fruit: 0xffb703 });
+K.tree(scene, 15.8, 4.0, 1.5);
+
+/* ----------------------------------------------------------- garden */
+const garden = K.group({ name: 'garden', parent: scene });
+for (let r = 0; r < 2; r++) for (let i = 0; i < 9; i++) {
+  if (i % 2) continue;
+  const sprout = K.group({ x: 2.3 + i * 0.75, z: -4.65 + r * 1.2, parent: garden });
+  K.cone(0.12, 0.35, K.mat(0x4caf50), { y: 0.18, rz: 0.4, parent: sprout }, 5);
+  K.cone(0.12, 0.35, K.mat(0x4caf50), { y: 0.18, rz: -0.4, parent: sprout }, 5);
+}
+for (let r = 0; r < 2; r++) for (let i = 0; i < 4; i++) K.marker(garden, `bed-${r * 4 + i + 1}`, 2.7 + i * 1.65, 0, -4.65 + r * 1.2);
+const scare = K.group({ x: 9.4, z: -4.2, name: 'scarecrow', parent: scene });
+K.block(0.12, 2.4, 0.12, K.mat(0x8a5a36), { parent: scare });
+K.box(1.8, 0.12, 0.12, K.mat(0x8a5a36), { y: 1.8, parent: scare });
+K.box(0.9, 1.0, 0.4, K.mat(0x4a7fc1), { y: 1.55, parent: scare });
+K.ball(0.32, K.mat(0xe8c15a), { y: 2.45, parent: scare }, 12);
+K.cone(0.5, 0.45, K.mat(0x8a5a36), { y: 2.85, parent: scare }, 12);
+K.swing(scare, 0.04, 1.3, 'z');
+// garden sign
+K.sign(scene, 'حديقة الخضار', { x: 5.3, y: 1.0, z: -2.8, w: 2.2, h: 0.55, bg: '#fff7e0', fg: '#3f7d2a', radius: 16, sub: 'VEGGIE GARDEN', subSize: 24 });
+K.block(0.1, 0.75, 0.1, K.mat(0x8a5a36), { x: 5.3, z: -2.85, parent: scene });
+
+/* ----------------------------------------------------- back fence + decor */
+K.fence(scene, [-16, -11], [16, -11], { color: 0xe9dcc4, h: 1.0, gap: 0.8 });
+for (const [x, z] of [[-13.5, 9], [13.5, 6.5], [-14, -9], [2.5, -9.5]]) K.bush(scene, x, z, 1.1, 0x4f9e4a, { flowers: K.pick([0xffd34d, 0xff8fd8, 0xffffff]) });
+K.tufts(scene, { n: 260, x: [-18, 18], z: [-11, 12], color: 0x62ad46, avoid: (x, z) => (z > 1.4 && z < 4.8 && x > -9 && x < 8.5) || (z > -5.3 && z < -2.8 && x > 1.8 && x < 9) || Math.abs(z - 7.2) < 0.8 || Math.abs(z + 1.1) < 0.8, flowers: ['#ffffff', '#ffd34d', '#ff8fd8'] });
+K.particles(scene, { kind: 'dust', n: 40, box: { x: [-14, 14], y: [0.5, 4], z: [-6, 10] }, size: 0.1 });
+// butterflies (two tiny wings each)
+for (let i = 0; i < Math.round(4 * K.q) + 1; i++) {
+  const b = K.group({ parent: scene });
+  const wm = K.mat(K.pick([0xffd34d, 0xff8fd8, 0x9be7ff]), { side: THREE.DoubleSide });
+  const l = K.mesh(new THREE.PlaneGeometry(0.22, 0.16), wm, { parent: b, cast: false }), r = K.mesh(new THREE.PlaneGeometry(0.22, 0.16), wm, { parent: b, cast: false });
+  l.geometry.translate(-0.11, 0, 0); r.geometry.translate(0.11, 0, 0);
+  const ph = K.rnd() * 6, cx = K.rr(-10, 10), cz = K.rr(-2, 8);
+  K.onFrame((t) => { b.position.set(cx + Math.sin(t * 0.4 + ph) * 2.5, 1.4 + Math.sin(t * 1.7 + ph) * 0.4, cz + Math.cos(t * 0.3 + ph) * 1.5); const f = Math.sin(t * 18 + ph) * 1.1; l.rotation.y = f; r.rotation.y = -f; });
+}
+
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(0.05, clock.getDelta());
+  K.update(clock.elapsedTime, dt);
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+</script>
+</body>
+</html>

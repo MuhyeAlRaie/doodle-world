@@ -1,0 +1,87 @@
+{
+  "camera": {
+    "position": [
+      0,
+      5.2,
+      14
+    ],
+    "target": [
+      0,
+      2.2,
+      -1
+    ],
+    "fov": 46
+  },
+  "groundY": 0,
+  "actorScale": 0.9,
+  "marks": {
+    "offL": {
+      "x": -17,
+      "z": 8
+    },
+    "offR": {
+      "x": 17,
+      "z": 8
+    },
+    "front": {
+      "x": 0,
+      "z": 5.6
+    },
+    "front2": {
+      "x": 0,
+      "z": 3.4
+    },
+    "village": {
+      "x": -2,
+      "z": 2.2
+    },
+    "bakery": {
+      "x": -7.4,
+      "z": -2.4
+    },
+    "fruitSpot": {
+      "x": -2.6,
+      "z": -2.4
+    },
+    "vegSpot": {
+      "x": 2.6,
+      "z": -2.4
+    },
+    "fridgeSpot": {
+      "x": 7.4,
+      "z": -2.4
+    },
+    "tillSpot": {
+      "x": -3.6,
+      "z": 5.4
+    }
+  },
+  "objects": {
+    "bakery": {
+      "label": "المخبز"
+    },
+    "fruit": {
+      "label": "الفواكه"
+    },
+    "veg": {
+      "label": "الخضار"
+    },
+    "fridge": {
+      "label": "الثلاجة"
+    },
+    "till": {
+      "label": "الصندوق"
+    },
+    "sale-sign": {
+      "label": "لافتة العروض"
+    },
+    "shop-sign": {
+      "label": "اللافتة"
+    },
+    "island": {
+      "label": "طاولة العروض"
+    }
+  },
+  "type": "html",
+  "file": "../../worlds/supermarket/scene.html"
+}

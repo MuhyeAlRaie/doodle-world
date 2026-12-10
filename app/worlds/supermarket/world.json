@@ -1,0 +1,563 @@
+{
+  "id": "supermarket",
+  "version": "1.0.0",
+  "name": {
+    "ar": "سوبرماركت الحيّ",
+    "en": "Neighbourhood Supermarket"
+  },
+  "description": {
+    "ar": "سوبرماركت مضيء بأقسام حقيقية: المخبز، الفواكه، الخضار، ثلاجة الحليب والمشروبات، وصندوق الحلويات. كل رسمة تذهب إلى رفّها: الخبز إلى رفّ المخبز، الفاكهة إلى صناديق الفواكه، الحليب إلى الثلاجة… والمتسوّقون يتجوّلون بين الممرّات.",
+    "en": "A bright shop with real sections: bakery, fruit, vegetables, the milk & drinks fridge and a sweets rack at the till. Every drawing goes to its own shelf — bread to the bakery, fruit to the fruit crates, milk to the fridge — while shoppers stroll the aisles."
+  },
+  "preview": "preview.webp",
+  "environment": {
+    "type": "procedural",
+    "builder": "html-scene",
+    "file": "scene.html",
+    "useSceneCamera": true
+  },
+  "lighting": {
+    "background": "#f3ead8",
+    "fog": null,
+    "ambient": false,
+    "directional": false,
+    "_notes": "html-scene: lights come from scene.html."
+  },
+  "camera": {
+    "position": [
+      0,
+      5.6,
+      15.5
+    ],
+    "target": [
+      0,
+      2.7,
+      -1
+    ],
+    "fov": 44
+  },
+  "spawnPoints": [
+    [
+      -2.5,
+      0,
+      0.5
+    ],
+    [
+      4.5,
+      0,
+      0.2
+    ],
+    [
+      0.5,
+      0,
+      5.2
+    ],
+    [
+      -1.5,
+      0,
+      3.5
+    ],
+    [
+      6,
+      0,
+      3
+    ],
+    [
+      -4,
+      0,
+      1.5
+    ]
+  ],
+  "boundaries": {
+    "min": [
+      -7,
+      0,
+      -1.2
+    ],
+    "max": [
+      7.5,
+      6.5,
+      6.6
+    ]
+  },
+  "characterScale": [
+    2.2,
+    2.2
+  ],
+  "movement": {
+    "profile": "wander",
+    "speed": 0.7,
+    "waypointPause": [
+      1,
+      3
+    ]
+  },
+  "animation": {
+    "profile": "gentle-idle",
+    "tilt": {
+      "amplitude": 3,
+      "frequency": 0.9
+    }
+  },
+  "paths": {
+    "aisle": [
+      [
+        -3.2,
+        -0.2
+      ],
+      [
+        1,
+        -0.6
+      ],
+      [
+        5.6,
+        -0.2
+      ],
+      [
+        7.4,
+        2.2
+      ],
+      [
+        5.4,
+        4.6
+      ],
+      [
+        1.6,
+        5.4
+      ],
+      [
+        -2.2,
+        3.6
+      ],
+      [
+        -3.6,
+        1.6
+      ]
+    ]
+  },
+  "pois": {
+    "shelves": [
+      {
+        "x": -7.8,
+        "z": -2.6,
+        "do": "knock",
+        "wait": [
+          1.5,
+          3
+        ]
+      },
+      {
+        "x": -2.6,
+        "z": -2.6,
+        "do": "look",
+        "wait": [
+          1.5,
+          3
+        ]
+      },
+      {
+        "x": 2.6,
+        "z": -2.6,
+        "do": "knock",
+        "wait": [
+          1.5,
+          3
+        ]
+      },
+      {
+        "x": 7.8,
+        "z": -2.6,
+        "do": "look",
+        "wait": [
+          1.5,
+          3
+        ]
+      },
+      {
+        "x": -3.8,
+        "z": 5.6,
+        "do": "wave",
+        "wait": [
+          1.5,
+          2.5
+        ]
+      },
+      {
+        "x": 2.2,
+        "z": 4.0,
+        "do": "spin",
+        "wait": [
+          1,
+          2
+        ]
+      },
+      {
+        "x": 6.6,
+        "z": 4.4,
+        "do": "look",
+        "wait": [
+          1,
+          2
+        ]
+      }
+    ]
+  },
+  "defaultCharacterType": "shopper",
+  "characterTypes": [
+    {
+      "id": "bread",
+      "icon": "🍞",
+      "name": {
+        "ar": "خبز ومعجنات",
+        "en": "Bread & bakes"
+      },
+      "hint": {
+        "ar": "خبز، كعك، كرواسون، كعكة",
+        "en": "Bread, ka'ak, croissant, cake"
+      },
+      "movement": {
+        "profile": "seat",
+        "idle": "wiggle"
+      },
+      "slots": [
+        [
+          -9.6,
+          2.51,
+          -4.35
+        ],
+        [
+          -8.4,
+          2.51,
+          -4.35
+        ],
+        [
+          -7.2,
+          2.51,
+          -4.35
+        ],
+        [
+          -6.0,
+          2.51,
+          -4.35
+        ],
+        [
+          -9.6,
+          1.43,
+          -4.35
+        ],
+        [
+          -8.4,
+          1.43,
+          -4.35
+        ],
+        [
+          -7.2,
+          1.43,
+          -4.35
+        ],
+        [
+          -6.0,
+          1.43,
+          -4.35
+        ]
+      ],
+      "slotScale": 0.42
+    },
+    {
+      "id": "fruit",
+      "icon": "🍎",
+      "name": {
+        "ar": "فاكهة",
+        "en": "Fruit"
+      },
+      "hint": {
+        "ar": "تفاح، موز، برتقال، عنب",
+        "en": "Apple, banana, orange, grapes"
+      },
+      "movement": {
+        "profile": "seat",
+        "idle": "bob"
+      },
+      "slots": [
+        [
+          -4.4,
+          2.51,
+          -4.35
+        ],
+        [
+          -3.2,
+          2.51,
+          -4.35
+        ],
+        [
+          -2.0,
+          2.51,
+          -4.35
+        ],
+        [
+          -0.8,
+          2.51,
+          -4.35
+        ],
+        [
+          -4.4,
+          1.43,
+          -4.35
+        ],
+        [
+          -3.2,
+          1.43,
+          -4.35
+        ],
+        [
+          -2.0,
+          1.43,
+          -4.35
+        ],
+        [
+          -0.8,
+          1.43,
+          -4.35
+        ]
+      ],
+      "slotScale": 0.42
+    },
+    {
+      "id": "vegetable",
+      "icon": "🥕",
+      "name": {
+        "ar": "خضار",
+        "en": "Vegetables"
+      },
+      "hint": {
+        "ar": "جزر، بندورة، خيار، باذنجان",
+        "en": "Carrot, tomato, cucumber, aubergine"
+      },
+      "movement": {
+        "profile": "seat",
+        "idle": "wiggle"
+      },
+      "slots": [
+        [
+          0.8,
+          2.51,
+          -4.35
+        ],
+        [
+          2.0,
+          2.51,
+          -4.35
+        ],
+        [
+          3.2,
+          2.51,
+          -4.35
+        ],
+        [
+          4.4,
+          2.51,
+          -4.35
+        ],
+        [
+          0.8,
+          1.43,
+          -4.35
+        ],
+        [
+          2.0,
+          1.43,
+          -4.35
+        ],
+        [
+          3.2,
+          1.43,
+          -4.35
+        ],
+        [
+          4.4,
+          1.43,
+          -4.35
+        ]
+      ],
+      "slotScale": 0.42
+    },
+    {
+      "id": "drink",
+      "icon": "🥛",
+      "name": {
+        "ar": "حليب ومشروبات",
+        "en": "Milk & drinks"
+      },
+      "hint": {
+        "ar": "حليب، عصير، ماء، لبن",
+        "en": "Milk, juice, water, yoghurt"
+      },
+      "movement": {
+        "profile": "seat",
+        "idle": "bob"
+      },
+      "slots": [
+        [
+          6.0,
+          2.51,
+          -4.35
+        ],
+        [
+          7.2,
+          2.51,
+          -4.35
+        ],
+        [
+          8.4,
+          2.51,
+          -4.35
+        ],
+        [
+          9.6,
+          2.51,
+          -4.35
+        ],
+        [
+          6.0,
+          1.43,
+          -4.35
+        ],
+        [
+          7.2,
+          1.43,
+          -4.35
+        ],
+        [
+          8.4,
+          1.43,
+          -4.35
+        ],
+        [
+          9.6,
+          1.43,
+          -4.35
+        ]
+      ],
+      "slotScale": 0.42
+    },
+    {
+      "id": "sweets",
+      "icon": "🍭",
+      "name": {
+        "ar": "حلويات",
+        "en": "Sweets"
+      },
+      "hint": {
+        "ar": "مصّاصة، شوكولاتة، بوظة، سكاكر",
+        "en": "Lollipop, chocolate, ice cream, candy"
+      },
+      "movement": {
+        "profile": "seat",
+        "idle": "wiggle"
+      },
+      "slots": [
+        [
+          -7.19,
+          2.05,
+          5.69
+        ],
+        [
+          -6.82,
+          2.05,
+          5.48
+        ],
+        [
+          -6.45,
+          2.05,
+          5.28
+        ],
+        [
+          -7.19,
+          1.29,
+          5.69
+        ],
+        [
+          -6.82,
+          1.29,
+          5.48
+        ],
+        [
+          -6.45,
+          1.29,
+          5.28
+        ],
+        [
+          -5.37,
+          1.24,
+          4.9
+        ],
+        [
+          -4.58,
+          1.24,
+          4.47
+        ]
+      ],
+      "slotScale": 0.3
+    },
+    {
+      "id": "shopper",
+      "icon": "🛒",
+      "name": {
+        "ar": "متسوّق",
+        "en": "Shopper"
+      },
+      "hint": {
+        "ar": "ولد، بنت، ماما، بابا، جدّو",
+        "en": "Boy, girl, mum, dad, grandpa"
+      },
+      "movement": {
+        "profile": "path",
+        "speed": 0.9,
+        "pauseChance": 0.2
+      },
+      "path": "aisle",
+      "scale": 0.85
+    },
+    {
+      "id": "worker",
+      "icon": "🧑‍🍳",
+      "name": {
+        "ar": "عامل المتجر",
+        "en": "Shop helper"
+      },
+      "hint": {
+        "ar": "بائع، خبّاز، روبوت مساعد",
+        "en": "Shopkeeper, baker, helper robot"
+      },
+      "movement": {
+        "profile": "visit",
+        "speed": 1.1
+      },
+      "pois": "shelves",
+      "scale": 0.85
+    }
+  ],
+  "audio": {
+    "ambient": {
+      "type": "synth",
+      "chord": [
+        293.66,
+        369.99,
+        440.0,
+        554.37
+      ],
+      "character": "warm"
+    },
+    "volume": 0.25,
+    "sfx": true
+  },
+  "interactions": {
+    "clickCharacter": "bounce"
+  },
+  "story": "supermarket-mixup",
+  "assets": [],
+  "compatibility": {
+    "minAppVersion": "2.2.0"
+  },
+  "_notes": "Placed world: each character type has 'slots' (shelf positions). Add or move slots here; markers 'slot-<section>-<board>-<n>' in scene.html show the same spots."
+}

@@ -1,0 +1,83 @@
+{
+  "camera": {
+    "position": [
+      0,
+      6.6,
+      19
+    ],
+    "target": [
+      0,
+      1.4,
+      0.6
+    ],
+    "fov": 46
+  },
+  "groundY": 0,
+  "actorScale": 0.9,
+  "marks": {
+    "offL": {
+      "x": -17,
+      "z": 8
+    },
+    "offR": {
+      "x": 17,
+      "z": 8
+    },
+    "front": {
+      "x": 0,
+      "z": 5.2
+    },
+    "front2": {
+      "x": 0,
+      "z": 3.6
+    },
+    "village": {
+      "x": -2,
+      "z": 4
+    },
+    "mapSpot": {
+      "x": 4.2,
+      "z": 1.6
+    },
+    "x1": {
+      "x": -4.6,
+      "z": 4.2
+    },
+    "x2": {
+      "x": 5.4,
+      "z": 4.4
+    },
+    "chestSpot": {
+      "x": 2.4,
+      "z": 0.8
+    }
+  },
+  "objects": {
+    "ship": {
+      "label": "السفينة"
+    },
+    "chest": {
+      "label": "صندوق الكنز"
+    },
+    "map": {
+      "label": "الخريطة"
+    },
+    "skull-rock": {
+      "label": "صخرة الجمجمة"
+    },
+    "x-1": {
+      "label": "العلامة ١"
+    },
+    "x-2": {
+      "label": "العلامة ٢"
+    },
+    "x-3": {
+      "label": "العلامة ٣"
+    },
+    "boat": {
+      "label": "القارب"
+    }
+  },
+  "type": "html",
+  "file": "../../worlds/pirate-island/scene.html"
+}

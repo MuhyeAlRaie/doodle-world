@@ -82,7 +82,7 @@ const TEAM_NAMES = {
 
 /** Movement profile (characterTypes) → story "kind". */
 export function kindOfProfile(profile) {
-  if (profile === 'sway') return 'still';
+  if (profile === 'sway' || profile === 'seat' || profile === 'cheer') return 'still';
   if (profile === 'fly' || profile === 'float' || profile === 'drift' || profile === 'swim') return 'air';
   return 'ground';
 }

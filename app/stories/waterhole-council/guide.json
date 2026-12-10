@@ -1,0 +1,78 @@
+{
+  "_notes": "Story guide shown on each world page (summary, ages, values, roles to draw as coloring sheets). Does not change how the story plays — story.json does that.",
+  "ages": {
+    "min": 4,
+    "max": 10
+  },
+  "summary": {
+    "ar": "تجفّ بركة الواحة من الحرّ، فيجتمع الحيوانات عند الفيل الحكيم. يرى القرد غيمةً خلف الجبل، ويقود الأسد الجميع نحوها معاً، فيأتي المطر وتمتلئ البركة ويتعلّم الجميع أن الماء كنزٌ نتشاركه.",
+    "en": "The oasis waterhole dries up in the heat, so the animals meet the wise elephant. The monkey spots a cloud behind the mountain, the lion leads everyone towards it together, the rain comes, the waterhole fills and all learn that water is a treasure we share."
+  },
+  "values": [
+    {
+      "ar": "الحفاظ على الماء",
+      "en": "Saving water"
+    },
+    {
+      "ar": "التعاون",
+      "en": "Teamwork"
+    },
+    {
+      "ar": "الحكمة",
+      "en": "Wisdom"
+    },
+    {
+      "ar": "الشجاعة",
+      "en": "Courage"
+    }
+  ],
+  "questions": [
+    {
+      "ar": "لماذا صغرت البركة؟",
+      "en": "Why did the waterhole shrink?"
+    },
+    {
+      "ar": "كيف ساعدت الحيوانات بعضها؟",
+      "en": "How did the animals help each other?"
+    },
+    {
+      "ar": "كيف نوفّر الماء في البيت؟",
+      "en": "How can we save water at home?"
+    }
+  ],
+  "drawRoles": [
+    {
+      "id": "explorer",
+      "title": {
+        "ar": "المستكشف الصغير",
+        "en": "The little explorer"
+      },
+      "prompt": {
+        "ar": "ارسم المستكشف بحقيبته ومنظاره.",
+        "en": "Draw the explorer with a backpack and binoculars."
+      }
+    },
+    {
+      "id": "elder",
+      "title": {
+        "ar": "الفيل الحكيم",
+        "en": "The wise elephant"
+      },
+      "prompt": {
+        "ar": "ارسم الفيل الكبير الحكيم.",
+        "en": "Draw the big wise elephant."
+      }
+    },
+    {
+      "id": "monkey",
+      "title": {
+        "ar": "القرد المشاكس",
+        "en": "The cheeky monkey"
+      },
+      "prompt": {
+        "ar": "ارسم القرد فوق الصخرة.",
+        "en": "Draw the monkey on the rock."
+      }
+    }
+  ]
+}

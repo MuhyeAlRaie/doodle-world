@@ -1,0 +1,78 @@
+{
+  "_notes": "Story guide shown on each world page (summary, ages, values, roles to draw as coloring sheets). Does not change how the story plays — story.json does that.",
+  "ages": {
+    "min": 3,
+    "max": 10
+  },
+  "summary": {
+    "ar": "في آخر يومٍ من رمضان يجتمع الجيران حول مائدة إفطارٍ طويلة، ويعلّق صانع الفوانيس الأنوار، وتأتي قطة جائعة فيعطيها الجميع نصيبها. ينطلق مدفع الإفطار، ثم يدور المسحّراتي بطبلته في الليل.",
+    "en": "On the last day of Ramadan the neighbours gather round a long iftar table, the lantern maker hangs the lights and a hungry cat gets her share too. The iftar cannon booms, and later the musaharati drums his way round the night."
+  },
+  "values": [
+    {
+      "ar": "المشاركة",
+      "en": "Sharing"
+    },
+    {
+      "ar": "حسن الجوار",
+      "en": "Good neighbours"
+    },
+    {
+      "ar": "الرفق بالحيوان",
+      "en": "Kindness to animals"
+    },
+    {
+      "ar": "الشكر",
+      "en": "Gratitude"
+    }
+  ],
+  "questions": [
+    {
+      "ar": "ماذا وضع الجيران على المائدة؟",
+      "en": "What did the neighbours put on the table?"
+    },
+    {
+      "ar": "لماذا أطعموا القطة؟",
+      "en": "Why did they feed the cat?"
+    },
+    {
+      "ar": "ماذا يقول المسحّراتي؟",
+      "en": "What does the musaharati say?"
+    }
+  ],
+  "drawRoles": [
+    {
+      "id": "musaharati",
+      "title": {
+        "ar": "المسحّراتي",
+        "en": "The musaharati"
+      },
+      "prompt": {
+        "ar": "ارسم المسحّراتي وطبلته.",
+        "en": "Draw the musaharati with his drum."
+      }
+    },
+    {
+      "id": "maker",
+      "title": {
+        "ar": "صانع الفوانيس",
+        "en": "The lantern maker"
+      },
+      "prompt": {
+        "ar": "ارسم فانوساً ملوّناً.",
+        "en": "Draw a colourful lantern."
+      }
+    },
+    {
+      "id": "cat",
+      "title": {
+        "ar": "القطة الجائعة",
+        "en": "The hungry cat"
+      },
+      "prompt": {
+        "ar": "ارسم القطة قرب المائدة.",
+        "en": "Draw the cat by the table."
+      }
+    }
+  ]
+}

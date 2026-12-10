@@ -1,0 +1,67 @@
+{
+  "camera": {
+    "position": [
+      0,
+      8.5,
+      19
+    ],
+    "target": [
+      0,
+      1.4,
+      3.5
+    ],
+    "fov": 46
+  },
+  "groundY": 0,
+  "actorScale": 0.9,
+  "marks": {
+    "offL": {
+      "x": -17,
+      "z": 8
+    },
+    "offR": {
+      "x": 17,
+      "z": 8
+    },
+    "front": {
+      "x": 0,
+      "z": 8.2
+    },
+    "front2": {
+      "x": 0,
+      "z": 6
+    },
+    "village": {
+      "x": 0,
+      "z": 4
+    },
+    "goalL": {
+      "x": -8.6,
+      "z": 6
+    },
+    "goalR": {
+      "x": 8.2,
+      "z": 6
+    },
+    "stands": {
+      "x": 0,
+      "z": 1.6
+    }
+  },
+  "objects": {
+    "trophy": {
+      "label": "الكأس"
+    },
+    "goal-left": {
+      "label": "المرمى الأيسر"
+    },
+    "goal-right": {
+      "label": "المرمى الأيمن"
+    },
+    "stands": {
+      "label": "المدرّجات"
+    }
+  },
+  "type": "html",
+  "file": "../../worlds/football-stadium/scene.html"
+}

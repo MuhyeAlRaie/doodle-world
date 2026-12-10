@@ -1,0 +1,180 @@
+{
+  "_notes": "World guide: categories, ages, teacher guide and printable coloring pages. Edit freely — docs/WORLD_GUIDES_AND_PRINTABLES.md. 'art' ids come from app/src/guides/art.js; 'type' = the character type id in world.json.",
+  "categories": [
+    "numbers-math",
+    "nature-animals"
+  ],
+  "ages": {
+    "min": 3,
+    "max": 7
+  },
+  "duration": {
+    "ar": "٢٠–٣٠ دقيقة",
+    "en": "20–30 minutes"
+  },
+  "about": {
+    "ar": "مزرعة فيها أربع حظائر مرقّمة (١ ٢ ٣ ٤) تتّسع لعدد الحيوانات نفسه. الحيوانات تملأ الحظائر بالترتيب فنعدّها معاً، والخضار تنمو في الحديقة، والجرّار يدور، والبطّات تمشي في طابور.",
+    "en": "A farm with four numbered pens (1 2 3 4) that hold that many animals. The animals fill the pens in order so we count together; vegetables grow, a tractor drives round and ducklings walk in a line."
+  },
+  "goals": [
+    {
+      "ar": "العدّ من ١ إلى ١٠ وربط العدد بالكمية.",
+      "en": "Counting 1–10 and matching numbers to amounts."
+    },
+    {
+      "ar": "التعرّف على الأرقام العربية ١ ٢ ٣ ٤.",
+      "en": "Recognising the numerals 1 2 3 4."
+    },
+    {
+      "ar": "حيوانات المزرعة وأصواتها وما تعطينا.",
+      "en": "Farm animals, their sounds and what they give us."
+    },
+    {
+      "ar": "الرفق بالحيوان.",
+      "en": "Kindness to animals."
+    }
+  ],
+  "before": [
+    {
+      "ar": "قلّدوا أصوات الحيوانات: من يقول ماء؟ ومن يقول موو؟",
+      "en": "Make animal sounds: who says baa? Who says moo?"
+    },
+    {
+      "ar": "اعرضوا الأرقام ١ ٢ ٣ ٤ واطلبوا من الأطفال إظهارها بأصابعهم.",
+      "en": "Show 1 2 3 4 and ask children to show them with their fingers."
+    }
+  ],
+  "during": [
+    {
+      "ar": "بعد كل حيوان جديد، عدّوا: كم في الحظيرة ١؟ و٢؟ هل امتلأت؟",
+      "en": "After each new animal count: how many in pen 1? In pen 2? Is it full?"
+    },
+    {
+      "ar": "لاحظوا أن الحظيرة ٤ أكبر لأنها تتّسع لأربعة.",
+      "en": "Notice pen 4 is bigger because it holds four."
+    }
+  ],
+  "after": [
+    {
+      "ar": "اجمعوا: ١ + ٢ + ٣ + ٤ = ؟ (المجموع ١٠).",
+      "en": "Add: 1 + 2 + 3 + 4 = ? (the total is 10)."
+    },
+    {
+      "ar": "ارسموا حظيرة على الورق وضعوا فيها العدد الصحيح من الحيوانات.",
+      "en": "Draw a pen on paper and put the right number of animals in it."
+    }
+  ],
+  "activities": [
+    {
+      "skill": "numbers",
+      "title": {
+        "ar": "املأ الحظيرة",
+        "en": "Fill the pen"
+      },
+      "steps": {
+        "ar": "يختار الطفل رقماً ويرسم حيوانات بعدده.",
+        "en": "The child picks a number and draws that many animals."
+      }
+    },
+    {
+      "skill": "science",
+      "title": {
+        "ar": "ماذا تعطينا الحيوانات؟",
+        "en": "What do animals give us?"
+      },
+      "steps": {
+        "ar": "الحليب من البقرة، البيض من الدجاجة، الصوف من الخروف.",
+        "en": "Milk from cows, eggs from hens, wool from sheep."
+      }
+    },
+    {
+      "skill": "motor",
+      "title": {
+        "ar": "مشية الحيوانات",
+        "en": "Animal walks"
+      },
+      "steps": {
+        "ar": "امشوا كالبطة، اقفزوا كالأرنب، ازحفوا كالسلحفاة.",
+        "en": "Waddle like a duck, hop like a bunny, crawl like a tortoise."
+      }
+    },
+    {
+      "skill": "values",
+      "title": {
+        "ar": "رفيق الحيوان",
+        "en": "Animal friend"
+      },
+      "steps": {
+        "ar": "كيف نعامل الحيوانات بلطف؟ (الماء، الطعام، اللمس الهادئ).",
+        "en": "How do we treat animals kindly? (water, food, gentle touch)."
+      }
+    }
+  ],
+  "questions": [
+    {
+      "ar": "كم حيواناً في الحظيرة رقم ٣؟",
+      "en": "How many animals are in pen 3?"
+    },
+    {
+      "ar": "أي حظيرة فيها أكثر؟ لماذا؟",
+      "en": "Which pen has the most? Why?"
+    },
+    {
+      "ar": "لو جاء حيوان جديد، أين يذهب؟",
+      "en": "If a new animal arrives, where does it go?"
+    }
+  ],
+  "freeDraw": {
+    "ar": "ارسم حيواناً من حيوانات المزرعة.",
+    "en": "Draw a farm animal."
+  },
+  "motif": "leaf",
+  "suggestedCharacters": [
+    {
+      "art": "cow",
+      "type": "animal",
+      "name": {
+        "ar": "البقرة",
+        "en": "Cow"
+      }
+    },
+    {
+      "art": "duck",
+      "type": "duck",
+      "name": {
+        "ar": "البطّة",
+        "en": "Duck"
+      }
+    },
+    {
+      "art": "carrot",
+      "type": "plant",
+      "name": {
+        "ar": "الجزرة",
+        "en": "Carrot"
+      }
+    },
+    {
+      "art": "bunny",
+      "type": "animal",
+      "name": {
+        "ar": "الأرنب",
+        "en": "Bunny"
+      }
+    }
+  ],
+  "tips": [
+    {
+      "ar": "استخدموا أقلام تلوين عريضة وغامقة لتحديد الرسمة — هكذا يقصّها التطبيق بدقة أكبر.",
+      "en": "Use thick, dark markers for the outline — the app cuts the drawing out more cleanly."
+    },
+    {
+      "ar": "رسمة واحدة في كل ورقة، ولوّنوها بالكامل بدون فراغات بيضاء كبيرة.",
+      "en": "One drawing per sheet, coloured in fully without big white gaps."
+    },
+    {
+      "ar": "قبل الإرسال، اختاروا على الهاتف «شو هي رسمتك؟» — هذا يحدّد مكانها وحركتها في العالم.",
+      "en": "Before sending, choose “What is your drawing?” on the phone — it decides where it goes and how it moves."
+    }
+  ]
+}

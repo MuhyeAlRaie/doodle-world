@@ -1,0 +1,179 @@
+{
+  "_notes": "World guide: categories, ages, teacher guide and printable coloring pages. Edit freely — docs/WORLD_GUIDES_AND_PRINTABLES.md. 'art' ids come from app/src/guides/art.js; 'type' = the character type id in world.json.",
+  "categories": [
+    "letters-words"
+  ],
+  "ages": {
+    "min": 3,
+    "max": 7
+  },
+  "duration": {
+    "ar": "٢٠–٣٠ دقيقة",
+    "en": "20–30 minutes"
+  },
+  "about": {
+    "ar": "قطار بخاري يدور حول تلّة الحروف، كل عربة تحمل حرفاً. الركّاب يسافرون في العربات، والحروف التي يرسمها الأطفال تُعلَّق على لوحة الحروف في المحطة.",
+    "en": "A steam train loops around Letter Hill with a letter on every wagon. Passengers ride in the wagons and the letters the children draw hang on the Letter Board at the station."
+  },
+  "goals": [
+    {
+      "ar": "التعرّف على الحروف العربية الأولى: أ ب ت ث.",
+      "en": "Meet the first Arabic letters: Alif, Ba, Ta, Tha."
+    },
+    {
+      "ar": "ربط الحرف بصوته وبكلمة.",
+      "en": "Link each letter to its sound and a word."
+    },
+    {
+      "ar": "بناء أول كلمات بسيطة.",
+      "en": "Build first simple words."
+    },
+    {
+      "ar": "الانتظار في الدور وآداب الركوب.",
+      "en": "Waiting your turn and good manners when travelling."
+    }
+  ],
+  "before": [
+    {
+      "ar": "غنّوا أنشودة الحروف واطلبوا من كل طفل اختيار حرف يحبّه.",
+      "en": "Sing the alphabet song and let each child choose a favourite letter."
+    },
+    {
+      "ar": "اسألوا: ما أول حرف في اسمك؟",
+      "en": "Ask: what is the first letter of your name?"
+    }
+  ],
+  "during": [
+    {
+      "ar": "من يرسم حرفاً يختار «حرف على اللوحة»، ومن يرسم شخصية يختار «راكب في القطار».",
+      "en": "Children drawing a letter choose “Letter on the board”; those drawing a character choose “Train passenger”."
+    },
+    {
+      "ar": "عندما يمرّ القطار، نادوا اسم الحرف على كل عربة.",
+      "en": "When the train passes, call out the letter on each wagon."
+    }
+  ],
+  "after": [
+    {
+      "ar": "رتّبوا حروف اللوحة لتكوين كلمة: بيت، باب، توت.",
+      "en": "Arrange the board letters into words: bayt, bab, toot."
+    },
+    {
+      "ar": "اصنعوا تذاكر قطار عليها حرف كل طفل.",
+      "en": "Make train tickets with each child's letter."
+    }
+  ],
+  "activities": [
+    {
+      "skill": "letters",
+      "title": {
+        "ar": "محطة الحرف",
+        "en": "Letter station"
+      },
+      "steps": {
+        "ar": "لكل عربة حرف: يذكر الأطفال كلمة تبدأ به (أ: أرنب، ب: بطة…).",
+        "en": "Each wagon has a letter: children say a word starting with it (A: arnab, B: batta…)."
+      }
+    },
+    {
+      "skill": "language",
+      "title": {
+        "ar": "أول كلمة",
+        "en": "First word"
+      },
+      "steps": {
+        "ar": "كوّنوا كلمة من ثلاثة حروف على اللوحة واقرؤوها معاً.",
+        "en": "Make a three-letter word on the board and read it together."
+      }
+    },
+    {
+      "skill": "motor",
+      "title": {
+        "ar": "قطار الصف",
+        "en": "Classroom train"
+      },
+      "steps": {
+        "ar": "يمشي الأطفال في طابور كالقطار: تشووو تشووو، ويتوقّفون عند كل «محطة حرف».",
+        "en": "Children walk in a line like a train: choo choo, stopping at each “letter station”."
+      }
+    },
+    {
+      "skill": "art",
+      "title": {
+        "ar": "حرفي الملوّن",
+        "en": "My colourful letter"
+      },
+      "steps": {
+        "ar": "يزيّن كل طفل الحرف الأول من اسمه بالألوان والنقاط.",
+        "en": "Each child decorates the first letter of their name with colours and dots."
+      }
+    }
+  ],
+  "questions": [
+    {
+      "ar": "ما الحرف الذي على العربة الزرقاء؟",
+      "en": "Which letter is on the blue wagon?"
+    },
+    {
+      "ar": "ما الكلمة التي كوّنّاها؟",
+      "en": "What word did we make?"
+    },
+    {
+      "ar": "إلى أين تحبّ أن يأخذك القطار؟",
+      "en": "Where would you like the train to take you?"
+    }
+  ],
+  "freeDraw": {
+    "ar": "ارسم حرفاً كبيراً ملوّناً أو راكباً في قطار الحروف.",
+    "en": "Draw a big colourful letter or a passenger for the Alphabet Express."
+  },
+  "motif": "letter",
+  "suggestedCharacters": [
+    {
+      "art": "train",
+      "type": "passenger",
+      "name": {
+        "ar": "القطار الصغير",
+        "en": "Little train"
+      }
+    },
+    {
+      "art": "bunny",
+      "type": "passenger",
+      "name": {
+        "ar": "الراكب الأرنب",
+        "en": "Bunny passenger"
+      }
+    },
+    {
+      "art": "star",
+      "type": "letter",
+      "name": {
+        "ar": "نجمة الحروف",
+        "en": "Letter star"
+      }
+    },
+    {
+      "art": "butterfly",
+      "type": "kite",
+      "name": {
+        "ar": "الفراشة الطائرة",
+        "en": "Flying butterfly"
+      }
+    }
+  ],
+  "tips": [
+    {
+      "ar": "استخدموا أقلام تلوين عريضة وغامقة لتحديد الرسمة — هكذا يقصّها التطبيق بدقة أكبر.",
+      "en": "Use thick, dark markers for the outline — the app cuts the drawing out more cleanly."
+    },
+    {
+      "ar": "رسمة واحدة في كل ورقة، ولوّنوها بالكامل بدون فراغات بيضاء كبيرة.",
+      "en": "One drawing per sheet, coloured in fully without big white gaps."
+    },
+    {
+      "ar": "قبل الإرسال، اختاروا على الهاتف «شو هي رسمتك؟» — هذا يحدّد مكانها وحركتها في العالم.",
+      "en": "Before sending, choose “What is your drawing?” on the phone — it decides where it goes and how it moves."
+    }
+  ]
+}

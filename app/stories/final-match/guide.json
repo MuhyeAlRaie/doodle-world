@@ -1,0 +1,78 @@
+{
+  "_notes": "Story guide shown on each world page (summary, ages, values, roles to draw as coloring sheets). Does not change how the story plays — story.json does that.",
+  "ages": {
+    "min": 3,
+    "max": 10
+  },
+  "summary": {
+    "ar": "في مباراة النهائي يتعلّم الفريق من مدرّبه أن يمرّر الكرة، ويقف الحارس ثابتاً، ويسجّل الكابتن هدف الفوز في آخر دقيقة… لكنّ الجميع يفوز لأنهم لعبوا معاً وبلطف.",
+    "en": "In the big final the team learns from the coach to pass the ball, the keeper stands firm and the captain scores the winning goal in the last minute… but everyone wins because they played together and played fair."
+  },
+  "values": [
+    {
+      "ar": "روح الفريق",
+      "en": "Team spirit"
+    },
+    {
+      "ar": "اللعب النظيف",
+      "en": "Fair play"
+    },
+    {
+      "ar": "المثابرة",
+      "en": "Perseverance"
+    },
+    {
+      "ar": "تهنئة الآخرين",
+      "en": "Congratulating others"
+    }
+  ],
+  "questions": [
+    {
+      "ar": "لماذا قال المدرّب إن الفريق أقوى من لاعبٍ وحده؟",
+      "en": "Why did the coach say the team is stronger than one player?"
+    },
+    {
+      "ar": "ماذا يعني أن نلعب بلطف؟",
+      "en": "What does playing fair mean?"
+    },
+    {
+      "ar": "كيف نهنّئ الفريق الآخر؟",
+      "en": "How do we congratulate the other team?"
+    }
+  ],
+  "drawRoles": [
+    {
+      "id": "captain",
+      "title": {
+        "ar": "الكابتن",
+        "en": "The captain"
+      },
+      "prompt": {
+        "ar": "ارسم كابتن الفريق بقميصه.",
+        "en": "Draw the team captain in their kit."
+      }
+    },
+    {
+      "id": "keeper",
+      "title": {
+        "ar": "حارس المرمى",
+        "en": "The goalkeeper"
+      },
+      "prompt": {
+        "ar": "ارسم الحارس بقفّازاته الكبيرة.",
+        "en": "Draw the keeper with big gloves."
+      }
+    },
+    {
+      "id": "referee",
+      "title": {
+        "ar": "الحكم",
+        "en": "The referee"
+      },
+      "prompt": {
+        "ar": "ارسم الحكم وصافرته.",
+        "en": "Draw the referee with the whistle."
+      }
+    }
+  ]
+}

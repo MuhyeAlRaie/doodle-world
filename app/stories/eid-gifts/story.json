@@ -1,0 +1,365 @@
+{
+  "id": "eid-gifts",
+  "title": {
+    "ar": "عيديّة الأصدقاء",
+    "en": "The Eid Gift"
+  },
+  "worlds": [
+    "eid-square"
+  ],
+  "music": {
+    "chord": [
+      293.66,
+      349.23,
+      440.0,
+      523.25
+    ],
+    "tempo": 0.55
+  },
+  "roles": [
+    {
+      "id": "early",
+      "title": {
+        "ar": "المستيقظ باكراً",
+        "en": "The Early Riser"
+      },
+      "prefer": "ground",
+      "minDrawings": 1,
+      "cast": {
+        "ar": "وأوّل من استيقظ صباح العيد… {name}!",
+        "en": "And the first one awake on Eid morning… {name}!"
+      }
+    },
+    {
+      "id": "grandpa",
+      "title": {
+        "ar": "الجدّ الطيّب",
+        "en": "Kind Grandpa"
+      },
+      "prefer": "still",
+      "minDrawings": 2
+    },
+    {
+      "id": "baker",
+      "title": {
+        "ar": "صانع الكعك",
+        "en": "The Ka'ak Baker"
+      },
+      "prefer": "ground",
+      "minDrawings": 3
+    },
+    {
+      "id": "balloon",
+      "title": {
+        "ar": "البالون الهارب",
+        "en": "The Runaway Balloon"
+      },
+      "prefer": "air",
+      "minDrawings": 4,
+      "cast": {
+        "ar": "وانتبهوا… البالون الهارب هو {name}!",
+        "en": "Watch out… the runaway balloon is {name}!"
+      }
+    }
+  ],
+  "helpers": {
+    "title": {
+      "ar": "من أهل الحيّ",
+      "en": "Neighbour"
+    },
+    "cast": {
+      "ar": "وأهل الحيّ المحتفلون: {names}!",
+      "en": "And the neighbours celebrating: {names}!"
+    },
+    "teams": [
+      {
+        "ar": "فريق الأراجيح",
+        "en": "Team Swings"
+      },
+      {
+        "ar": "فريق الدبكة",
+        "en": "Team Dabke"
+      },
+      {
+        "ar": "فريق المعمول",
+        "en": "Team Ma'amoul"
+      },
+      {
+        "ar": "فريق البالونات",
+        "en": "Team Balloons"
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "mood": "day",
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "effect",
+          "name": "glow",
+          "at": "المسجد"
+        },
+        {
+          "do": "sfx",
+          "name": "sparkle"
+        }
+      ],
+      "say": [
+        {
+          "ar": "صباح العيد! كبّر المسجد: الله أكبر، الله أكبر… ولبس الجميع ثيابهم الجديدة.",
+          "en": "Eid morning! The mosque called out: Allahu Akbar, Allahu Akbar… and everyone put on their new clothes."
+        }
+      ]
+    },
+    {
+      "cast": true
+    },
+    {
+      "camera": {
+        "shot": "focus",
+        "on": [
+          "early"
+        ]
+      },
+      "start": [
+        {
+          "do": "move",
+          "who": "early",
+          "to": "front"
+        },
+        {
+          "do": "jump",
+          "who": "early"
+        }
+      ],
+      "say": [
+        {
+          "ar": "استيقظ {early} باكراً وقال: عيد مبارك! كلّ عامٍ وأنتم بخير!",
+          "en": "{early} woke up early and said: Eid Mubarak! Happy Eid, everyone!"
+        }
+      ]
+    },
+    {
+      "requires": [
+        "grandpa"
+      ],
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "move",
+          "who": "grandpa",
+          "to": "village"
+        },
+        {
+          "do": "gather",
+          "who": "helpers",
+          "to": "village"
+        }
+      ],
+      "say": [
+        {
+          "ar": "جلس {grandpa} الجدّ الطيّب في الساحة، ووزّع العيديّة وقال: العيد فرحةٌ نتقاسمها.",
+          "en": "{grandpa}, kind grandpa, sat in the square handing out Eid money and said: Eid is a joy we share."
+        }
+      ]
+    },
+    {
+      "requires": [
+        "baker"
+      ],
+      "camera": {
+        "shot": "object",
+        "on": "البسطة"
+      },
+      "start": [
+        {
+          "do": "move",
+          "who": "baker",
+          "to": "stallSpot"
+        },
+        {
+          "do": "effect",
+          "name": "glow",
+          "at": "البسطة"
+        }
+      ],
+      "say": [
+        {
+          "ar": "وعند البسطة، قدّم {baker} صحون الكعك والمعمول: تفضّلوا… طازجٌ من الفرن!",
+          "en": "At the stall, {baker} offered plates of ka'ak and ma'amoul: Help yourselves… fresh from the oven!"
+        }
+      ]
+    },
+    {
+      "requires": [
+        "balloon"
+      ],
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "chase",
+          "who": "balloon"
+        },
+        {
+          "do": "sfx",
+          "name": "whoosh"
+        }
+      ],
+      "say": [
+        {
+          "ar": "وفجأة… أفلت {balloon} من العربة وطار نحو المئذنة!",
+          "en": "Suddenly… {balloon} slipped away from the cart and floated towards the minaret!"
+        }
+      ]
+    },
+    {
+      "requires": [
+        "helpers",
+        "balloon"
+      ],
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "gather",
+          "who": "helpers",
+          "to": "front2"
+        },
+        {
+          "do": "jump",
+          "who": "helpers"
+        }
+      ],
+      "say": [
+        {
+          "ar": "مدّ {helpersCall} أيديهم معاً… قفزوا… وأمسكوا الخيط!",
+          "en": "{helpersCall} reached up together… jumped… and caught the string!"
+        }
+      ],
+      "end": [
+        {
+          "do": "sfx",
+          "name": "pop"
+        },
+        {
+          "do": "celebrate",
+          "who": "all"
+        }
+      ]
+    },
+    {
+      "camera": {
+        "shot": "object",
+        "on": "الأراجيح"
+      },
+      "start": [
+        {
+          "do": "gather",
+          "who": "all",
+          "to": "swingSpot"
+        },
+        {
+          "do": "effect",
+          "name": "glow",
+          "at": "الأراجيح"
+        },
+        {
+          "do": "sfx",
+          "name": "giggle"
+        }
+      ],
+      "say": [
+        {
+          "ar": "ثم ركب الجميع الأراجيح… وطاروا عالياً: وييييي!",
+          "en": "Then everyone rode the swings… and flew up high: wheeeee!"
+        }
+      ]
+    },
+    {
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "gather",
+          "who": "all",
+          "to": "front"
+        },
+        {
+          "do": "celebrate",
+          "who": "all"
+        },
+        {
+          "do": "sfx",
+          "name": "drumroll"
+        }
+      ],
+      "say": [
+        {
+          "ar": "واصطفّوا على السجّادة ورقصوا الدبكة: يمين… شمال… ودبكة!",
+          "en": "They lined up on the rug and danced dabke: right… left… and stamp!"
+        }
+      ]
+    },
+    {
+      "camera": {
+        "shot": "focus",
+        "on": [
+          "early"
+        ]
+      },
+      "start": [
+        {
+          "do": "wiggle",
+          "who": "early"
+        }
+      ],
+      "say": [
+        {
+          "ar": "ثم قال {early}: سنشتري بالعيديّة هدايا لأطفالٍ لا يملكون ألعاباً.",
+          "en": "Then {early} said: Let's use our Eid money to buy presents for children who have no toys."
+        }
+      ]
+    },
+    {
+      "mood": "bright",
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "gather",
+          "who": "all",
+          "to": "front"
+        },
+        {
+          "do": "celebrate",
+          "who": "all"
+        },
+        {
+          "do": "effect",
+          "name": "burst",
+          "at": "لافتة العيد"
+        },
+        {
+          "do": "sfx",
+          "name": "fanfare"
+        }
+      ],
+      "say": [
+        {
+          "ar": "فالعيد أجمل… عندما نُفرح غيرنا. عيد مبارك يا أبطال!",
+          "en": "Because Eid is even better… when we make others happy. Eid Mubarak, heroes!"
+        }
+      ]
+    }
+  ]
+}

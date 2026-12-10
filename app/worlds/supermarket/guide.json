@@ -1,0 +1,188 @@
+{
+  "_notes": "World guide: categories, ages, teacher guide and printable coloring pages. Edit freely — docs/WORLD_GUIDES_AND_PRINTABLES.md. 'art' ids come from app/src/guides/art.js; 'type' = the character type id in world.json.",
+  "categories": [
+    "city-life",
+    "numbers-math"
+  ],
+  "ages": {
+    "min": 3,
+    "max": 9
+  },
+  "duration": {
+    "ar": "٢٠–٣٠ دقيقة",
+    "en": "20–30 minutes"
+  },
+  "about": {
+    "ar": "سوبرماركت الحيّ بأقسامه: المخبز، الفواكه، الخضار، ثلاجة الحليب والمشروبات، وصندوق الحلويات. كل رسمة تذهب إلى الرفّ الصحيح، والمتسوّقون يتجوّلون في الممرّات.",
+    "en": "The neighbourhood supermarket with its sections: bakery, fruit, vegetables, the milk & drinks fridge and the sweets rack. Every drawing goes to the right shelf while shoppers stroll the aisles."
+  },
+  "goals": [
+    {
+      "ar": "التصنيف: لكل شيءٍ مجموعة ومكان.",
+      "en": "Sorting: everything belongs to a group and a place."
+    },
+    {
+      "ar": "التعرّف على الأطعمة الصحية وأقسام المتجر.",
+      "en": "Learn about healthy food and the sections of a shop."
+    },
+    {
+      "ar": "العدّ والمقارنة (أكثر / أقل).",
+      "en": "Counting and comparing (more / fewer)."
+    },
+    {
+      "ar": "آداب التسوّق والتعامل مع البائع.",
+      "en": "Good manners when shopping and talking to the shopkeeper."
+    }
+  ],
+  "before": [
+    {
+      "ar": "اسألوا: ماذا نشتري من السوبرماركت؟ في أي قسم نجد الخبز؟ والحليب؟",
+      "en": "Ask: what do we buy at the supermarket? Which section has bread? And milk?"
+    },
+    {
+      "ar": "اعرضوا صوراً لأطعمة واطلبوا تصنيفها: فاكهة، خضار، مخبوزات، مشروبات.",
+      "en": "Show pictures of food and sort them: fruit, vegetables, bakes, drinks."
+    }
+  ],
+  "during": [
+    {
+      "ar": "قبل الإرسال يختار الطفل القسم الصحيح لرسمته على الهاتف — ثم نرى هل ذهبت إلى الرفّ الصحيح.",
+      "en": "Before sending, the child picks the right section on the phone — then we check it landed on the right shelf."
+    },
+    {
+      "ar": "عدّوا الرسومات في كل رفّ: أين الأكثر؟ أين الأقل؟",
+      "en": "Count the drawings on each shelf: where are the most? The fewest?"
+    }
+  ],
+  "after": [
+    {
+      "ar": "العبوا «البائع والمشتري» بنقود ورقية من صنعكم.",
+      "en": "Play “shopkeeper and customer” with home-made paper money."
+    },
+    {
+      "ar": "اكتبوا معاً قائمة مشتريات لوجبةٍ صحية.",
+      "en": "Write a shopping list together for a healthy meal."
+    }
+  ],
+  "activities": [
+    {
+      "skill": "numbers",
+      "title": {
+        "ar": "كم رغيفاً؟",
+        "en": "How many loaves?"
+      },
+      "steps": {
+        "ar": "عدّوا الرسومات على رفّ المخبز ثم أضيفوا رغيفين: كم صار المجموع؟",
+        "en": "Count the drawings on the bakery shelf, then add two: how many now?"
+      }
+    },
+    {
+      "skill": "science",
+      "title": {
+        "ar": "طعام صحي",
+        "en": "Healthy plate"
+      },
+      "steps": {
+        "ar": "يختار كل طفل شيئاً من كل قسم ليصنع طبقاً صحياً متوازناً.",
+        "en": "Each child picks one thing from each section to build a balanced plate."
+      }
+    },
+    {
+      "skill": "social",
+      "title": {
+        "ar": "السوق الصغير",
+        "en": "Little market"
+      },
+      "steps": {
+        "ar": "يتبادل الأطفال الأدوار: بائع، مشترٍ، أمين صندوق، ويستخدمون كلمات شكراً ومن فضلك.",
+        "en": "Children take turns as seller, buyer and cashier, using please and thank you."
+      }
+    },
+    {
+      "skill": "language",
+      "title": {
+        "ar": "أسماء الأقسام",
+        "en": "Section names"
+      },
+      "steps": {
+        "ar": "اقرؤوا لافتات الأقسام: مخبز، فواكه، خضار… واكتبوا الكلمة تحت كل رسمة.",
+        "en": "Read the section signs: bakery, fruit, vegetables… and write the word under each drawing."
+      }
+    }
+  ],
+  "questions": [
+    {
+      "ar": "لماذا نضع الحليب في الثلاجة؟",
+      "en": "Why do we keep milk in the fridge?"
+    },
+    {
+      "ar": "ما الفاكهة التي تحبّها؟ ما لونها؟",
+      "en": "Which fruit do you like? What colour is it?"
+    },
+    {
+      "ar": "كيف نساعد في ترتيب البيت أو الصف؟",
+      "en": "How can we help keep our home or classroom tidy?"
+    }
+  ],
+  "freeDraw": {
+    "ar": "ارسم شيئاً نشتريه من السوبرماركت.",
+    "en": "Draw something we buy at the supermarket."
+  },
+  "motif": "apple",
+  "suggestedCharacters": [
+    {
+      "art": "bread",
+      "type": "bread",
+      "name": {
+        "ar": "رغيف الخبز",
+        "en": "Loaf of bread"
+      }
+    },
+    {
+      "art": "apple",
+      "type": "fruit",
+      "name": {
+        "ar": "التفاحة",
+        "en": "Apple"
+      }
+    },
+    {
+      "art": "carrot",
+      "type": "vegetable",
+      "name": {
+        "ar": "الجزرة",
+        "en": "Carrot"
+      }
+    },
+    {
+      "art": "milk",
+      "type": "drink",
+      "name": {
+        "ar": "علبة الحليب",
+        "en": "Milk carton"
+      }
+    },
+    {
+      "art": "lollipop",
+      "type": "sweets",
+      "name": {
+        "ar": "المصّاصة",
+        "en": "Lollipop"
+      }
+    }
+  ],
+  "tips": [
+    {
+      "ar": "استخدموا أقلام تلوين عريضة وغامقة لتحديد الرسمة — هكذا يقصّها التطبيق بدقة أكبر.",
+      "en": "Use thick, dark markers for the outline — the app cuts the drawing out more cleanly."
+    },
+    {
+      "ar": "رسمة واحدة في كل ورقة، ولوّنوها بالكامل بدون فراغات بيضاء كبيرة.",
+      "en": "One drawing per sheet, coloured in fully without big white gaps."
+    },
+    {
+      "ar": "قبل الإرسال، اختاروا على الهاتف «شو هي رسمتك؟» — هذا يحدّد مكانها وحركتها في العالم.",
+      "en": "Before sending, choose “What is your drawing?” on the phone — it decides where it goes and how it moves."
+    }
+  ]
+}

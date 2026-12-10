@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ليالي رمضان — Ramadan Nights (Three.js r160)</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#0f1a3d}canvas{display:block}</style>
+<script type="importmap">{ "imports": { "three": "https://esm.sh/three@0.160.0", "three/addons/": "https://esm.sh/three@0.160.0/examples/jsm/" } }</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { makeKit } from '../_kit/kit.js';
+
+/* =========================================================================
+   RAMADAN NIGHTS — a neighbourhood square just after sunset. A crescent
+   moon, a mosque with glowing windows, houses with warm lights, strings of
+   fanous lanterns and a long iftar table shared by the neighbours.
+   Food drawings go on the table ("plate-1…10"), lantern drawings hang on
+   the lantern line ("hook-1…8"), neighbours visit each other, the
+   musaharati walks round the square with his drum, stars float in the sky.
+   Named objects: "mosque", "minaret", "moon", "table", "lantern-line",
+   "cannon", "big-lantern", "houses".
+   ========================================================================= */
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+document.body.appendChild(renderer.domElement);
+const K = makeKit(THREE, { seed: 41 });
+K.setupRenderer(renderer, { exposure: 1.15 });
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0f1a3d);
+scene.fog = new THREE.Fog(0x1a2752, 40, 120);
+const camera = new THREE.PerspectiveCamera(46, innerWidth / innerHeight, 0.1, 300);
+camera.position.set(0, 6.9, 20.5);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 2.5, 0);
+controls.update();
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+
+K.sky(scene, [[0, '#0a1233'], [0.55, '#1b2a63'], [0.82, '#4b3f8a'], [1, '#c77a6a']], { stars: 420 });
+const moon = K.disc(scene, { x: -26, y: 34, z: -120, r: 9, color: '#fff2b8', halo: '255,230,160', crescent: true });
+moon.name = 'moon';
+const L = K.lights(scene, { sky: 0x5a6fb8, ground: 0x2a2240, hemi: 0.9, sun: 0xaabfff, sunI: 0.75, sunPos: [-10, 18, 10], area: 20 });
+
+/* ------------------------------------------------------------ ground */
+const G = { w: 60, d: 46, cx: 0, cz: 0, res: 1536 };
+const g2c = K.g2c(G);
+K.ground(scene, {
+  ...G,
+  draw(ctx, w, h) {
+    ctx.fillStyle = '#7d6e86'; ctx.fillRect(0, 0, w, h);
+    const s = 26;
+    for (let y = 0; y < h; y += s) for (let x = (y / s) % 2 ? -s / 2 : 0; x < w; x += s) { ctx.fillStyle = K.pick(['#837491', '#776a86', '#8a7b95']); ctx.fillRect(x + 1, y + 1, s - 2, s - 2); }
+    // warm light pools (lanterns, table, doors)
+    const pool = (x, z, r, a = 0.35) => { const [cx, cy] = g2c(x, z); const g = ctx.createRadialGradient(cx, cy, 4, cx, cy, r); g.addColorStop(0, `rgba(255,190,110,${a})`); g.addColorStop(1, 'rgba(255,190,110,0)'); ctx.fillStyle = g; ctx.fillRect(cx - r, cy - r, r * 2, r * 2); };
+    pool(0, 3.6, 260, 0.45); pool(-9, -3, 140); pool(9, -3, 140); pool(0, -6.5, 170); pool(-5, 5, 110); pool(5, 5, 110);
+  },
+});
+
+/* ------------------------------------------------------------ mosque */
+const mosque = K.group({ x: 0, z: -10.5, name: 'mosque', parent: scene });
+const stone = K.mat(0xd9c7a8, { rough: 0.9 });
+const archTex = K.tex(512, 256, (ctx, w, h) => {
+  ctx.fillStyle = '#8f7f6a'; ctx.fillRect(0, 0, w, h);
+  for (let i = 0; i < 5; i++) { const x = 40 + i * 92; ctx.fillStyle = '#ffc45c'; ctx.beginPath(); ctx.moveTo(x, h - 20); ctx.lineTo(x, 110); ctx.quadraticCurveTo(x + 32, 40, x + 64, 110); ctx.lineTo(x + 64, h - 20); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(x + 30, 80, 4, h - 100); }
+  ctx.fillStyle = '#2ec4b6'; ctx.fillRect(0, 10, w, 14);
+});
+const archLit = new THREE.MeshStandardMaterial({ map: archTex, emissiveMap: archTex, emissive: 0xffffff, emissiveIntensity: 0.55, roughness: 0.9 });
+K.mesh(new THREE.BoxGeometry(10, 5, 5), [stone, stone, stone, stone, archLit, stone], { y: 2.5, parent: mosque });
+K.cyl(2.3, 2.5, 1.0, stone, { y: 5.5, parent: mosque }, 24);
+const domeM = K.mat(0x2ec4b6, { rough: 0.35, metal: 0.2, emissive: 0x0b4a44, ei: 0.5 });
+K.mesh(new THREE.SphereGeometry(2.3, 28, 16, 0, Math.PI * 2, 0, Math.PI / 2), domeM, { y: 6.0, s: [1, 1.15, 1], parent: mosque });
+const gold = K.mat(0xffc93c, { metal: 0.6, rough: 0.3, emissive: 0x6a4a00, ei: 0.6 });
+K.cyl(0.05, 0.05, 1.0, gold, { y: 9.0, parent: mosque }, 6);
+K.torus(0.32, 0.06, gold, { y: 9.75, parent: mosque }, Math.PI * 1.4).rotation.z = 0.9;
+for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2; K.ball(0.07, K.glow(0xfff1a8), { x: Math.cos(a) * 2.35, y: 6.05, z: Math.sin(a) * 2.35, parent: mosque, cast: false }, 6); }
+const minaret = K.group({ x: 6.8, z: -10, name: 'minaret', parent: scene });
+K.cyl(0.75, 0.9, 9.5, stone, { y: 4.75, parent: minaret }, 12);
+K.cyl(1.1, 1.0, 0.35, K.mat(0x2ec4b6), { y: 8.0, parent: minaret }, 12);
+K.cyl(0.6, 0.7, 2.0, stone, { y: 10.4, parent: minaret }, 12);
+K.cone(0.7, 1.6, gold, { y: 12.2, parent: minaret }, 12);
+const ringLights = [];
+for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2; ringLights.push(K.ball(0.08, K.glow(0x9ff3ff), { x: Math.cos(a) * 1.12, y: 8.25, z: Math.sin(a) * 1.12, parent: minaret, cast: false }, 6)); }
+K.onFrame((t) => ringLights.forEach((b, i) => b.scale.setScalar(0.7 + Math.max(0, Math.sin(t * 3 - i * 0.6)) * 0.8)));
+const mosqueGlow = new THREE.PointLight(0xffc477, 14, 16, 1.6); mosqueGlow.position.set(0, 3, -6.5); scene.add(mosqueGlow);
+
+/* ------------------------------------------------------------ houses */
+const houses = K.group({ name: 'houses', parent: scene });
+function house(x, z, w, h, ry, doorCol) {
+  const g = K.group({ x, z, ry, parent: houses });
+  const tex = K.tex(256, 256, (ctx, cw, ch) => {
+    ctx.fillStyle = '#b9a88e'; ctx.fillRect(0, 0, cw, ch);
+    for (let y = 0; y < ch; y += 22) for (let x2 = (y / 22) % 2 ? -18 : 0; x2 < cw; x2 += 36) { ctx.strokeStyle = 'rgba(60,40,30,0.25)'; ctx.lineWidth = 2; ctx.strokeRect(x2, y, 36, 22); }
+    const win = (wx, wy) => { ctx.fillStyle = '#5a4030'; ctx.beginPath(); ctx.moveTo(wx - 22, wy + 40); ctx.lineTo(wx - 22, wy); ctx.quadraticCurveTo(wx, wy - 26, wx + 22, wy); ctx.lineTo(wx + 22, wy + 40); ctx.fill(); const g2 = ctx.createRadialGradient(wx, wy + 15, 2, wx, wy + 15, 30); g2.addColorStop(0, '#fff2b0'); g2.addColorStop(1, '#ffb347'); ctx.fillStyle = g2; ctx.beginPath(); ctx.moveTo(wx - 16, wy + 36); ctx.lineTo(wx - 16, wy + 2); ctx.quadraticCurveTo(wx, wy - 18, wx + 16, wy + 2); ctx.lineTo(wx + 16, wy + 36); ctx.fill(); };
+    win(70, 60); win(186, 60);
+    ctx.fillStyle = doorCol; ctx.beginPath(); ctx.moveTo(100, ch); ctx.lineTo(100, 170); ctx.quadraticCurveTo(128, 136, 156, 170); ctx.lineTo(156, ch); ctx.fill();
+    ctx.fillStyle = '#ffd34d'; ctx.beginPath(); ctx.arc(146, 215, 4, 0, 7); ctx.fill();
+  });
+  const s = K.mat(0xb9a88e, { rough: 0.95 });
+  const front = new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: 0.25, roughness: 0.95 });
+  K.mesh(new THREE.BoxGeometry(w, h, 3.2), [s, s, s, s, front, s], { y: h / 2, parent: g });
+  K.box(w + 0.2, 0.3, 3.4, K.mat(0xa8977c), { y: h + 0.15, parent: g });
+  // door lantern
+  K.ball(0.14, K.glow(0xffd27a), { y: 2.3, z: 1.75, x: 0.7, parent: g, cast: false }, 8);
+  return g;
+}
+house(-10.6, -4.4, 4.4, 4.6, Math.PI / 2 - 0.15, '#2e86de');
+house(-11.2, 1.6, 4.0, 3.8, Math.PI / 2 - 0.1, '#16a085');
+house(10.6, -4.2, 4.2, 4.4, -Math.PI / 2 + 0.15, '#c0392b');
+house(11.3, 1.8, 3.8, 3.6, -Math.PI / 2 + 0.1, '#8e44ad');
+house(-6.2, -9.8, 3.8, 5.0, 0, '#d35400');
+
+/* ------------------------------------------------- the big fanous */
+function fanous(parent, x, y, z, s, col, name) {
+  const g = K.group({ x, y, z, s, name, parent });
+  const metal = K.mat(0xc9a24a, { metal: 0.7, rough: 0.35 });
+  K.cone(0.3, 0.35, metal, { y: 0.55, parent: g }, 8);
+  K.ball(0.08, metal, { y: 0.78, parent: g }, 8);
+  K.cyl(0.32, 0.22, 0.7, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.85, toneMapped: false }), { y: 0.0, parent: g, cast: false }, 8);
+  K.cyl(0.33, 0.23, 0.72, new THREE.MeshBasicMaterial({ color: 0xc9a24a, wireframe: true }), { y: 0.0, parent: g, cast: false }, 8);
+  K.cyl(0.24, 0.14, 0.12, metal, { y: -0.41, parent: g }, 8);
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: K.blob('255,210,140', 0.1), transparent: true, opacity: 0.55, depthWrite: false, toneMapped: false }));
+  halo.scale.setScalar(1.8); g.add(halo);
+  return g;
+}
+const big = fanous(scene, -6.4, 0.42 * 2.6, 6.8, 2.6, 0xffb347, 'big-lantern');
+K.cyl(0.5, 0.6, 0.15, K.mat(0x5a4030), { x: -6.4, y: 0.07, z: 6.8, parent: scene }, 12);
+const bl = new THREE.PointLight(0xffa64d, 6, 7, 1.8); bl.position.set(-6.4, 1.4, 6.8); scene.add(bl);
+
+/* -------------------------------------------------- lantern line */
+const line = K.group({ name: 'lantern-line', parent: scene });
+const A = [-10, 5.8, -1.0], B = [10, 5.8, -1.0], SAG = 1.0;
+const pts = []; for (let i = 0; i <= 24; i++) { const k = i / 24; pts.push(new THREE.Vector3(A[0] + (B[0] - A[0]) * k, A[1] - Math.sin(k * Math.PI) * SAG, A[2])); }
+line.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x2a2030 })));
+const lcols = [0xff6b6b, 0xffd34d, 0x4cc9f0, 0x7bd389, 0xff9ff3];
+for (let i = 1; i < 18; i++) {
+  const k = i / 18, x = A[0] + (B[0] - A[0]) * k, y = A[1] - Math.sin(k * Math.PI) * SAG;
+  if (i % 2 === 0) { const hook = K.marker(line, `hook-${i / 2}`, x, y - 0.25, A[2] + 0.15); continue; }
+  const f = fanous(line, x, y - 0.55, A[2], 0.55, lcols[i % lcols.length]);
+  K.swing(f, 0.12, 1.3, 'z');
+}
+// second string of small bulbs + crescent decorations
+K.lightString(scene, [-10, 4.6, 2.6], [10, 4.6, 2.6], { n: 26, sag: 0.8, colors: [0xffe28a, 0xffb347, 0xfff6d0] });
+for (let i = 0; i < 5; i++) { const x = -6 + i * 3; const c = K.torus(0.3, 0.07, gold, { x, y: 3.95 - Math.sin(((x + 10) / 20) * Math.PI) * 0.8, z: 2.6, parent: scene }, Math.PI * 1.35); c.rotation.z = 0.9; K.swing(c, 0.3, 1.1, 'y'); }
+
+/* -------------------------------------------------------- iftar table */
+const table = K.group({ x: 0, z: 3.6, name: 'table', parent: scene });
+{
+  const clothTex = K.tex(512, 128, (ctx, w, h) => { ctx.fillStyle = '#f5ead2'; ctx.fillRect(0, 0, w, h); ctx.fillStyle = '#b8323a'; ctx.fillRect(0, h - 26, w, 26); ctx.fillStyle = '#ffd34d'; for (let x = 6; x < w; x += 22) { ctx.beginPath(); ctx.moveTo(x, h - 26); ctx.lineTo(x + 8, h - 13); ctx.lineTo(x, h); ctx.lineTo(x - 8, h - 13); ctx.fill(); } });
+  K.mesh(new THREE.BoxGeometry(11, 0.9, 1.8), [K.mat(0xf5ead2), K.mat(0xf5ead2), K.mat(0xf5ead2), K.mat(0xf5ead2), K.mat(0xffffff, { map: clothTex }), K.mat(0xffffff, { map: clothTex })], { y: 0.45, parent: table });
+  K.box(11.1, 0.05, 1.9, K.mat(0xf5ead2), { y: 0.92, parent: table });
+  // dates, jugs, glasses
+  for (let i = 0; i < 5; i++) {
+    const x = -4.4 + i * 2.2;
+    K.cyl(0.28, 0.22, 0.06, K.mat(0xd9dde3, { metal: 0.5 }), { x: x + 0.7, y: 0.97, z: -0.45, parent: table }, 14);
+    for (let d = 0; d < 5; d++) K.ball(0.06, K.mat(0x5a2e1a), { x: x + 0.62 + (d % 3) * 0.08, y: 1.02, z: -0.5 + Math.floor(d / 3) * 0.1, s: [1, 0.7, 1.4], parent: table, cast: false }, 6);
+    K.cyl(0.11, 0.14, 0.4, K.mat(0xb8323a, { rough: 0.5 }), { x: x - 0.6, y: 1.15, z: -0.55, parent: table }, 10);
+    K.cyl(0.06, 0.05, 0.16, K.mat(0xffb347, { transparent: true, opacity: 0.8 }), { x: x - 0.25, y: 1.03, z: -0.6, parent: table }, 8);
+  }
+  for (let i = 0; i < 10; i++) {
+    const px = -4.9 + i * 1.09;
+    K.cyl(0.32, 0.26, 0.04, K.mat(0xffffff, { rough: 0.3 }), { x: px, y: 0.96, z: 0.35, parent: table }, 16);
+    K.marker(table, `plate-${i + 1}`, px, 0.98, 0.35);
+  }
+  // floor cushions
+  for (let i = 0; i < 8; i++) { const sx = -4.8 + i * 1.37; [-1.4, 1.4].forEach((sz) => { if (sz > 0) return; K.rbox(0.8, 0.25, 0.8, 0.1, K.mat(K.pick([0xb8323a, 0x1f5f8b, 0xffc93c])), { x: sx, y: 0, z: sz, parent: table }); }); }
+  K.sign(table, 'إفطار الجيران', { y: 1.7, z: -0.95, w: 3.2, h: 0.65, bg: '#1f5f8b', fg: '#ffd34d', radius: 20, sub: 'NEIGHBOURS IFTAR', subSize: 26, subColor: '#fff' });
+  [-1.5, 1.5].forEach((x) => K.cyl(0.03, 0.03, 0.9, K.mat(0x5a4030), { x, y: 1.3, z: -0.9, parent: table }, 5));
+}
+const tl = new THREE.PointLight(0xffc27a, 9, 10, 1.5); tl.position.set(0, 3.2, 4.4); scene.add(tl);
+
+/* ------------------------------------------------------- iftar cannon */
+const cannon = K.group({ x: 8.4, z: 6.4, ry: -0.7, name: 'cannon', parent: scene });
+K.cyl(0.32, 0.4, 2.0, K.mat(0x3a3f4a, { metal: 0.6, rough: 0.4 }), { y: 0.9, z: 0.2, rx: Math.PI / 2 - 0.35, parent: cannon }, 14);
+[-0.45, 0.45].forEach((x) => K.cyl(0.5, 0.5, 0.12, K.mat(0x7a4a2b), { x, y: 0.5, rz: Math.PI / 2, parent: cannon }, 14));
+
+K.particles(scene, { kind: 'firefly', n: 50, box: { x: [-12, 12], y: [1, 7], z: [-8, 9] }, color: 0xffe0a0, size: 0.2 });
+K.hills(scene, { colors: ['#2a2a55', '#232349'], z: -55, height: [6, 11] });
+
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(0.05, clock.getDelta());
+  K.update(clock.elapsedTime, dt);
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+</script>
+</body>
+</html>

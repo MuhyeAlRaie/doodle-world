@@ -1,0 +1,418 @@
+{
+  "id": "lost-letters-train",
+  "title": {
+    "ar": "حروف القطار الضائعة",
+    "en": "The Lost Letters Train"
+  },
+  "worlds": [
+    "alphabet-express"
+  ],
+  "music": {
+    "chord": [
+      261.63,
+      329.63,
+      392.0,
+      440.0
+    ],
+    "tempo": 0.5
+  },
+  "roles": [
+    {
+      "id": "driver",
+      "title": {
+        "ar": "سائق القطار",
+        "en": "The Train Driver"
+      },
+      "prefer": "ground",
+      "minDrawings": 1,
+      "cast": {
+        "ar": "وسائق قطار الحروف… {name}!",
+        "en": "And the driver of the Alphabet Express… {name}!"
+      }
+    },
+    {
+      "id": "master",
+      "title": {
+        "ar": "ناظر المحطة",
+        "en": "The Station Master"
+      },
+      "prefer": "still",
+      "minDrawings": 2
+    },
+    {
+      "id": "wind",
+      "title": {
+        "ar": "الريح المشاكسة",
+        "en": "The Naughty Wind"
+      },
+      "prefer": "air",
+      "minDrawings": 3,
+      "cast": {
+        "ar": "وانتبهوا… الريح المشاكسة هي {name}!",
+        "en": "Watch out… the naughty wind is {name}!"
+      }
+    },
+    {
+      "id": "reader",
+      "title": {
+        "ar": "القارئ الصغير",
+        "en": "The Little Reader"
+      },
+      "prefer": "ground",
+      "minDrawings": 4
+    }
+  ],
+  "helpers": {
+    "title": {
+      "ar": "من الركّاب",
+      "en": "Passenger"
+    },
+    "cast": {
+      "ar": "والركّاب: {names}!",
+      "en": "And the passengers: {names}!"
+    },
+    "teams": [
+      {
+        "ar": "عربة الألف",
+        "en": "Wagon Alif"
+      },
+      {
+        "ar": "عربة الباء",
+        "en": "Wagon Ba"
+      },
+      {
+        "ar": "عربة التاء",
+        "en": "Wagon Ta"
+      },
+      {
+        "ar": "عربة الثاء",
+        "en": "Wagon Tha"
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "mood": "day",
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "effect",
+          "name": "glow",
+          "at": "القطار"
+        },
+        {
+          "do": "sfx",
+          "name": "whoosh"
+        }
+      ],
+      "say": [
+        {
+          "ar": "في محطة الحروف، كان قطار الحروف يستعدّ لرحلته الصباحية… تشووو تشووو!",
+          "en": "At Alphabet Station, the Alphabet Express was getting ready for its morning ride… choo choo!"
+        }
+      ]
+    },
+    {
+      "cast": true
+    },
+    {
+      "camera": {
+        "shot": "focus",
+        "on": [
+          "driver"
+        ]
+      },
+      "start": [
+        {
+          "do": "move",
+          "who": "driver",
+          "to": "front"
+        }
+      ],
+      "say": [
+        {
+          "ar": "نادى {driver} سائق القطار: كل عربة تحمل حرفاً… أ، ب، ت، ث! هيّا اركبوا!",
+          "en": "{driver} the train driver called: Every wagon carries a letter… Alif, Ba, Ta, Tha! All aboard!"
+        }
+      ]
+    },
+    {
+      "requires": [
+        "wind"
+      ],
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "chase",
+          "who": "wind"
+        },
+        {
+          "do": "sfx",
+          "name": "whoosh"
+        },
+        {
+          "do": "effect",
+          "name": "shake"
+        },
+        {
+          "do": "object",
+          "name": "لوحة الحروف",
+          "visible": false,
+          "ms": 900
+        }
+      ],
+      "say": [
+        {
+          "ar": "لكنّ {wind} الريح المشاكسة هبّت بقوة… ووووش! فطارت الحروف من لوحة الحروف!",
+          "en": "But {wind}, the naughty wind, blew hard… whoooosh! And the letters flew off the Letter Board!"
+        }
+      ]
+    },
+    {
+      "when": "solo",
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "sfx",
+          "name": "whoosh"
+        },
+        {
+          "do": "effect",
+          "name": "shake"
+        },
+        {
+          "do": "object",
+          "name": "لوحة الحروف",
+          "visible": false,
+          "ms": 900
+        }
+      ],
+      "say": [
+        {
+          "ar": "لكن ريحاً قويةً هبّت… ووووش! فتطايرت الحروف من اللوحة!",
+          "en": "But a strong wind blew… whoooosh! And the letters flew off the board!"
+        }
+      ]
+    },
+    {
+      "requires": [
+        "master"
+      ],
+      "camera": {
+        "shot": "focus",
+        "on": [
+          "master"
+        ]
+      },
+      "start": [
+        {
+          "do": "wiggle",
+          "who": "master"
+        }
+      ],
+      "say": [
+        {
+          "ar": "قال {master} ناظر المحطة: بدون الحروف لا نستطيع أن نكتب أي كلمة! من يساعدنا؟",
+          "en": "{master} the station master said: Without the letters we cannot write a single word! Who can help us?"
+        }
+      ]
+    },
+    {
+      "requires": [
+        "helpers"
+      ],
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "gather",
+          "who": "helpers",
+          "to": "front2"
+        },
+        {
+          "do": "jump",
+          "who": "helpers"
+        }
+      ],
+      "say": [
+        {
+          "ar": "رفع {helpersCall} أيديهم: نحن! سنجمع الحروف حرفاً حرفاً!",
+          "en": "{helpersCall} put their hands up: Us! We will collect the letters one by one!"
+        }
+      ]
+    },
+    {
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "gather",
+          "who": "all",
+          "to": "hill"
+        },
+        {
+          "do": "effect",
+          "name": "burst",
+          "at": "تلة الحروف"
+        },
+        {
+          "do": "sfx",
+          "name": "pop"
+        }
+      ],
+      "say": [
+        {
+          "ar": "وجدوا الألف عند التلّة… والباء بجانب النفق… والتاء قرب الإشارة!",
+          "en": "They found Alif by the hill… Ba next to the tunnel… and Ta near the signal!"
+        }
+      ],
+      "end": [
+        {
+          "do": "gather",
+          "who": "all",
+          "to": "tunnelSpot"
+        },
+        {
+          "do": "sfx",
+          "name": "pop"
+        }
+      ]
+    },
+    {
+      "camera": {
+        "shot": "object",
+        "on": "لوحة الحروف"
+      },
+      "start": [
+        {
+          "do": "gather",
+          "who": "all",
+          "to": "boardSpot"
+        },
+        {
+          "do": "object",
+          "name": "لوحة الحروف",
+          "visible": true,
+          "ms": 900
+        },
+        {
+          "do": "sfx",
+          "name": "sparkle"
+        }
+      ],
+      "say": [
+        {
+          "ar": "وأعادوا الحروف إلى اللوحة… واحداً، اثنين، ثلاثة!",
+          "en": "And they put the letters back on the board… one, two, three!"
+        }
+      ]
+    },
+    {
+      "requires": [
+        "reader"
+      ],
+      "camera": {
+        "shot": "focus",
+        "on": [
+          "reader"
+        ]
+      },
+      "start": [
+        {
+          "do": "jump",
+          "who": "reader"
+        },
+        {
+          "do": "effect",
+          "name": "burst",
+          "at": "reader"
+        }
+      ],
+      "say": [
+        {
+          "ar": "قرأ {reader} الحروف بصوتٍ عالٍ: ب… ي… ت… بَيْت! أول كلمةٍ في رحلتنا!",
+          "en": "{reader} read the letters out loud: B… Y… T… bayt — house! The first word of our trip!"
+        }
+      ]
+    },
+    {
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "celebrate",
+          "who": "all"
+        }
+      ],
+      "say": [
+        {
+          "ar": "وقرأ الجميع معاً: ب… ي… ت… بَيْت! ما أجمل أن نصنع الكلمات من الحروف!",
+          "en": "And everyone read together: B… Y… T… bayt — house! How lovely to make words from letters!"
+        }
+      ]
+    },
+    {
+      "requires": [
+        "wind"
+      ],
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "wiggle",
+          "who": "wind"
+        }
+      ],
+      "say": [
+        {
+          "ar": "أما {wind} فقالت: آسفة! من الآن سأهبّ بلطف… لأدفع القطار فقط!",
+          "en": "And {wind} said: Sorry! From now on I will blow gently… just to push the train along!"
+        }
+      ]
+    },
+    {
+      "mood": "bright",
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "gather",
+          "who": "all",
+          "to": "front"
+        },
+        {
+          "do": "celebrate",
+          "who": "all"
+        },
+        {
+          "do": "sfx",
+          "name": "fanfare"
+        }
+      ],
+      "say": [
+        {
+          "ar": "وانطلق قطار الحروف من جديد… تشووو! وكل حرفٍ في مكانه.",
+          "en": "And the Alphabet Express set off again… choo choo! With every letter in its place."
+        }
+      ],
+      "end": [
+        {
+          "do": "effect",
+          "name": "burst",
+          "at": "front"
+        }
+      ]
+    }
+  ]
+}

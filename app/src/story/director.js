@@ -566,6 +566,7 @@ export class StoryDirector {
     this.music = new StoryMusic();
     this.narrator = new Narrator({ lang: this.lang, ...(this.options.voice || {}), preferred: this.options.voice?.preferred?.[this.lang] || [] });
     await this.narrator.init();
+    this.narrator.setNames(this.cast.all.map((m) => m.name));
 
     // UI + take over the screen.
     this.ui = new StoryUI(this.host, { dir: this.lang === 'ar' ? 'rtl' : 'ltr', onStop: () => this.stop(), labels: this.labels });

@@ -1,0 +1,183 @@
+{
+  "_notes": "World guide: categories, ages, teacher guide and printable coloring pages. Edit freely — docs/WORLD_GUIDES_AND_PRINTABLES.md. 'art' ids come from app/src/guides/art.js; 'type' = the character type id in world.json.",
+  "categories": [
+    "holidays"
+  ],
+  "occasions": [
+    "eid-al-fitr",
+    "eid-al-adha"
+  ],
+  "ages": {
+    "min": 3,
+    "max": 10
+  },
+  "duration": {
+    "ar": "٢٠–٣٠ دقيقة",
+    "en": "20–30 minutes"
+  },
+  "about": {
+    "ar": "صباح العيد في حيّ حجري قديم: مسجد بقبّة ذهبية، أراجيح العيد، دوّامة، بسطة كعك ومعمول، عربة بالونات، وسجّادة للدبكة. الرسومات ترقص وتركب وتعايد.",
+    "en": "Eid morning in an old stone neighbourhood: a golden-domed mosque, Eid swings, a carousel, a ka'ak & ma'amoul stall, a balloon cart and a dabke rug. The drawings dance, ride and visit."
+  },
+  "goals": [
+    {
+      "ar": "التعرّف على عادات العيد: التكبير، الثياب الجديدة، المعايدة، العيديّة.",
+      "en": "Eid customs: takbeer, new clothes, visiting, Eid money."
+    },
+    {
+      "ar": "المشاركة وإسعاد الآخرين.",
+      "en": "Sharing and making others happy."
+    },
+    {
+      "ar": "صلة الرحم وزيارة الجيران.",
+      "en": "Visiting family and neighbours."
+    },
+    {
+      "ar": "الحركة والرقص الشعبي (الدبكة).",
+      "en": "Movement and folk dance (dabke)."
+    }
+  ],
+  "before": [
+    {
+      "ar": "اسألوا: ماذا نفعل صباح العيد؟ من نزور؟",
+      "en": "Ask: what do we do on Eid morning? Who do we visit?"
+    },
+    {
+      "ar": "تعلّموا عبارات المعايدة: عيد مبارك، كل عام وأنتم بخير.",
+      "en": "Learn Eid greetings: Eid Mubarak, kul 'aam wa antum bikhair."
+    }
+  ],
+  "during": [
+    {
+      "ar": "اختاروا: يرقص الدبكة، يركب الأرجوحة، الدوّامة، حلوى العيد، يزور الجيران، أو بالون.",
+      "en": "Choose: dabke, swing, carousel, Eid sweets, visiting, or a balloon."
+    },
+    {
+      "ar": "ارقصوا الدبكة مع الرسومات على الشاشة!",
+      "en": "Dance dabke along with the drawings on the screen!"
+    }
+  ],
+  "after": [
+    {
+      "ar": "اصنعوا بطاقة معايدة لشخص تحبّونه.",
+      "en": "Make an Eid card for someone you love."
+    },
+    {
+      "ar": "خطّطوا لعمل خير: هدية لطفلٍ محتاج.",
+      "en": "Plan a good deed: a gift for a child in need."
+    }
+  ],
+  "activities": [
+    {
+      "skill": "motor",
+      "title": {
+        "ar": "دبكة الصف",
+        "en": "Classroom dabke"
+      },
+      "steps": {
+        "ar": "اصطفّوا وأمسكوا الأيدي: يمين، يمين، شمال… ودبكة!",
+        "en": "Line up holding hands: right, right, left… and stamp!"
+      }
+    },
+    {
+      "skill": "numbers",
+      "title": {
+        "ar": "صواني المعمول",
+        "en": "Ma'amoul trays"
+      },
+      "steps": {
+        "ar": "على كل صينية ٣ قطع — كم قطعة على صينيتين؟",
+        "en": "Three pieces per tray — how many on two trays?"
+      }
+    },
+    {
+      "skill": "art",
+      "title": {
+        "ar": "فانوس وهلال",
+        "en": "Crescent craft"
+      },
+      "steps": {
+        "ar": "قصّوا هلالاً ونجمة من الورق الذهبي وزيّنوا الصف.",
+        "en": "Cut a crescent and star from gold paper to decorate the class."
+      }
+    },
+    {
+      "skill": "values",
+      "title": {
+        "ar": "عيديّتي للخير",
+        "en": "My Eid gift for good"
+      },
+      "steps": {
+        "ar": "يقترح كل طفل كيف يُفرح غيره بالعيديّة.",
+        "en": "Each child suggests how to make someone else happy with Eid money."
+      }
+    }
+  ],
+  "questions": [
+    {
+      "ar": "ماذا نقول عندما نزور الجيران في العيد؟",
+      "en": "What do we say when we visit neighbours on Eid?"
+    },
+    {
+      "ar": "كيف نُفرح شخصاً في العيد؟",
+      "en": "How can we make someone happy on Eid?"
+    },
+    {
+      "ar": "ما أكثر شيء تحبّه في العيد؟",
+      "en": "What do you love most about Eid?"
+    }
+  ],
+  "freeDraw": {
+    "ar": "ارسم شيئاً يفرح في صباح العيد.",
+    "en": "Draw something happy on Eid morning."
+  },
+  "motif": "moon",
+  "suggestedCharacters": [
+    {
+      "art": "balloon",
+      "type": "balloon",
+      "name": {
+        "ar": "بالون العيد",
+        "en": "Eid balloon"
+      }
+    },
+    {
+      "art": "cupcake",
+      "type": "sweets",
+      "name": {
+        "ar": "حلوى العيد",
+        "en": "Eid treat"
+      }
+    },
+    {
+      "art": "bunny",
+      "type": "dabke",
+      "name": {
+        "ar": "الراقص الأرنب",
+        "en": "Dancing bunny"
+      }
+    },
+    {
+      "art": "gift",
+      "type": "visitor",
+      "name": {
+        "ar": "هدية العيد",
+        "en": "Eid gift"
+      }
+    }
+  ],
+  "tips": [
+    {
+      "ar": "استخدموا أقلام تلوين عريضة وغامقة لتحديد الرسمة — هكذا يقصّها التطبيق بدقة أكبر.",
+      "en": "Use thick, dark markers for the outline — the app cuts the drawing out more cleanly."
+    },
+    {
+      "ar": "رسمة واحدة في كل ورقة، ولوّنوها بالكامل بدون فراغات بيضاء كبيرة.",
+      "en": "One drawing per sheet, coloured in fully without big white gaps."
+    },
+    {
+      "ar": "قبل الإرسال، اختاروا على الهاتف «شو هي رسمتك؟» — هذا يحدّد مكانها وحركتها في العالم.",
+      "en": "Before sending, choose “What is your drawing?” on the phone — it decides where it goes and how it moves."
+    }
+  ]
+}

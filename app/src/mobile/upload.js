@@ -2,6 +2,7 @@
  * Doodle World — phone upload page (opened by scanning the QR code on a screen).
  *
  *   1. Take a photo of the drawing (or pick one from the gallery)
+ *   1b. Crop: drag a frame tightly around the drawing (starts on the detected sheet)
  *   2. Background removal runs HERE, on the phone → preview of the cut-out
  *   3. The child picks what the drawing is (walks / flies / swims / stays…)
  *      and optionally types a first name
@@ -15,7 +16,8 @@ import { loadRemoteConfig, isRemoteConfigured } from '../remote/remote.js';
 import { parseUploadParams, cleanName } from '../remote/protocol.js';
 import { loadWorldManifest } from '../world/worldLoader.js';
 import { listCharacterTypes } from '../world/characterTypes.js';
-import { prepareDrawing } from './prepare.js';
+import { prepareDrawing, decodeToCanvas, suggestCrop } from './prepare.js';
+import { createCropper, cropCanvas, isFullRect, FULL_RECT } from './cropper.js';
 import { sendDrawing } from './sender.js';
 import { el, icon } from '../ui/components.js';
 
@@ -26,11 +28,13 @@ const state = {
   remote: null,
   manifest: null,
   types: [],
-  prepared: null,      // { blob, lowQuality, usedWholePhoto }
+  source: null,        // upright photo canvas (kept so the crop can be edited)
+  crop: null,          // normalised {x,y,w,h} chosen on the crop screen
+  prepared: null,      // { blob, lowQuality, usedWholePhoto, cropped }
   previewUrl: null,
   type: null,
   name: '',
-  step: 'capture',     // capture | processing | review | sending | sent | fatal
+  step: 'capture',     // capture | loading | crop | processing | review | sending | sent | fatal
   error: null,         // { code, message }
   fatal: null,
 };
@@ -75,23 +79,53 @@ async function onPhoto(file) {
   releasePreview();
   state.error = null;
   state.prepared = null;
+  state.source = null;
+  state.step = 'loading';
+  render();
+  await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 30)));
+  try {
+    state.source = await decodeToCanvas(file, state.remote.mobile?.maxPhotoSide || 2400);
+    state.crop = suggestCrop(state.source);
+    state.step = 'crop';
+  } catch {
+    state.step = 'capture';
+    state.error = { message: t('mobile.empty') };
+  }
+  render();
+}
+
+async function onCropConfirm(rect) {
+  if (!state.source) return;
+  state.crop = rect;
+  releasePreview();
+  state.error = null;
+  state.prepared = null;
   state.step = 'processing';
   render();
   // Let the spinner paint before the heavy work starts.
   await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 30)));
   try {
-    const prepared = await prepareDrawing(file, {
+    const cropped = !isFullRect(rect);
+    const prepared = await prepareDrawing(cropCanvas(state.source, rect), {
       maxPhotoSide: state.remote.mobile?.maxPhotoSide || 2400,
       ml: state.remote.mobile?.backgroundRemoval || { engine: 'lab' },
+      cropped,
     });
     state.prepared = prepared;
     state.previewUrl = URL.createObjectURL(prepared.blob);
     state.step = 'review';
   } catch (err) {
-    state.step = 'capture';
+    state.step = 'crop';
     const code = err?.code && ErrorCode[err.code] ? err.code : ErrorCode.BG_REMOVAL_FAILED;
     state.error = code === ErrorCode.BG_REMOVAL_FAILED ? { message: t('mobile.empty') } : { title: t(`errors.${code}.title`), message: t(`errors.${code}.detail`) };
   }
+  render();
+}
+
+function editCrop() {
+  if (!state.source) return;
+  state.error = null;
+  state.step = 'crop';
   render();
 }
 
@@ -122,6 +156,8 @@ async function onSend() {
 
 function reset() {
   releasePreview();
+  state.source = null;
+  state.crop = null;
   state.prepared = null;
   state.error = null;
   state.type = state.types.length === 1 ? state.types[0].id : null;
@@ -200,6 +236,33 @@ function render() {
     return;
   }
 
+  if (state.step === 'loading') {
+    body.appendChild(el('div', { class: 'm-card m-center' },
+      el('div', { class: 'm-spinner', 'aria-hidden': 'true' }),
+      el('h2', {}, t('mobile.loadingPhoto')),
+    ));
+    return;
+  }
+
+  if (state.step === 'crop') {
+    const cropper = createCropper(state.source, {
+      rect: state.crop || FULL_RECT,
+      onChange: (r) => { state.crop = r; },
+    });
+    body.appendChild(el('div', { class: 'm-card' },
+      el('h2', { class: 'm-center-text' }, t('mobile.cropTitle')),
+      el('p', { class: 'm-hint m-center-text' }, t('mobile.cropHint')),
+      cropper.node,
+      errorBox(),
+      el('button', { class: 'btn btn-primary m-big', onclick: () => onCropConfirm(cropper.getRect()) }, icon('check', 22), t('mobile.cropConfirm')),
+      el('div', { class: 'm-crop-actions' },
+        el('button', { class: 'btn btn-secondary', onclick: () => cropper.setRect(FULL_RECT) }, icon('refresh', 18), t('mobile.cropWhole')),
+      ),
+      el('div', { class: 'm-retake' }, photoButtons(true)),
+    ));
+    return;
+  }
+
   if (state.step === 'processing') {
     body.appendChild(el('div', { class: 'm-card m-center' },
       el('div', { class: 'm-spinner', 'aria-hidden': 'true' }),
@@ -225,12 +288,13 @@ function render() {
   const preview = el('div', { class: 'm-preview' }, el('img', { src: state.previewUrl, alt: t('mobile.previewTitle') }));
   const notes = [];
   if (state.prepared?.lowQuality) notes.push(el('p', { class: 'm-note' }, t('mobile.lowQuality')));
-  else if (state.prepared?.usedWholePhoto) notes.push(el('p', { class: 'm-note' }, t('mobile.noPaper')));
+  else if (state.prepared?.usedWholePhoto && !state.prepared?.cropped) notes.push(el('p', { class: 'm-note' }, t('mobile.noPaper')));
 
   body.appendChild(el('div', { class: 'm-card' },
     el('h2', { class: 'm-center-text' }, t('mobile.previewTitle')),
     preview,
     ...notes,
+    state.source ? el('button', { class: 'btn btn-secondary m-edit-crop', disabled: sending || undefined, onclick: editCrop }, icon('crop', 18), t('mobile.cropEdit')) : null,
     el('div', { class: 'm-retake' }, photoButtons(true)),
   ));
 

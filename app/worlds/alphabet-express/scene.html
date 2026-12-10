@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>قطار الحروف — Alphabet Express (Three.js r160)</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#9fdcff}canvas{display:block}</style>
+<script type="importmap">{ "imports": { "three": "https://esm.sh/three@0.160.0", "three/addons/": "https://esm.sh/three@0.160.0/examples/jsm/" } }</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { makeKit } from '../_kit/kit.js';
+
+/* =========================================================================
+   ALPHABET EXPRESS — a little steam train loops around Letter Hill.
+   Each wagon carries a big letter (أ ب ت ث). Passengers drawn by the
+   children ride in the wagons: seats "seat-1a" … "seat-4b" are markers
+   inside the wagons, so the drawings travel with the train (world.json slots).
+   Drawn letters hang on the Letter Board at the station ("board-1"…"board-8").
+   Named objects: "train", "engine", "wagon-1…4", "station", "letter-board",
+   "letter-hill", "tunnel", "signal".
+   ========================================================================= */
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+document.body.appendChild(renderer.domElement);
+const K = makeKit(THREE, { seed: 5 });
+K.setupRenderer(renderer, { exposure: 1.02 });
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x9fdcff);
+scene.fog = new THREE.Fog(0xcdeeff, 55, 140);
+const camera = new THREE.PerspectiveCamera(46, innerWidth / innerHeight, 0.1, 300);
+camera.position.set(0, 7.4, 20.5);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 2.2, 0);
+controls.update();
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+
+K.sky(scene, [[0, '#2f8fdc'], [0.5, '#7cc8f6'], [0.8, '#cfeeff'], [1, '#eaf8ff']]);
+K.disc(scene, { x: -50, y: 52, z: -140, r: 9 });
+K.clouds(scene, 9, { y: [22, 34] });
+K.lights(scene, { sky: 0xe3f4ff, ground: 0x7a9a4a, hemi: 1.0, sunI: 2.3, sunPos: [12, 22, 12], area: 20 });
+K.hills(scene, { colors: ['#9bd27a', '#7bbf63'], z: -62 });
+
+/* ------------------------------------------------------------ ground */
+const G = { w: 80, d: 60, cx: 0, cz: 0, res: 1536 };
+const g2c = K.g2c(G);
+// track: an oval around Letter Hill
+const RX = 9.2, RZ = 4.3, CZ = 0.6;
+const curve = new THREE.CatmullRomCurve3(Array.from({ length: 48 }, (_, i) => { const a = (i / 48) * Math.PI * 2; return new THREE.Vector3(Math.cos(a) * RX, 0, CZ + Math.sin(a) * RZ); }), true);
+K.ground(scene, {
+  ...G,
+  draw(ctx, w, h) {
+    const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#8cc96a'); g.addColorStop(1, '#79bd58');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    K.speckle(ctx, w, h, 1400, ['rgba(60,120,40,0.22)', 'rgba(170,220,120,0.25)', 'rgba(255,240,120,0.25)'], 1, 4);
+    // gravel bed under the track
+    ctx.strokeStyle = '#b9a98c'; ctx.lineWidth = 34; ctx.beginPath();
+    for (let i = 0; i <= 96; i++) { const p = curve.getPointAt((i % 96) / 96); const [x, y] = g2c(p.x, p.z); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+    ctx.stroke();
+    // dirt path to the station + front play meadow lighter
+    const [fx, fy] = g2c(0, 8.5);
+    const m = ctx.createRadialGradient(fx, fy, 10, fx, fy, 260); m.addColorStop(0, 'rgba(255,255,200,0.25)'); m.addColorStop(1, 'rgba(255,255,200,0)');
+    ctx.fillStyle = m; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#d8c49a';
+    const [px, py] = g2c(-5.2, -6.6); K.roundRect(ctx, px - 150, py - 22, 300, 44, 20); ctx.fill();
+  },
+});
+// rails + sleepers
+const railM = K.mat(0x8a8f99, { metal: 0.7, rough: 0.35 });
+for (const off of [-0.36, 0.36]) {
+  const pts = []; for (let i = 0; i < 120; i++) { const u = i / 120; const p = curve.getPointAt(u); const tg = curve.getTangentAt(u); pts.push(new THREE.Vector3(p.x - tg.z * off, 0.16, p.z + tg.x * off)); }
+  K.mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 160, 0.045, 5, true), railM, { parent: scene, receive: false });
+}
+const sleeperGeo = new THREE.BoxGeometry(1.05, 0.1, 0.22);
+const sleepers = new THREE.InstancedMesh(sleeperGeo, K.mat(0x7a5232), 90);
+const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
+for (let i = 0; i < 90; i++) { const u = i / 90; const p = curve.getPointAt(u); const tg = curve.getTangentAt(u); q.setFromAxisAngle(up, Math.atan2(tg.x, tg.z) + Math.PI / 2); sleepers.setMatrixAt(i, m4.compose(new THREE.Vector3(p.x, 0.07, p.z), q, new THREE.Vector3(1, 1, 1))); }
+sleepers.receiveShadow = true; scene.add(sleepers);
+
+/* ------------------------------------------------------- letter hill */
+const hill = K.group({ x: 0, z: CZ - 0.2, name: 'letter-hill', parent: scene });
+K.ball(4.2, K.mat(0x86c95f, { rough: 0.95 }), { y: -2.6, s: [1.55, 1, 0.68], parent: hill }, 32);
+const LETTERS = ['أ', 'ب', 'ت', 'ث', 'ج', 'ح', 'خ', 'د', 'ذ', 'ر', 'ز', 'س'];
+const blockCols = ['#ff6b6b', '#ffb703', '#4cc9f0', '#7bd389', '#b388ff', '#ff8fd8'];
+function letterBlock(ch, x, y, z, s = 1, ry = 0) {
+  const col = blockCols[LETTERS.indexOf(ch) % blockCols.length];
+  const tex = K.tex(128, 128, (ctx, w, h) => { ctx.fillStyle = col; ctx.fillRect(0, 0, w, h); ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 10; ctx.strokeRect(6, 6, w - 12, h - 12); ctx.fillStyle = '#fff'; ctx.font = `800 84px ${K.FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(ch, w / 2, h / 2 + 6); });
+  const m = K.mat(0xffffff, { map: tex, rough: 0.6 });
+  return K.box(s, s, s, m, { x, y: y + s / 2, z, ry, parent: hill });
+}
+[['أ', -2.6, 0.5, 0.4, 1.1, 0.3], ['ب', -1.3, 0.9, -0.2, 1.1, -0.2], ['ت', 0, 1.25, 0.1, 1.2, 0.1], ['ث', 1.35, 0.9, -0.3, 1.1, 0.25], ['ج', 2.6, 0.5, 0.3, 1.0, -0.3], ['ح', -0.65, 2.0, -0.1, 0.9, 0.5], ['خ', 0.7, 2.05, 0, 0.9, -0.4], ['د', 0.05, 2.95, 0, 0.85, 0.2]]
+  .forEach(([c, x, y, z, s, r]) => letterBlock(c, x, y, z, s, r));
+const star = K.mesh(new THREE.OctahedronGeometry(0.42, 0), K.mat(0xffd34d, { emissive: 0xffb703, ei: 0.4, metal: 0.3, rough: 0.3 }), { y: 4.4, parent: hill });
+K.spin(star, 1.2); K.bob(star, 0.15, 1.6);
+for (let i = 0; i < 6; i++) { const a = i * 1.05 + 0.3; K.bush(hill, Math.cos(a) * 4.6, Math.sin(a) * 1.6, 0.7, 0x5aa84a, { flowers: K.pick([0xff6b6b, 0xffd34d, 0xff8fd8]) }); }
+// tunnel on the right side of the loop
+const tunnel = K.group({ x: RX, z: CZ - 0.2, name: 'tunnel', parent: scene });
+const tm = K.mat(0xa79b8c, { rough: 1 });
+K.mesh(new THREE.TorusGeometry(1.25, 0.32, 8, 18, Math.PI), tm, { y: 0.1, ry: 0, parent: tunnel });
+
+/* --------------------------------------------------------- the train */
+const train = K.group({ name: 'train', parent: scene });
+const engine = K.group({ name: 'engine', parent: train });
+{
+  const red = K.mat(0xe5484d, { rough: 0.5 }), dark = K.mat(0x2b2f3a, { rough: 0.5 }), gold = K.mat(0xffc93c, { metal: 0.6, rough: 0.3 });
+  K.box(1.9, 0.3, 1.0, dark, { y: 0.45, parent: engine });
+  K.cyl(0.46, 0.46, 1.3, red, { x: 0.25, y: 1.0, rz: Math.PI / 2, parent: engine }, 16);
+  K.cyl(0.48, 0.48, 0.08, gold, { x: 0.92, y: 1.0, rz: Math.PI / 2, parent: engine }, 16);
+  K.box(0.8, 1.1, 1.0, K.mat(0x4cc9f0, { rough: 0.5 }), { x: -0.6, y: 1.15, parent: engine });
+  K.box(1.0, 0.12, 1.15, red, { x: -0.6, y: 1.76, parent: engine });
+  K.box(0.5, 0.4, 1.02, K.glow(0xfff4c2), { x: -0.6, y: 1.35, parent: engine, cast: false });
+  K.cyl(0.16, 0.2, 0.55, dark, { x: 0.6, y: 1.65, parent: engine }, 10);
+  K.cyl(0.24, 0.16, 0.12, dark, { x: 0.6, y: 1.95, parent: engine }, 10);
+  K.ball(0.1, K.glow(0xfff1a8), { x: 1.0, y: 1.3, parent: engine }, 8);
+  const wheelM = K.mat(0x30333b);
+  for (const wx of [-0.55, 0.05, 0.6]) for (const wz of [-0.5, 0.5]) K.cyl(0.25, 0.25, 0.08, wheelM, { x: wx, y: 0.3, z: wz, rx: Math.PI / 2, parent: engine }, 12);
+  K.sign(engine, 'قطار الحروف', { x: -0.6, y: 1.12, z: 0.51, w: 0.78, h: 0.32, bg: '#ffd34d', fg: '#2b2158', radius: 10, px: 256 });
+}
+const WAGON_LETTERS = [['أ', '#ffb703'], ['ب', '#4cc9f0'], ['ت', '#7bd389'], ['ث', '#b388ff']];
+const cars = [{ obj: engine, len: 2.0 }];
+WAGON_LETTERS.forEach(([ch, col], i) => {
+  const w = K.group({ name: `wagon-${i + 1}`, parent: train });
+  const body = K.mat(col, { rough: 0.55 });
+  K.box(1.7, 0.18, 1.0, K.mat(0x2b2f3a), { y: 0.42, parent: w });
+  K.box(1.7, 0.08, 1.0, K.mat(0xf6e7c8), { y: 0.56, parent: w });
+  // low walls so the drawings stand IN the wagon
+  K.box(1.7, 0.55, 0.08, body, { y: 0.82, z: 0.5, parent: w });
+  K.box(1.7, 0.55, 0.08, body, { y: 0.82, z: -0.5, parent: w });
+  K.box(0.08, 0.55, 1.0, body, { x: 0.85, y: 0.82, parent: w });
+  K.box(0.08, 0.55, 1.0, body, { x: -0.85, y: 0.82, parent: w });
+  for (const sz of [-1, 1]) {
+    const tex = K.tex(128, 128, (ctx, cw, ch2) => { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(64, 64, 58, 0, 7); ctx.fill(); ctx.fillStyle = col; ctx.font = `800 86px ${K.FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(ch, 64, 70); });
+    K.mesh(new THREE.CircleGeometry(0.26, 20), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6 }), { y: 0.82, z: sz * 0.545, ry: sz < 0 ? Math.PI : 0, parent: w, cast: false });
+  }
+  for (const wx of [-0.55, 0.55]) for (const wz of [-0.5, 0.5]) K.cyl(0.2, 0.2, 0.08, K.mat(0x30333b), { x: wx, y: 0.28, z: wz, rx: Math.PI / 2, parent: w }, 12);
+  // two seats per wagon (markers, used by world.json slots)
+  K.marker(w, `seat-${i + 1}a`, -0.4, 0.6, 0);
+  K.marker(w, `seat-${i + 1}b`, 0.4, 0.6, 0);
+  cars.push({ obj: w, len: 1.95 });
+});
+// smoke puffs
+const puffM = new THREE.SpriteMaterial({ map: K.blob('255,255,255', 0.35), transparent: true, depthWrite: false });
+const puffs = Array.from({ length: Math.round(10 * K.q) + 4 }, () => { const s = new THREE.Sprite(puffM.clone()); s.visible = false; scene.add(s); return { s, life: 99 }; });
+let puffT = 0, pi = 0;
+const LOOP = curve.getLength();
+const SPEED = 1.6; // world units / second
+const tmpP = new THREE.Vector3(), tmpT = new THREE.Vector3();
+K.onFrame((t, dt) => {
+  const head = ((t * SPEED) / LOOP) % 1;
+  let dist = 0;
+  cars.forEach((c, i) => {
+    const u = (head - dist / LOOP + 1) % 1;
+    curve.getPointAt(u, tmpP); curve.getTangentAt(u, tmpT);
+    c.obj.position.set(tmpP.x, Math.abs(Math.sin(t * 9 + i)) * 0.025, tmpP.z);
+    c.obj.rotation.y = Math.atan2(-tmpT.z, tmpT.x);
+    dist += c.len;
+  });
+  puffT += dt;
+  if (puffT > 0.28) {
+    puffT = 0;
+    const p = puffs[pi++ % puffs.length];
+    engine.localToWorld(p.s.position.set(0.6, 2.0, 0));
+    p.life = 0; p.s.visible = true;
+  }
+  for (const p of puffs) {
+    if (p.life > 2.2) { p.s.visible = false; continue; }
+    p.life += dt;
+    p.s.position.y += dt * 0.9;
+    p.s.scale.setScalar(0.3 + p.life * 0.55);
+    p.s.material.opacity = Math.max(0, 0.85 - p.life / 2.4);
+  }
+});
+
+/* ----------------------------------------------------------- station */
+const station = K.group({ x: -5.2, z: -7.8, name: 'station', parent: scene });
+K.block(7.2, 0.45, 2.4, K.mat(0xd8c49a), { z: 1.3, parent: station });
+K.house(station, 0, -0.6, { w: 5.2, h: 3.2, d: 2.8, wall: '#fff1d6', roof: 0x2ec4b6, trim: '#c0504d', windows: 3, door: true, roofH: 1.4 });
+K.sign(station, 'محطة الحروف', { y: 4.0, z: 1.0, w: 3.6, h: 0.9, bg: '#ffd34d', fg: '#2b2158', border: '#c0504d', borderW: 10, radius: 24, sub: 'ALPHABET STATION', subSize: 30 });
+const clockS = K.group({ x: 0, y: 5.1, z: 0.8, parent: station });
+K.cyl(0.45, 0.45, 0.1, K.mat(0xffffff), { rx: Math.PI / 2, parent: clockS }, 20);
+const ch1 = K.box(0.05, 0.36, 0.02, K.mat(0x2b2158), { z: 0.07, parent: clockS }); ch1.geometry.translate(0, 0.15, 0);
+K.onFrame((t) => { ch1.rotation.z = -t * 0.4; });
+// benches
+for (const bx of [-2.6, 2.6]) { const b = K.group({ x: bx, y: 0.45, z: 1.6, parent: station }); K.box(1.3, 0.08, 0.4, K.mat(0xc0773a), { y: 0.4, parent: b }); K.box(1.3, 0.35, 0.06, K.mat(0xc0773a), { y: 0.65, z: -0.2, parent: b }); [-0.55, 0.55].forEach((lx) => K.box(0.06, 0.4, 0.35, K.mat(0x30333b), { x: lx, y: 0.2, parent: b })); }
+K.lamp(station, -3.4, 1.9, { h: 2.6 });
+K.lamp(station, 3.4, 1.9, { h: 2.6 });
+
+/* ------------------------------------------------------ letter board */
+const board = K.group({ x: 6.2, z: -7.2, ry: -0.25, name: 'letter-board', parent: scene });
+K.block(5.4, 3.2, 0.25, K.mat(0xb98552, { rough: 0.9 }), { y: 0.9, parent: board });
+K.block(5.0, 2.8, 0.05, K.mat(0x2f6b4a), { y: 1.1, z: 0.14, parent: board });
+[-2.4, 2.4].forEach((x) => K.block(0.22, 4.3, 0.22, K.mat(0x8a5a36), { x, parent: board }));
+K.sign(board, 'لوحة الحروف', { y: 4.55, z: 0.15, w: 3.0, h: 0.7, bg: '#fff7e0', fg: '#2f6b4a', radius: 20, sub: 'LETTER BOARD', subSize: 28 });
+for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) {
+  const mk = K.marker(board, `board-${r * 4 + c + 1}`, -1.8 + c * 1.2, 2.55 - r * 1.35, 0.25);
+  K.cyl(0.04, 0.04, 0.1, K.mat(0xffd34d, { metal: 0.5 }), { x: mk.position.x, y: mk.position.y + 0.95, z: 0.2, rx: Math.PI / 2, parent: board }, 6);
+}
+// chalk letters on the board
+K.sign(board, 'أ ب ت', { y: 1.05, z: 0.18, w: 2.4, h: 0.5, bg: null, fg: 'rgba(255,255,255,0.55)', size: 60 });
+
+/* -------------------------------------------------- signal + decor */
+const signal = K.group({ x: -9.6, z: 6.6, name: 'signal', parent: scene });
+K.cyl(0.07, 0.09, 2.6, K.mat(0x30333b), { y: 1.3, parent: signal }, 8);
+K.box(0.4, 0.9, 0.3, K.mat(0x30333b), { y: 2.7, parent: signal });
+const lr = K.ball(0.12, K.glow(0xff4d4d), { y: 2.95, z: 0.16, parent: signal, cast: false });
+const lg = K.ball(0.12, K.glow(0x5dff7a), { y: 2.55, z: 0.16, parent: signal, cast: false });
+K.onFrame((t) => { const on = Math.sin(t * 0.8) > 0; lr.visible = on; lg.visible = !on; });
+for (const [x, z, s] of [[-14, -3, 1.3], [-16, 4, 1.5], [14.5, -4, 1.4], [16, 3, 1.2], [-11, -10, 1.2], [12, -11, 1.4], [-18, -8, 1.6], [18, -7, 1.5]]) K.tree(scene, x, z, s, { fruit: K.rnd() < 0.4 ? 0xff5a5f : null });
+for (const [x, z] of [[-12.5, 8.5], [12.5, 8.8], [-13, 1.5], [13.2, 1.2]]) K.bush(scene, x, z, 1, 0x4f9e4a, { flowers: 0xffd34d });
+K.tufts(scene, { n: 260, x: [-18, 18], z: [-12, 12], avoid: (x, z) => Math.abs(((x / RX) ** 2 + ((z - CZ) / RZ) ** 2) - 1) < 0.25 || (x > -9 && x < -1.5 && z < -5.5), flowers: ['#ff6b6b', '#ffd34d', '#ffffff', '#b388ff'] });
+// floating letter balloons
+[['أ', -7, 7.5, -2], ['ب', 7.5, 7.0, -1], ['ت', 2.5, 8.2, -4]].forEach(([c, x, y, z]) => {
+  const g = K.group({ x, y, z, parent: scene });
+  K.ball(0.55, K.mat(K.pick([0xff6b6b, 0x4cc9f0, 0xffd34d]), { rough: 0.35 }), { s: [1, 1.15, 1], parent: g }, 16);
+  K.sign(g, c, { z: 0.56, w: 0.7, h: 0.7, bg: null, fg: '#fff', size: 100, px: 128 });
+  K.cyl(0.008, 0.008, 1.6, K.mat(0x555555), { y: -1.4, parent: g, cast: false }, 4);
+  K.bob(g, 0.25, 0.8);
+});
+K.particles(scene, { kind: 'sparkle', n: 40, box: { x: [-4, 4], y: [1, 5], z: [-2, 3] } });
+
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(0.05, clock.getDelta());
+  K.update(clock.elapsedTime, dt);
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+</script>
+</body>
+</html>

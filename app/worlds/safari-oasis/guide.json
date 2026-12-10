@@ -1,0 +1,179 @@
+{
+  "_notes": "World guide: categories, ages, teacher guide and printable coloring pages. Edit freely — docs/WORLD_GUIDES_AND_PRINTABLES.md. 'art' ids come from app/src/guides/art.js; 'type' = the character type id in world.json.",
+  "categories": [
+    "nature-animals"
+  ],
+  "ages": {
+    "min": 3,
+    "max": 10
+  },
+  "duration": {
+    "ar": "٢٠–٣٠ دقيقة",
+    "en": "20–30 minutes"
+  },
+  "about": {
+    "ar": "سهول السفاري الذهبية وبركة ماء في الوسط. الحيوانات تمشي في قطعان، وتذهب إلى البركة لتشرب، وتركض كالفهد، وتقفز، وتطير.",
+    "en": "Golden safari plains with a waterhole in the middle. Animals walk in herds, go to drink, sprint like cheetahs, hop and fly."
+  },
+  "goals": [
+    {
+      "ar": "التعرّف على حيوانات السافانا وبيئتها.",
+      "en": "Meet savanna animals and their habitat."
+    },
+    {
+      "ar": "أهمية الماء لكل الكائنات.",
+      "en": "Why water matters to every living thing."
+    },
+    {
+      "ar": "التعاون: الكبير يساعد الصغير.",
+      "en": "Teamwork: the big help the small."
+    },
+    {
+      "ar": "التصنيف: يمشي، يطير، يقفز، يركض.",
+      "en": "Sorting: walks, flies, hops, runs."
+    }
+  ],
+  "before": [
+    {
+      "ar": "اسألوا: أي الحيوانات تعيش في السافانا؟ ماذا تأكل؟",
+      "en": "Ask: which animals live on the savanna? What do they eat?"
+    },
+    {
+      "ar": "تحدّثوا عن الماء: من أين نشرب؟",
+      "en": "Talk about water: where do we get our drinking water?"
+    }
+  ],
+  "during": [
+    {
+      "ar": "اختاروا حركة الحيوان على الهاتف: قطيع، يشرب من البركة، يركض، يقفز، يطير.",
+      "en": "Choose the animal's movement on the phone: herd, drinks, runs, hops, flies."
+    },
+    {
+      "ar": "لاحظوا كيف يمشي القطيع خلف أوّل حيوان.",
+      "en": "Watch how the herd follows the first animal."
+    }
+  ],
+  "after": [
+    {
+      "ar": "اصنعوا ملصقاً: «لا تُضيّع الماء» بأفكار الأطفال.",
+      "en": "Make a “Save water” poster with the children's ideas."
+    },
+    {
+      "ar": "رتّبوا الحيوانات من الأصغر إلى الأكبر.",
+      "en": "Order the animals from smallest to biggest."
+    }
+  ],
+  "activities": [
+    {
+      "skill": "science",
+      "title": {
+        "ar": "من يعيش أين؟",
+        "en": "Who lives where?"
+      },
+      "steps": {
+        "ar": "صنّفوا الحيوانات: سافانا، مزرعة، بحر.",
+        "en": "Sort animals: savanna, farm, sea."
+      }
+    },
+    {
+      "skill": "numbers",
+      "title": {
+        "ar": "قطيع الحمير الوحشية",
+        "en": "Zebra herd"
+      },
+      "steps": {
+        "ar": "عدّوا الحيوانات في القطيع: هل هي أكثر من خمسة؟",
+        "en": "Count the animals in the herd: more than five?"
+      }
+    },
+    {
+      "skill": "motor",
+      "title": {
+        "ar": "مثل الحيوانات",
+        "en": "Move like animals"
+      },
+      "steps": {
+        "ar": "امشوا كالفيل ببطء، واركضوا كالفهد، واقفزوا كالكنغر.",
+        "en": "Walk slowly like an elephant, run like a cheetah, jump like a kangaroo."
+      }
+    },
+    {
+      "skill": "values",
+      "title": {
+        "ar": "قطرة ماء",
+        "en": "A drop of water"
+      },
+      "steps": {
+        "ar": "يقترح كل طفل طريقة لتوفير الماء في البيت.",
+        "en": "Each child suggests a way to save water at home."
+      }
+    }
+  ],
+  "questions": [
+    {
+      "ar": "لماذا تأتي كل الحيوانات إلى البركة؟",
+      "en": "Why do all the animals come to the waterhole?"
+    },
+    {
+      "ar": "أي حيوان أطول؟ وأيها أسرع؟",
+      "en": "Which animal is tallest? Which is fastest?"
+    },
+    {
+      "ar": "كيف نحافظ على الماء؟",
+      "en": "How can we save water?"
+    }
+  ],
+  "freeDraw": {
+    "ar": "ارسم حيواناً من السفاري.",
+    "en": "Draw a safari animal."
+  },
+  "motif": "leaf",
+  "suggestedCharacters": [
+    {
+      "art": "giraffe",
+      "type": "drinker",
+      "name": {
+        "ar": "الزرافة",
+        "en": "Giraffe"
+      }
+    },
+    {
+      "art": "parrot",
+      "type": "flyer",
+      "name": {
+        "ar": "الببغاء",
+        "en": "Parrot"
+      }
+    },
+    {
+      "art": "frog",
+      "type": "hopper",
+      "name": {
+        "ar": "الضفدع",
+        "en": "Frog"
+      }
+    },
+    {
+      "art": "fox",
+      "type": "runner",
+      "name": {
+        "ar": "الثعلب السريع",
+        "en": "Speedy fox"
+      }
+    }
+  ],
+  "tips": [
+    {
+      "ar": "استخدموا أقلام تلوين عريضة وغامقة لتحديد الرسمة — هكذا يقصّها التطبيق بدقة أكبر.",
+      "en": "Use thick, dark markers for the outline — the app cuts the drawing out more cleanly."
+    },
+    {
+      "ar": "رسمة واحدة في كل ورقة، ولوّنوها بالكامل بدون فراغات بيضاء كبيرة.",
+      "en": "One drawing per sheet, coloured in fully without big white gaps."
+    },
+    {
+      "ar": "قبل الإرسال، اختاروا على الهاتف «شو هي رسمتك؟» — هذا يحدّد مكانها وحركتها في العالم.",
+      "en": "Before sending, choose “What is your drawing?” on the phone — it decides where it goes and how it moves."
+    }
+  ]
+}

@@ -1,0 +1,474 @@
+{
+  "id": "supermarket-mixup",
+  "title": {
+    "ar": "فوضى في السوبرماركت",
+    "en": "The Supermarket Mix-up"
+  },
+  "worlds": [
+    "supermarket"
+  ],
+  "music": {
+    "chord": [
+      293.66,
+      369.99,
+      440.0,
+      587.33
+    ],
+    "tempo": 0.5
+  },
+  "roles": [
+    {
+      "id": "manager",
+      "title": {
+        "ar": "مدير المتجر",
+        "en": "The Shop Manager"
+      },
+      "prefer": "ground",
+      "minDrawings": 1,
+      "cast": {
+        "ar": "ومدير المتجر الذي يحبّ الترتيب… {name}!",
+        "en": "And the shop manager who loves things tidy… {name}!"
+      }
+    },
+    {
+      "id": "chef",
+      "title": {
+        "ar": "الطاهي",
+        "en": "The Chef"
+      },
+      "prefer": "ground",
+      "minDrawings": 2
+    },
+    {
+      "id": "kitten",
+      "title": {
+        "ar": "القطة الشقيّة",
+        "en": "The Cheeky Kitten"
+      },
+      "prefer": "air",
+      "minDrawings": 3,
+      "cast": {
+        "ar": "وانتبهوا… القطة الشقيّة هي {name}!",
+        "en": "Watch out… the cheeky kitten is {name}!"
+      }
+    },
+    {
+      "id": "cashier",
+      "title": {
+        "ar": "أمين الصندوق",
+        "en": "The Cashier"
+      },
+      "prefer": "still",
+      "minDrawings": 4
+    }
+  ],
+  "helpers": {
+    "title": {
+      "ar": "من المتسوّقين",
+      "en": "Shopper"
+    },
+    "cast": {
+      "ar": "والمتسوّقون الذين جاؤوا للمساعدة: {names}!",
+      "en": "And the shoppers who came to help: {names}!"
+    },
+    "teams": [
+      {
+        "ar": "فريق الخبز",
+        "en": "Team Bread"
+      },
+      {
+        "ar": "فريق الفواكه",
+        "en": "Team Fruit"
+      },
+      {
+        "ar": "فريق الخضار",
+        "en": "Team Veggies"
+      },
+      {
+        "ar": "فريق الحليب",
+        "en": "Team Milk"
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "mood": "day",
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "effect",
+          "name": "glow",
+          "at": "اللافتة"
+        }
+      ],
+      "say": [
+        {
+          "ar": "في صباحٍ نشيط، فتح سوبرماركت الحيّ أبوابه… الرفوف مرتّبة، والخبز طازج، والحليب بارد.",
+          "en": "One busy morning, the neighbourhood supermarket opened its doors… the shelves were tidy, the bread was fresh and the milk was cold."
+        }
+      ]
+    },
+    {
+      "cast": true
+    },
+    {
+      "camera": {
+        "shot": "focus",
+        "on": [
+          "manager"
+        ]
+      },
+      "start": [
+        {
+          "do": "move",
+          "who": "manager",
+          "to": "front"
+        }
+      ],
+      "say": [
+        {
+          "ar": "{manager} مدير المتجر يحبّ أن يكون كل شيءٍ في مكانه: الخبز في المخبز، والفاكهة عند الفواكه، والحليب في الثلاجة.",
+          "en": "{manager}, the shop manager, liked everything in its place: bread in the bakery, fruit with the fruit and milk in the fridge."
+        }
+      ]
+    },
+    {
+      "requires": [
+        "chef"
+      ],
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "move",
+          "who": "chef",
+          "to": "front2"
+        },
+        {
+          "do": "jump",
+          "who": "chef"
+        }
+      ],
+      "say": [
+        {
+          "ar": "ثم دخل {chef} الطاهي مسرعاً: اليوم وليمة الحيّ الكبيرة… أحتاج خبزاً وفاكهةً وخضاراً وحليباً!",
+          "en": "Then {chef} the chef rushed in: Today is the big neighbourhood feast… I need bread, fruit, vegetables and milk!"
+        }
+      ]
+    },
+    {
+      "requires": [
+        "kitten"
+      ],
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "chase",
+          "who": "kitten"
+        },
+        {
+          "do": "effect",
+          "name": "shake"
+        },
+        {
+          "do": "sfx",
+          "name": "boing"
+        },
+        {
+          "do": "object",
+          "name": "لافتة العروض",
+          "rotate": [
+            0,
+            0,
+            20
+          ],
+          "ms": 500
+        }
+      ],
+      "say": [
+        {
+          "ar": "لكنّ {kitten} القطة الشقيّة قفزت على الرفوف… وخلطت كل شيء! صار الجزر مع الحليب، والموز مع الخبز!",
+          "en": "But {kitten}, the cheeky kitten, leapt onto the shelves… and mixed everything up! Carrots with the milk, bananas with the bread!"
+        }
+      ],
+      "end": [
+        {
+          "do": "object",
+          "name": "لافتة العروض",
+          "rotate": [
+            0,
+            0,
+            0
+          ],
+          "ms": 600
+        }
+      ]
+    },
+    {
+      "when": "solo",
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "effect",
+          "name": "shake"
+        },
+        {
+          "do": "sfx",
+          "name": "whoosh"
+        }
+      ],
+      "say": [
+        {
+          "ar": "لكن… هبّت ريحٌ قوية من الباب، فاختلطت الأغراض على الرفوف!",
+          "en": "But… a strong wind blew in through the door and all the shopping got mixed up!"
+        }
+      ]
+    },
+    {
+      "camera": {
+        "shot": "focus",
+        "on": [
+          "manager"
+        ]
+      },
+      "start": [
+        {
+          "do": "wiggle",
+          "who": "manager"
+        }
+      ],
+      "say": [
+        {
+          "ar": "قال {manager}: لا تقلقوا! لكل شيءٍ مكان… هيّا نرتّبه معاً!",
+          "en": "{manager} said: Don't worry! Everything has a place… let's tidy it up together!"
+        }
+      ]
+    },
+    {
+      "requires": [
+        "helpers"
+      ],
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "gather",
+          "who": "helpers",
+          "to": "bakery"
+        },
+        {
+          "do": "object",
+          "name": "المخبز",
+          "scale": 1.06,
+          "ms": 500
+        },
+        {
+          "do": "sfx",
+          "name": "pop"
+        }
+      ],
+      "say": [
+        {
+          "ar": "حمل {helpersCall} الخبز والكعك إلى رفّ المخبز… واحد، اثنان، ثلاثة!",
+          "en": "{helpersCall} carried the bread and ka'ak to the bakery shelf… one, two, three!"
+        }
+      ],
+      "end": [
+        {
+          "do": "object",
+          "name": "المخبز",
+          "scale": 1,
+          "ms": 500
+        }
+      ]
+    },
+    {
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "gather",
+          "who": "all",
+          "to": "fruitSpot"
+        },
+        {
+          "do": "effect",
+          "name": "glow",
+          "at": "الفواكه"
+        }
+      ],
+      "say": [
+        {
+          "ar": "ثم وضعوا التفاح والموز عند الفواكه… والجزر والبندورة عند الخضار.",
+          "en": "Then the apples and bananas went to the fruit… and the carrots and tomatoes to the vegetables."
+        }
+      ],
+      "end": [
+        {
+          "do": "effect",
+          "name": "glow",
+          "at": "الخضار"
+        },
+        {
+          "do": "gather",
+          "who": "all",
+          "to": "vegSpot"
+        }
+      ]
+    },
+    {
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "gather",
+          "who": "all",
+          "to": "fridgeSpot"
+        },
+        {
+          "do": "effect",
+          "name": "glow",
+          "at": "الثلاجة"
+        },
+        {
+          "do": "wiggle",
+          "who": "all"
+        }
+      ],
+      "say": [
+        {
+          "ar": "وأخيراً… الحليب والعصير إلى الثلاجة الباردة. برررر!",
+          "en": "And last of all… the milk and juice into the cold fridge. Brrrr!"
+        }
+      ],
+      "end": [
+        {
+          "do": "sfx",
+          "name": "sparkle"
+        }
+      ]
+    },
+    {
+      "requires": [
+        "kitten"
+      ],
+      "camera": {
+        "shot": "focus",
+        "on": [
+          "kitten"
+        ]
+      },
+      "start": [
+        {
+          "do": "jump",
+          "who": "kitten"
+        }
+      ],
+      "say": [
+        {
+          "ar": "اعتذرت {kitten} وساعدت في الترتيب… وصارت أسرع مساعدةٍ في المتجر!",
+          "en": "{kitten} said sorry and helped tidy up… and became the fastest helper in the shop!"
+        }
+      ]
+    },
+    {
+      "requires": [
+        "cashier"
+      ],
+      "camera": {
+        "shot": "focus",
+        "on": [
+          "cashier"
+        ]
+      },
+      "start": [
+        {
+          "do": "move",
+          "who": "cashier",
+          "to": "tillSpot"
+        }
+      ],
+      "say": [
+        {
+          "ar": "وعند الصندوق ابتسم {cashier}: شكراً لكم! المتجر المرتّب يجعل التسوّق أسهل.",
+          "en": "At the till, {cashier} smiled: Thank you! A tidy shop makes shopping easier."
+        }
+      ]
+    },
+    {
+      "requires": [
+        "chef"
+      ],
+      "mood": "bright",
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "gather",
+          "who": "all",
+          "to": "front"
+        },
+        {
+          "do": "celebrate",
+          "who": "all"
+        },
+        {
+          "do": "effect",
+          "name": "burst",
+          "at": "front"
+        },
+        {
+          "do": "sfx",
+          "name": "fanfare"
+        }
+      ],
+      "say": [
+        {
+          "ar": "وجد {chef} كل ما يحتاجه… وكانت وليمة الحيّ أطيب وليمة!",
+          "en": "{chef} found everything on the list… and the neighbourhood feast was the yummiest ever!"
+        }
+      ]
+    },
+    {
+      "mood": "bright",
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "gather",
+          "who": "all",
+          "to": "front"
+        },
+        {
+          "do": "celebrate",
+          "who": "all"
+        }
+      ],
+      "say": [
+        {
+          "ar": "وتعلّم الجميع: لكل شيءٍ مكان… وعندما نرتّب معاً، يصبح العمل لعباً!",
+          "en": "And everyone learned: everything has its place… and when we tidy together, work becomes play!"
+        }
+      ],
+      "end": [
+        {
+          "do": "effect",
+          "name": "burst",
+          "at": "front"
+        }
+      ]
+    }
+  ]
+}

@@ -13,6 +13,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { resolveEnvironment } from './worldLoader.js';
 import { logDiagnostic } from '../core/errors.js';
 import { emit } from '../core/events.js';
+import { PerformanceManager } from './performance.js';
 
 const BUILDERS = new Map(); // name → (scene, manifest) => { update?, dispose? }
 
@@ -38,16 +39,15 @@ export class WorldEngine {
   }
 
   async init() {
-    this.renderer = new THREE.WebGLRenderer({
-      antialias: true,
-      alpha: false,
-      powerPreference: 'high-performance',
-    });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, this.quality === 'auto' ? 2 : 1));
-    this.renderer.setSize(this.container.clientWidth || 960, this.container.clientHeight || 540);
+    // Automatic quality: tier by device, pixel budget, live fps adaptation (performance.js).
+    this.perf = new PerformanceManager({ quality: this.quality });
+    this.renderer = new THREE.WebGLRenderer(this.perf.rendererOptions());
+    const w0 = this.container.clientWidth || 960, h0 = this.container.clientHeight || 540;
+    this.renderer.setPixelRatio(this.perf.pixelRatio(w0, h0));
+    this.renderer.setSize(w0, h0);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
-    this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.perf.attach(this.renderer); // shadows on/off + type for the tier
+    this.perf.onScaleChange = () => this._resize();
     this.renderer.domElement.setAttribute('aria-label', 'world-canvas');
     this.renderer.domElement.classList.add('world-canvas');
     this.container.appendChild(this.renderer.domElement);
@@ -128,7 +128,10 @@ export class WorldEngine {
       this.worldDisposables.push(...(built?.disposables || []));
     }
 
-    logDiagnostic('info', 'worldEngine', `World loaded: ${manifest.id} (${env.type})`);
+    // Tune the freshly built world for this device (shadow size, particles, …).
+    this.perf.applyScene(this.scene);
+    this.perf.warmup();
+    logDiagnostic('info', 'worldEngine', `World loaded: ${manifest.id} (${env.type}) · quality ${this.perf.tierName}`);
     return this;
   }
 
@@ -152,15 +155,18 @@ export class WorldEngine {
     if (this.running) return;
     this.running = true;
     this.clock.start();
-    const loop = () => {
+    const loop = (now) => {
       if (!this.running) return;
       requestAnimationFrame(loop);
+      now = now || performance.now();
+      if (!this.perf.shouldRender(now)) return; // weak devices: steady ~30 fps
+      this.perf.sample(now);
       const dt = Math.min(0.05, this.clock.getDelta()); // clamp long frame hitches
       const t = this.clock.elapsedTime;
-      this.worldUpdate?.(t, dt);
-      this._tickCallbacks?.forEach?.((cb) => cb(dt, t));
-      // Story Mode renders its own stage while the world keeps living underneath.
       const view = this._override;
+      // While Story Mode shows its stage the hidden world's scenery does not need animating.
+      if (!view) this.worldUpdate?.(t, dt);
+      this._tickCallbacks?.forEach?.((cb) => cb(dt, t));
       this.renderer.render(view?.scene || this.scene, view?.camera || this.camera);
       this.frameCount++;
       if (this.frameCount === 1) emit('engine:firstFrame', {});
@@ -178,7 +184,11 @@ export class WorldEngine {
    * @param {{scene:THREE.Scene, camera:THREE.PerspectiveCamera}|null} view
    */
   setRenderOverride(view) {
+    if (this._override?.scene && this._override.scene !== view?.scene) this.perf.forgetScene(this._override.scene);
     this._override = view || null;
+    if (view?.scene) this.perf.applyScene(view.scene);
+    else this.perf.applyRenderer();
+    this.perf.warmup();
     this._resize();
   }
 
@@ -199,6 +209,7 @@ export class WorldEngine {
       this._override.camera.aspect = w / h;
       this._override.camera.updateProjectionMatrix();
     }
+    this.renderer.setPixelRatio(this.perf.pixelRatio(w, h));
     this.renderer.setSize(w, h);
   }
 
@@ -230,6 +241,7 @@ export class WorldEngine {
     this.stop();
     window.removeEventListener('resize', this._onResize);
     this.disposeWorld();
+    this.perf?.dispose();
     this.renderer?.dispose();
     if (this.renderer?.domElement?.parentElement) {
       this.renderer.domElement.parentElement.removeChild(this.renderer.domElement);

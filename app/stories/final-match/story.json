@@ -1,0 +1,376 @@
+{
+  "id": "final-match",
+  "title": {
+    "ar": "مباراة النهائي",
+    "en": "The Big Final"
+  },
+  "worlds": [
+    "football-stadium"
+  ],
+  "music": {
+    "chord": [
+      261.63,
+      329.63,
+      392.0,
+      523.25
+    ],
+    "tempo": 0.55
+  },
+  "roles": [
+    {
+      "id": "captain",
+      "title": {
+        "ar": "الكابتن",
+        "en": "The Captain"
+      },
+      "prefer": "ground",
+      "minDrawings": 1,
+      "cast": {
+        "ar": "وكابتن الفريق… {name}!",
+        "en": "And the team captain… {name}!"
+      }
+    },
+    {
+      "id": "keeper",
+      "title": {
+        "ar": "حارس المرمى",
+        "en": "The Goalkeeper"
+      },
+      "prefer": "still",
+      "minDrawings": 2
+    },
+    {
+      "id": "coach",
+      "title": {
+        "ar": "المدرّب",
+        "en": "The Coach"
+      },
+      "prefer": "ground",
+      "minDrawings": 3
+    },
+    {
+      "id": "referee",
+      "title": {
+        "ar": "الحكم",
+        "en": "The Referee"
+      },
+      "prefer": "air",
+      "minDrawings": 4,
+      "cast": {
+        "ar": "وصاحب الصافرة… الحكم {name}!",
+        "en": "And with the whistle… referee {name}!"
+      }
+    }
+  ],
+  "helpers": {
+    "title": {
+      "ar": "من اللاعبين",
+      "en": "Player"
+    },
+    "cast": {
+      "ar": "واللاعبون الأبطال: {names}!",
+      "en": "And the star players: {names}!"
+    },
+    "teams": [
+      {
+        "ar": "الفريق الأحمر",
+        "en": "Red Team"
+      },
+      {
+        "ar": "الفريق الأزرق",
+        "en": "Blue Team"
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "mood": "day",
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "effect",
+          "name": "glow",
+          "at": "الكأس"
+        },
+        {
+          "do": "sfx",
+          "name": "drumroll"
+        }
+      ],
+      "say": [
+        {
+          "ar": "في يومٍ مشمس امتلأ ملعب الأبطال بالمشجّعين… اليوم مباراة النهائي على الكأس الذهبية!",
+          "en": "On a sunny day, Champions Stadium was full of fans… today was the big final for the golden cup!"
+        }
+      ]
+    },
+    {
+      "cast": true
+    },
+    {
+      "camera": {
+        "shot": "focus",
+        "on": [
+          "captain"
+        ]
+      },
+      "start": [
+        {
+          "do": "move",
+          "who": "captain",
+          "to": "front"
+        }
+      ],
+      "say": [
+        {
+          "ar": "ربط {captain} حذاءه وقال: سنلعب بقلبٍ واحد… ونلعب بلطف!",
+          "en": "{captain} tied up the boots and said: We play with one heart… and we play fair!"
+        }
+      ]
+    },
+    {
+      "requires": [
+        "coach"
+      ],
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "gather",
+          "who": "all",
+          "to": "front2"
+        },
+        {
+          "do": "move",
+          "who": "coach",
+          "to": "front"
+        }
+      ],
+      "say": [
+        {
+          "ar": "جمع {coach} المدرّب الفريق: تذكّروا… مرّروا الكرة لبعضكم، فالفريق أقوى من لاعبٍ وحده.",
+          "en": "{coach} the coach gathered the team: Remember… pass to each other, a team is stronger than one player alone."
+        }
+      ]
+    },
+    {
+      "requires": [
+        "referee"
+      ],
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "jump",
+          "who": "referee"
+        },
+        {
+          "do": "effect",
+          "name": "flash"
+        },
+        {
+          "do": "sfx",
+          "name": "whoosh"
+        }
+      ],
+      "say": [
+        {
+          "ar": "صفّر {referee} الحكم: بييييب! بدأت المباراة!",
+          "en": "{referee} the referee blew the whistle: Peeeep! The match has started!"
+        }
+      ]
+    },
+    {
+      "when": "solo",
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "effect",
+          "name": "flash"
+        },
+        {
+          "do": "sfx",
+          "name": "whoosh"
+        }
+      ],
+      "say": [
+        {
+          "ar": "صفّرت الصافرة: بييييب! بدأت المباراة!",
+          "en": "The whistle blew: Peeeep! The match has started!"
+        }
+      ]
+    },
+    {
+      "requires": [
+        "helpers"
+      ],
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "chase",
+          "who": "helpers"
+        },
+        {
+          "do": "sfx",
+          "name": "boing"
+        }
+      ],
+      "say": [
+        {
+          "ar": "ركض {helpersCall} وراء الكرة… يميناً ويساراً، ومرّروها بسرعة!",
+          "en": "{helpersCall} ran after the ball… left and right, passing it quickly!"
+        }
+      ]
+    },
+    {
+      "requires": [
+        "keeper"
+      ],
+      "camera": {
+        "shot": "focus",
+        "on": [
+          "keeper"
+        ]
+      },
+      "start": [
+        {
+          "do": "move",
+          "who": "keeper",
+          "to": "goalL"
+        },
+        {
+          "do": "jump",
+          "who": "keeper"
+        }
+      ],
+      "say": [
+        {
+          "ar": "ووقف {keeper} حارس المرمى ثابتاً كالجبل… وأمسك كل كرة!",
+          "en": "And {keeper} the goalkeeper stood firm like a mountain… and caught every ball!"
+        }
+      ]
+    },
+    {
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "move",
+          "who": "captain",
+          "to": "goalR"
+        },
+        {
+          "do": "sfx",
+          "name": "drumroll"
+        }
+      ],
+      "say": [
+        {
+          "ar": "وفي آخر دقيقة… وصلت الكرة إلى {captain}… سدّد… وهدددددف!",
+          "en": "In the very last minute… the ball reached {captain}… a shot… GOAAAL!"
+        }
+      ],
+      "end": [
+        {
+          "do": "effect",
+          "name": "burst",
+          "at": "المرمى الأيمن"
+        },
+        {
+          "do": "sfx",
+          "name": "fanfare"
+        },
+        {
+          "do": "celebrate",
+          "who": "all"
+        }
+      ],
+      "hold": 600
+    },
+    {
+      "mood": "bright",
+      "camera": {
+        "shot": "object",
+        "on": "الكأس"
+      },
+      "start": [
+        {
+          "do": "object",
+          "name": "الكأس",
+          "by": [
+            0,
+            1.4,
+            0
+          ],
+          "ms": 1600
+        },
+        {
+          "do": "effect",
+          "name": "glow",
+          "at": "الكأس"
+        },
+        {
+          "do": "sfx",
+          "name": "sparkle"
+        }
+      ],
+      "say": [
+        {
+          "ar": "وارتفعت الكأس الذهبية عالياً… وفاز الجميع لأنهم لعبوا معاً!",
+          "en": "The golden cup rose high… and everyone won, because they played together!"
+        }
+      ],
+      "end": [
+        {
+          "do": "object",
+          "name": "الكأس",
+          "by": [
+            0,
+            -1.4,
+            0
+          ],
+          "ms": 1200
+        }
+      ]
+    },
+    {
+      "mood": "bright",
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "gather",
+          "who": "all",
+          "to": "front"
+        },
+        {
+          "do": "celebrate",
+          "who": "all"
+        }
+      ],
+      "say": [
+        {
+          "ar": "وصفّق المشجّعون في المدرّجات: أحسنتم يا أبطال! فالرياضة صداقةٌ… قبل أن تكون فوزاً.",
+          "en": "The fans in the stands clapped: Well done, champions! Sport is about friendship… before it is about winning."
+        }
+      ],
+      "end": [
+        {
+          "do": "effect",
+          "name": "burst",
+          "at": "front"
+        }
+      ]
+    }
+  ]
+}

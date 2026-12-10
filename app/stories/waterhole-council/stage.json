@@ -1,0 +1,77 @@
+{
+  "camera": {
+    "position": [
+      0,
+      6.4,
+      18.5
+    ],
+    "target": [
+      0,
+      1.8,
+      0.5
+    ],
+    "fov": 46
+  },
+  "groundY": 0,
+  "actorScale": 0.9,
+  "marks": {
+    "offL": {
+      "x": -17,
+      "z": 8
+    },
+    "offR": {
+      "x": 17,
+      "z": 8
+    },
+    "front": {
+      "x": 0,
+      "z": 8.2
+    },
+    "front2": {
+      "x": 0,
+      "z": 6.4
+    },
+    "village": {
+      "x": -3,
+      "z": 6.6
+    },
+    "baobabSpot": {
+      "x": 9.2,
+      "z": 1.4
+    },
+    "rockSpot": {
+      "x": -10.2,
+      "z": 1.2
+    },
+    "edge": {
+      "x": -11,
+      "z": 7
+    },
+    "waterSpot": {
+      "x": -1.5,
+      "z": 4.6
+    }
+  },
+  "objects": {
+    "waterhole": {
+      "label": "البركة"
+    },
+    "water": {
+      "label": "الماء"
+    },
+    "rain-cloud": {
+      "label": "غيمة المطر"
+    },
+    "baobab": {
+      "label": "الشجرة الكبيرة"
+    },
+    "big-rock": {
+      "label": "الصخرة الكبيرة"
+    },
+    "mountain": {
+      "label": "الجبل"
+    }
+  },
+  "type": "html",
+  "file": "../../worlds/safari-oasis/scene.html"
+}

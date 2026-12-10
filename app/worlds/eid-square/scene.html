@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ساحة العيد — Eid Square (Three.js r160)</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#bfe6ff}canvas{display:block}</style>
+<script type="importmap">{ "imports": { "three": "https://esm.sh/three@0.160.0", "three/addons/": "https://esm.sh/three@0.160.0/examples/jsm/" } }</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { makeKit } from '../_kit/kit.js';
+
+/* =========================================================================
+   EID SQUARE — the morning of Eid in an old stone neighbourhood: a mosque
+   with a golden dome, stone houses, crescent lights and bunting, wooden
+   swings (أراجيح العيد), a carousel, a sweets stall with ka'ak and ma'amoul
+   and a balloon cart. Children's drawings dance dabke on the rug, ride the
+   swings and the carousel, and fill the sweets table.
+   Slots: "swing-1…3" (ride the swings) · "horse-1…6" (carousel) ·
+          "tray-1…6" (sweets table) · dabke line = positions in world.json.
+   Named objects: "mosque", "minaret", "swings", "carousel", "stall",
+   "balloon-cart", "eid-banner", "rug", "lights".
+   ========================================================================= */
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+document.body.appendChild(renderer.domElement);
+const K = makeKit(THREE, { seed: 31 });
+K.setupRenderer(renderer, { exposure: 1.02 });
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xbfe6ff);
+scene.fog = new THREE.Fog(0xe9f5ff, 55, 140);
+const camera = new THREE.PerspectiveCamera(46, innerWidth / innerHeight, 0.1, 300);
+camera.position.set(0, 7.2, 21);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 2.6, 0);
+controls.update();
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+
+K.sky(scene, [[0, '#2d86e0'], [0.6, '#6cc0f5'], [0.85, '#bfe6ff'], [1, '#fff3dd']]);
+K.disc(scene, { x: -30, y: 40, z: -140, r: 10, color: '#fff7d6' });
+K.clouds(scene, 7, { y: [24, 34] });
+K.lights(scene, { sky: 0xfff3e0, ground: 0xb89a70, hemi: 1.05, sun: 0xffefd2, sunI: 2.4, sunPos: [-10, 20, 14], area: 20 });
+
+/* ------------------------------------------------------- paved square */
+const G = { w: 60, d: 46, cx: 0, cz: 0, res: 1536 };
+const g2c = K.g2c(G);
+K.ground(scene, {
+  ...G,
+  draw(ctx, w, h) {
+    ctx.fillStyle = '#e8d6b6'; ctx.fillRect(0, 0, w, h);
+    const s = 26;
+    for (let y = 0; y < h; y += s) for (let x = (y / s) % 2 ? -s / 2 : 0; x < w; x += s) {
+      ctx.fillStyle = K.pick(['#e9d7b4', '#dfcaa6', '#efe0c4', '#e3cfac']);
+      ctx.fillRect(x + 1, y + 1, s - 2, s - 2);
+    }
+    // star pattern + dabke rug circle area
+    const [cx, cy] = g2c(0, 5.6);
+    ctx.strokeStyle = 'rgba(160,110,60,0.35)'; ctx.lineWidth = 8;
+    ctx.beginPath(); ctx.ellipse(cx, cy, 150, 60, 0, 0, 7); ctx.stroke();
+    const [mx, my] = g2c(0, -1.5);
+    ctx.fillStyle = 'rgba(46,196,182,0.18)';
+    for (let i = 0; i < 8; i++) { ctx.save(); ctx.translate(mx, my); ctx.rotate((i * Math.PI) / 4); ctx.fillRect(-40, -40, 80, 80); ctx.restore(); }
+  },
+});
+// dabke rug
+const rug = K.group({ x: 0, z: 5.6, name: 'rug', parent: scene });
+const rugTex = K.tex(512, 192, (ctx, w, h) => {
+  ctx.fillStyle = '#b8323a'; ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = '#ffd34d'; ctx.lineWidth = 10; ctx.strokeRect(12, 12, w - 24, h - 24);
+  ctx.fillStyle = '#1f5f8b'; ctx.fillRect(30, 30, w - 60, h - 60);
+  for (let i = 0; i < 9; i++) { const x = 60 + i * 49; ctx.fillStyle = i % 2 ? '#ffd34d' : '#ffffff'; ctx.beginPath(); ctx.moveTo(x, h / 2 - 30); ctx.lineTo(x + 18, h / 2); ctx.lineTo(x, h / 2 + 30); ctx.lineTo(x - 18, h / 2); ctx.fill(); }
+});
+K.mesh(new THREE.PlaneGeometry(9, 2.6), K.mat(0xffffff, { map: rugTex }), { y: 0.02, rx: -Math.PI / 2, parent: rug, cast: false });
+
+/* ------------------------------------------------------------ mosque */
+const mosque = K.group({ x: 0, z: -10, name: 'mosque', parent: scene });
+const stone = K.mat(0xf1e2c4, { rough: 0.9 });
+const archTex = K.tex(512, 256, (ctx, w, h) => {
+  ctx.fillStyle = '#f1e2c4'; ctx.fillRect(0, 0, w, h);
+  K.speckle(ctx, w, h, 200, ['rgba(0,0,0,0.04)', 'rgba(255,255,255,0.1)'], 2, 6);
+  for (let i = 0; i < 5; i++) {
+    const x = 40 + i * 92;
+    ctx.fillStyle = '#2ec4b6'; ctx.beginPath(); ctx.moveTo(x, h - 20); ctx.lineTo(x, 110); ctx.quadraticCurveTo(x + 32, 40, x + 64, 110); ctx.lineTo(x + 64, h - 20); ctx.fill();
+    ctx.fillStyle = '#fff7d6'; ctx.beginPath(); ctx.moveTo(x + 10, h - 20); ctx.lineTo(x + 10, 118); ctx.quadraticCurveTo(x + 32, 62, x + 54, 118); ctx.lineTo(x + 54, h - 20); ctx.fill();
+  }
+  ctx.fillStyle = '#c9a25a'; ctx.fillRect(0, 10, w, 14);
+});
+K.mesh(new THREE.BoxGeometry(10, 5, 5), [stone, stone, stone, stone, K.mat(0xffffff, { map: archTex }), stone], { y: 2.5, parent: mosque });
+K.cyl(2.3, 2.5, 1.0, stone, { y: 5.5, parent: mosque }, 24);
+const domeM = K.mat(0xffc93c, { metal: 0.55, rough: 0.3 });
+K.mesh(new THREE.SphereGeometry(2.3, 28, 16, 0, Math.PI * 2, 0, Math.PI / 2), domeM, { y: 6.0, s: [1, 1.15, 1], parent: mosque });
+K.cyl(0.05, 0.05, 1.0, domeM, { y: 9.0, parent: mosque }, 6);
+K.torus(0.32, 0.06, domeM, { y: 9.75, parent: mosque }, Math.PI * 1.4).rotation.z = 0.9;
+for (const x of [-4.2, 4.2]) { K.cyl(0.9, 1.0, 0.6, stone, { x, y: 5.3, parent: mosque }, 16); K.mesh(new THREE.SphereGeometry(0.9, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), K.mat(0x2ec4b6, { rough: 0.4 }), { x, y: 5.6, parent: mosque }); }
+const minaret = K.group({ x: 6.6, z: -9.5, name: 'minaret', parent: scene });
+K.cyl(0.75, 0.9, 9.5, stone, { y: 4.75, parent: minaret }, 12);
+K.cyl(1.1, 1.0, 0.35, K.mat(0x2ec4b6), { y: 8.0, parent: minaret }, 12);
+K.cyl(0.6, 0.7, 2.0, stone, { y: 10.4, parent: minaret }, 12);
+K.cone(0.7, 1.6, domeM, { y: 12.2, parent: minaret }, 12);
+K.torus(0.22, 0.05, domeM, { y: 13.3, parent: minaret }, Math.PI * 1.4).rotation.z = 0.9;
+for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; K.ball(0.07, K.glow(0xfff1a8), { x: Math.cos(a) * 1.1, y: 8.25, z: Math.sin(a) * 1.1, parent: minaret, cast: false }, 6); }
+
+/* ------------------------------------------------------- stone houses */
+function stoneHouse(x, z, w, h, ry, door, name) {
+  const g = K.group({ x, z, ry, name, parent: scene });
+  const tex = K.tex(256, 256, (ctx, cw, ch) => {
+    ctx.fillStyle = '#ecdcbc'; ctx.fillRect(0, 0, cw, ch);
+    for (let y = 0; y < ch; y += 22) for (let x2 = (y / 22) % 2 ? -18 : 0; x2 < cw; x2 += 36) { ctx.strokeStyle = 'rgba(150,120,80,0.25)'; ctx.lineWidth = 2; ctx.strokeRect(x2, y, 36, 22); }
+    const win = (wx, wy) => { ctx.fillStyle = '#8a6a4a'; ctx.beginPath(); ctx.moveTo(wx - 22, wy + 40); ctx.lineTo(wx - 22, wy); ctx.quadraticCurveTo(wx, wy - 26, wx + 22, wy); ctx.lineTo(wx + 22, wy + 40); ctx.fill(); ctx.fillStyle = '#9fd3f2'; ctx.beginPath(); ctx.moveTo(wx - 16, wy + 36); ctx.lineTo(wx - 16, wy + 2); ctx.quadraticCurveTo(wx, wy - 18, wx + 16, wy + 2); ctx.lineTo(wx + 16, wy + 36); ctx.fill(); };
+    win(70, 60); win(186, 60);
+    if (door) { ctx.fillStyle = door; ctx.beginPath(); ctx.moveTo(100, ch); ctx.lineTo(100, 170); ctx.quadraticCurveTo(128, 136, 156, 170); ctx.lineTo(156, ch); ctx.fill(); ctx.fillStyle = '#ffd34d'; ctx.beginPath(); ctx.arc(146, 215, 4, 0, 7); ctx.fill(); }
+    else win(128, 160);
+  });
+  const s = K.mat(0xecdcbc, { rough: 0.95 });
+  K.mesh(new THREE.BoxGeometry(w, h, 3.2), [s, s, s, s, K.mat(0xffffff, { map: tex, rough: 0.95 }), s], { y: h / 2, parent: g });
+  K.box(w + 0.2, 0.3, 3.4, K.mat(0xd8c6a2), { y: h + 0.15, parent: g });
+  K.cyl(0.35, 0.28, 0.5, K.mat(0xc0773a), { x: -w / 2 + 0.5, y: h + 0.55, z: 1.2, parent: g }, 10);
+  K.bush(g, -w / 2 + 0.5, 1.2, 0.6, 0x3e9e4f, { flowers: 0xff6b6b }).position.y = h + 0.7;
+  return g;
+}
+stoneHouse(-10.5, -4.5, 4.4, 4.6, Math.PI / 2 - 0.15, '#2e86de', 'house-1');
+stoneHouse(-11.2, 1.4, 4.0, 3.8, Math.PI / 2 - 0.1, '#16a085', 'house-2');
+stoneHouse(10.6, -4.2, 4.2, 4.4, -Math.PI / 2 + 0.15, '#c0392b', 'house-3');
+stoneHouse(11.4, 1.6, 3.8, 3.6, -Math.PI / 2 + 0.1, null, 'house-4');
+stoneHouse(-5.8, -9.6, 4.0, 5.2, 0, '#8e44ad', 'house-5');
+
+/* ------------------------------------------------- lights + banner */
+const lights = K.group({ name: 'lights', parent: scene });
+K.lightString(lights, [-10, 5.2, -3], [10, 5.4, -3], { n: 22, sag: 1.0, colors: [0xffe28a, 0xff9ff3, 0x7ff3e3] });
+K.bunting(lights, [-10, 4.4, -0.5], [10, 4.6, -0.5], { n: 22, sag: 0.9, colors: ['#ffc93c', '#2ec4b6', '#e84393', '#ffffff', '#6c5ce7'] });
+// hanging crescents + stars
+for (let i = 0; i < 7; i++) {
+  const x = -7.5 + i * 2.5, y = 4.15 - Math.sin(((x + 10) / 20) * Math.PI) * 1.0;
+  const g = K.group({ x, y, z: -3, parent: lights });
+  if (i % 2) K.torus(0.28, 0.07, K.mat(0xffc93c, { metal: 0.5, rough: 0.3, emissive: 0x8a5a00, ei: 0.4 }), { parent: g }, Math.PI * 1.35).rotation.z = 0.9;
+  else K.mesh(new THREE.OctahedronGeometry(0.25), K.mat(0xffe28a, { emissive: 0xffb703, ei: 0.5 }), { parent: g });
+  K.swing(g, 0.25, 1.4, 'y');
+}
+const banner = K.group({ x: 0, y: 7.2, z: -5.2, name: 'eid-banner', parent: scene });
+K.sign(banner, 'عيد مبارك', { w: 6, h: 1.6, bg: '#2ec4b6', fg: '#fff', border: '#ffc93c', borderW: 14, radius: 50, sub: 'EID MUBARAK', subSize: 34, subColor: '#fff3b0', double: true });
+[-2.8, 2.8].forEach((x) => K.cyl(0.01, 0.01, 2.6, K.mat(0x555555), { x, y: 1.6, parent: banner, cast: false }, 4));
+K.swing(banner, 0.025, 0.9, 'z');
+
+/* ------------------------------------------------------------ swings */
+const swings = K.group({ x: -6.8, z: 1.6, name: 'swings', parent: scene });
+{
+  const wood = K.mat(0xb06a3a, { rough: 0.8 });
+  const H = 3.6;
+  for (const z of [-2.1, 2.1]) for (const s of [-1, 1]) K.cyl(0.1, 0.12, H + 0.3, wood, { x: s * 0.9, y: H / 2, z, rz: -s * 0.24, parent: swings }, 8);
+  K.cyl(0.12, 0.12, 4.6, wood, { y: H, rx: Math.PI / 2, parent: swings }, 8);
+  K.sign(swings, 'أراجيح العيد', { y: H + 0.75, w: 2.2, h: 0.55, bg: '#ffc93c', fg: '#8a3a2a', radius: 18, double: true, ry: Math.PI / 2 });
+  [-1.3, 0, 1.3].forEach((z, i) => {
+    const pivot = K.group({ y: H, z, name: `swing-arm-${i + 1}`, parent: swings });
+    const L = 2.5;
+    [-0.3, 0.3].forEach((dz) => K.cyl(0.015, 0.015, L, K.mat(0x8a6a4a), { y: -L / 2, z: dz, parent: pivot, cast: false }, 4));
+    K.box(0.5, 0.08, 0.75, K.mat(K.pick([0xe84393, 0x2ec4b6, 0xffc93c])), { y: -L, parent: pivot });
+    K.marker(pivot, `swing-${i + 1}`, 0, -L + 0.04, 0);
+    const ph = i * 1.7;
+    K.onFrame((t) => { pivot.rotation.z = Math.sin(t * 1.9 + ph) * 0.55; });
+  });
+}
+
+/* ---------------------------------------------------------- carousel */
+const carousel = K.group({ x: 7.0, z: 1.8, name: 'carousel', parent: scene });
+{
+  K.cyl(2.7, 2.8, 0.35, K.mat(0xffffff, { rough: 0.5 }), { y: 0.17, parent: carousel }, 32);
+  const spinner = K.group({ y: 0.35, parent: carousel });
+  K.cyl(2.6, 2.6, 0.08, K.mat(0xe84393, { rough: 0.5 }), { parent: spinner }, 32);
+  K.cyl(0.18, 0.18, 3.8, K.mat(0xffc93c, { metal: 0.6, rough: 0.3 }), { y: 1.9, parent: spinner }, 12);
+  const stripes = K.tex(512, 64, (ctx, w, h) => { for (let i = 0; i < 16; i++) { ctx.fillStyle = i % 2 ? '#ffffff' : '#e84393'; ctx.fillRect((i * w) / 16, 0, w / 16 + 1, h); } });
+  K.cone(3.0, 1.4, K.mat(0xffffff, { map: stripes }), { y: 4.5, parent: spinner }, 32);
+  K.cyl(3.0, 3.0, 0.35, K.mat(0x2ec4b6), { y: 3.65, parent: spinner }, 32);
+  K.ball(0.25, K.mat(0xffc93c, { metal: 0.6 }), { y: 5.3, parent: spinner }, 12);
+  for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; K.ball(0.07, K.glow(0xfff1a8), { x: Math.cos(a) * 3.02, y: 3.5, z: Math.sin(a) * 3.02, parent: spinner, cast: false }, 6); }
+  const horseCols = [0xffffff, 0xffc93c, 0x9fd3f2, 0xff9ff3, 0xb8e994, 0xffffff];
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    const arm = K.group({ x: Math.cos(a) * 1.9, z: Math.sin(a) * 1.9, ry: -a, parent: spinner });
+    K.cyl(0.04, 0.04, 3.3, K.mat(0xffc93c, { metal: 0.6 }), { y: 1.65, parent: arm }, 6);
+    const horse = K.group({ y: 0.9, parent: arm });
+    const hm = K.mat(horseCols[i], { rough: 0.5 });
+    K.ball(0.4, hm, { s: [0.75, 0.7, 1.4], parent: horse }, 12);
+    K.cyl(0.12, 0.16, 0.6, hm, { y: 0.3, z: 0.5, rx: -0.6, parent: horse }, 8);
+    K.box(0.22, 0.25, 0.42, hm, { y: 0.58, z: 0.72, parent: horse });
+    K.box(0.06, 0.3, 0.3, K.mat(0xe84393), { y: 0.55, z: 0.45, parent: horse });
+    [[-0.18, 0.3], [0.18, 0.3], [-0.18, -0.3], [0.18, -0.3]].forEach(([lx, lz]) => K.cyl(0.05, 0.05, 0.5, hm, { x: lx, y: -0.4, z: lz, rx: lz > 0 ? -0.5 : 0.5, parent: horse }, 6));
+    K.box(0.42, 0.05, 0.4, K.mat(0xe84393), { y: 0.3, parent: horse });
+    K.marker(horse, `horse-${i + 1}`, 0, 0.3, 0);
+    const ph = i * 1.1;
+    K.onFrame((t) => { horse.position.y = 0.9 + Math.sin(t * 2.2 + ph) * 0.25; });
+  }
+  K.onFrame((t, dt) => { spinner.rotation.y += dt * 0.45; });
+}
+
+/* ----------------------------------------------------- sweets stall */
+const stall = K.group({ x: -2.4, z: -4.2, name: 'stall', parent: scene });
+{
+  const cloth = K.tex(256, 64, (ctx, w, h) => { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h); for (let i = 0; i < 8; i++) { ctx.fillStyle = i % 2 ? '#2ec4b6' : '#ffffff'; ctx.fillRect(i * 32, 0, 32, h); } ctx.fillStyle = '#e84393'; for (let i = 0; i < 16; i++) { ctx.beginPath(); ctx.arc(8 + i * 16, h, 8, Math.PI, 0); ctx.fill(); } });
+  K.block(4.2, 1.0, 1.4, K.mat(0xffffff, { map: cloth }), { parent: stall });
+  K.box(4.4, 0.08, 1.6, K.mat(0xc0773a), { y: 1.04, parent: stall });
+  [-2.0, 2.0].forEach((x) => K.cyl(0.06, 0.06, 2.6, K.mat(0x8a5a36), { x, y: 1.3, z: -0.6, parent: stall }, 6));
+  const awning = K.mesh(new THREE.PlaneGeometry(4.6, 1.8), K.mat(0xffffff, { map: K.tex(256, 128, (ctx, w, h) => { for (let i = 0; i < 8; i++) { ctx.fillStyle = i % 2 ? '#ffc93c' : '#e84393'; ctx.fillRect(i * 32, 0, 32, h); } }), side: THREE.DoubleSide }), { y: 2.5, z: 0.1, rx: -1.0, parent: stall });
+  K.sign(stall, 'كعك ومعمول', { y: 3.2, z: -0.5, w: 2.4, h: 0.6, bg: '#fff7e0', fg: '#8a3a2a', radius: 16, sub: "KA'AK & MA'AMOUL", subSize: 26 });
+  // trays + biscuits
+  for (let i = 0; i < 6; i++) {
+    const x = -1.6 + i * 0.64;
+    K.cyl(0.26, 0.26, 0.04, K.mat(0xd9dde3, { metal: 0.6, rough: 0.3 }), { x, y: 1.1, z: 0.35, parent: stall }, 16);
+    K.marker(stall, `tray-${i + 1}`, x, 1.12, 0.35);
+  }
+  for (let i = 0; i < 10; i++) K.torus(0.1, 0.04, K.mat(0xd99a4e), { x: K.rr(-1.8, 1.8), y: 1.12, z: K.rr(-0.4, -0.1), rx: Math.PI / 2, parent: stall });
+}
+
+/* ------------------------------------------------------ balloon cart */
+const cart = K.group({ x: 3.2, z: -4.0, name: 'balloon-cart', parent: scene });
+{
+  K.block(1.4, 0.8, 0.9, K.mat(0x2ec4b6), { y: 0.35, parent: cart });
+  [-0.55, 0.55].forEach((x) => K.cyl(0.3, 0.3, 0.1, K.mat(0x30333b), { x, y: 0.3, z: 0.5, rx: Math.PI / 2, parent: cart }, 12));
+  const cols = [0xe84393, 0xffc93c, 0x2ec4b6, 0x6c5ce7, 0xff6b6b, 0x00b894, 0xfdcb6e];
+  for (let i = 0; i < 7; i++) {
+    const bx = K.rr(-0.8, 0.8), by = 2.6 + K.rr(0, 1.4), bz = K.rr(-0.4, 0.4);
+    const b = K.ball(0.32, K.mat(cols[i], { rough: 0.3 }), { x: bx, y: by, z: bz, s: [1, 1.15, 1], parent: cart }, 14);
+    K.mesh(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 1.15, 0), new THREE.Vector3(bx, by - 0.35, bz)]), new THREE.LineBasicMaterial({ color: 0x666666 }), { parent: cart, cast: false });
+    K.bob(b, 0.08, 1.3);
+  }
+}
+// potted plants + lamps
+for (const [x, z] of [[-8.2, 6.5], [8.6, 6.8], [-4.6, -7.4], [4.6, -7.4]]) { K.cyl(0.4, 0.3, 0.7, K.mat(0xc0773a), { x, y: 0.35, z, parent: scene }, 12); K.bush(scene, x, z, 0.8, 0x3e9e4f, { flowers: 0xe84393 }).position.y = 0.5; }
+K.lamp(scene, -4.2, 2.4, { h: 3.6, color: 0x30333b });
+K.lamp(scene, 4.2, 2.4, { h: 3.6, color: 0x30333b });
+K.particles(scene, { kind: 'confetti', n: 70, box: { x: [-10, 10], y: [1, 8], z: [-6, 8] }, size: 0.15 });
+K.hills(scene, { colors: ['#d9c49a', '#c8b083'], z: -60, height: [6, 10] });
+
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(0.05, clock.getDelta());
+  K.update(clock.elapsedTime, dt);
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+</script>
+</body>
+</html>

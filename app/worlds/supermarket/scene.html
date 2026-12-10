@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>سوبرماركت الحيّ — Neighbourhood Supermarket (Three.js r160)</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#f5efe2}canvas{display:block}</style>
+<script type="importmap">{ "imports": { "three": "https://esm.sh/three@0.160.0", "three/addons/": "https://esm.sh/three@0.160.0/examples/jsm/" } }</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { makeKit } from '../_kit/kit.js';
+
+/* =========================================================================
+   SUPERMARKET — a bright neighbourhood shop, seen from the entrance.
+   Back wall: four sections — Bakery · Fruit · Vegetables · Dairy fridge.
+   Front left: the checkout counter with a sweets rack.
+   Empty shelf boards are SLOTS for the children's drawings (world.json):
+     bread → bakery boards · fruit → fruit crates · vegetables → veg crates
+     milk / drinks → the open fridge · sweets → candy rack at the till
+   Shoppers walk the aisle loop (world.json → paths.aisle).
+   Named objects for stories: "bakery", "fruit", "veg", "fridge", "till",
+   "sale-sign", "cart", "door".
+   ========================================================================= */
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+document.body.appendChild(renderer.domElement);
+
+const K = makeKit(THREE, { seed: 11 });
+K.setupRenderer(renderer, { exposure: 1.08 });
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xf3ead8);
+scene.fog = new THREE.Fog(0xf3ead8, 40, 90);
+
+const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 200);
+camera.position.set(0, 5.6, 15.5);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 2.7, -1);
+controls.update();
+window.addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+
+/* ------------------------------------------------------------- light */
+K.lights(scene, { sky: 0xfffaf0, ground: 0xd8c7a8, hemi: 1.35, sun: 0xfff4e0, sunI: 1.6, sunPos: [4, 16, 14], area: 18, target: [0, 0, 1] });
+
+/* ------------------------------------------------------------- floor */
+const G = { w: 34, d: 28, cx: 0, cz: 4, res: 1024 };
+K.ground(scene, {
+  ...G,
+  draw(ctx, w, h) {
+    const n = 24, tw = w / n, th = tw;
+    for (let i = 0; i < n; i++) for (let j = 0; j * th < h; j++) {
+      ctx.fillStyle = (i + j) % 2 ? '#f7f3ea' : '#e6dcc9';
+      ctx.fillRect(i * tw, j * th, tw, th);
+    }
+    // soft reflections of the ceiling lights
+    for (let k = 0; k < 4; k++) {
+      const g = ctx.createRadialGradient(w * (0.2 + k * 0.2), h * 0.45, 5, w * (0.2 + k * 0.2), h * 0.45, 120);
+      g.addColorStop(0, 'rgba(255,255,255,0.35)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    }
+    // aisle stripe + welcome mat
+    ctx.fillStyle = 'rgba(46,196,182,0.18)'; ctx.fillRect(w * 0.12, h * 0.52, w * 0.76, 30);
+    const c = K.g2c(G);
+    const [mx, my] = c(9.5, 13);
+    ctx.fillStyle = '#c0504d'; K.roundRect(ctx, mx - 70, my - 30, 140, 60, 14); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = `800 26px ${K.FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('أهلاً', mx, my + 2);
+  },
+});
+
+/* ------------------------------------------------------------- walls */
+const wallTex = K.tex(1024, 512, (ctx, w, h) => {
+  ctx.fillStyle = '#fdf6e8'; ctx.fillRect(0, 0, w, h);
+  // tiles on the lower part
+  ctx.fillStyle = '#d9efe9'; ctx.fillRect(0, h * 0.55, w, h * 0.45);
+  ctx.strokeStyle = 'rgba(80,140,130,0.25)'; ctx.lineWidth = 2;
+  for (let x = 0; x < w; x += 32) { ctx.beginPath(); ctx.moveTo(x, h * 0.55); ctx.lineTo(x, h); ctx.stroke(); }
+  for (let y = h * 0.55; y < h; y += 32) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+  ctx.fillStyle = '#2ec4b6'; ctx.fillRect(0, h * 0.53, w, 12);
+  // little painted fruit / bread icons on the upper wall
+  ctx.globalAlpha = 0.18;
+  for (let i = 0; i < 22; i++) {
+    ctx.fillStyle = K.pick(['#ff6b6b', '#ffb703', '#7bd389', '#c08040']);
+    ctx.beginPath(); ctx.arc(K.rnd() * w, K.rnd() * h * 0.45, K.rr(8, 16), 0, 7); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+});
+K.mesh(new THREE.PlaneGeometry(34, 10), K.mat(0xffffff, { map: wallTex, rough: 0.9 }), { x: 0, y: 5, z: -6.2, cast: false, parent: scene });
+const sideTex = wallTex.clone(); sideTex.needsUpdate = true;
+K.mesh(new THREE.PlaneGeometry(16, 10), K.mat(0xffffff, { map: sideTex, rough: 0.9 }), { x: -14, y: 5, z: 1.8, ry: Math.PI / 2, cast: false, parent: scene });
+// right wall with the sliding glass entrance
+const rWall = K.group({ x: 14, z: 1.8, ry: -Math.PI / 2, parent: scene, name: 'door' });
+K.mesh(new THREE.PlaneGeometry(16, 10), K.mat(0xffffff, { map: sideTex, rough: 0.9 }), { y: 5, cast: false, parent: rWall });
+const outside = K.tex(256, 256, (ctx, w, h) => {
+  const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#9fd8ff'); g.addColorStop(0.65, '#d9f2ff'); g.addColorStop(0.66, '#8fcf6a'); g.addColorStop(1, '#6fb455');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = '#4f9e4a'; for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.arc(30 + i * 50, 160, 26, 0, 7); ctx.fill(); }
+});
+K.mesh(new THREE.PlaneGeometry(4.6, 4.2), new THREE.MeshBasicMaterial({ map: outside }), { x: -3.2, y: 2.1, z: 0.02, cast: false, parent: rWall });
+const frameM = K.mat(0x8c96a8, { metal: 0.5, rough: 0.4 });
+[[-5.5, 2.1, 0.12, 4.4], [-0.9, 2.1, 0.12, 4.4], [-3.2, 4.25, 4.7, 0.14]].forEach(([x, y, w, h]) => K.box(w, h, 0.12, frameM, { x, y, z: 0.06, parent: rWall }));
+const glassM = K.mat(0xcfefff, { transparent: true, opacity: 0.22, rough: 0.05, metal: 0.2 });
+const doorL = K.box(2.2, 4.1, 0.05, glassM, { x: -4.35, y: 2.1, z: 0.12, parent: rWall, cast: false });
+const doorR = K.box(2.2, 4.1, 0.05, glassM, { x: -2.05, y: 2.1, z: 0.12, parent: rWall, cast: false });
+K.onFrame((t) => { const o = Math.max(0, Math.sin(t * 0.35)) * 1.0; doorL.position.x = -4.35 - o; doorR.position.x = -2.05 + o; });
+K.sign(rWall, 'مدخل • ENTRANCE', { x: -3.2, y: 4.8, z: 0.1, w: 3.2, h: 0.55, bg: '#2ec4b6', fg: '#fff', radius: 18 });
+
+/* ceiling fascia with light panels */
+const fascia = K.box(34, 1.2, 0.6, K.mat(0xffffff), { x: 0, y: 9.4, z: -5.9, parent: scene, cast: false });
+K.sign(scene, 'سوبرماركت الحيّ', { x: 0, y: 7.6, z: -6.1, w: 9, h: 1.7, bg: '#ff6b6b', fg: '#fff', border: '#ffd34d', borderW: 14, radius: 60, sub: 'NEIGHBOURHOOD MARKET', subColor: '#fff2b3', name: 'shop-sign' });
+for (let i = -2; i <= 2; i++) {
+  K.box(3.2, 0.12, 1.1, K.glow(0xfffbe8), { x: i * 6.2, y: 9.9, z: 2, parent: scene, cast: false });
+}
+
+/* ------------------------------------------------------- shelf units */
+// Every unit: back panel, side panels, three boards (y 0.25 / 1.35 / 2.45), a header sign.
+const UNIT_W = 5, UNIT_Z = -4.7, BOARD_Y = [0.3, 1.38, 2.46];
+function shelfUnit(x, name, title, sub, color, panel) {
+  const g = K.group({ x, z: UNIT_Z, name, parent: scene });
+  const side = K.mat(color);
+  K.block(UNIT_W, 3.5, 0.12, K.mat(panel), { z: -0.6, parent: g });
+  [-UNIT_W / 2, UNIT_W / 2].forEach((sx) => K.block(0.14, 3.5, 1.3, side, { x: sx, parent: g }));
+  BOARD_Y.forEach((y) => {
+    K.box(UNIT_W, 0.1, 1.25, K.mat(0xf9f6ef), { y, parent: g });
+    K.box(UNIT_W, 0.16, 0.05, side, { y: y - 0.02, z: 0.64, parent: g }); // price rail
+    for (let p = 0; p < 4; p++) K.box(0.38, 0.13, 0.02, K.mat(K.pick([0xffe066, 0xffffff, 0xffc2c2])), { x: -1.8 + p * 1.2, y: y - 0.02, z: 0.67, parent: g, cast: false });
+  });
+  K.box(UNIT_W + 0.2, 0.18, 1.4, side, { y: 3.55, parent: g });
+  const head = K.sign(g, title, { y: 4.35, z: 0.1, w: 3.6, h: 1.05, bg: '#ffffff', fg: color === 0xffffff ? '#2b2158' : '#' + new THREE.Color(color).getHexString(), border: '#' + new THREE.Color(color).getHexString(), borderW: 12, sub, subSize: 30, radius: 40, name: name + '-sign' });
+  K.swing(head, 0.03, 1.2, 'z');
+  return g;
+}
+const bakery = shelfUnit(-7.8, 'bakery', 'المخبز 🥖', 'BAKERY', 0xc0773a, 0xf6dfc0);
+const fruit = shelfUnit(-2.6, 'fruit', 'الفواكه 🍎', 'FRUIT', 0xe5484d, 0xffe1dc);
+const veg = shelfUnit(2.6, 'veg', 'الخضار 🥕', 'VEGETABLES', 0x3fa34d, 0xdff3d7);
+
+// goods on the bottom boards (always full, so the shop never looks empty)
+function loaf(parent, x, y, z) { const m = K.ball(0.28, K.mat(0xd99a4e, { rough: 0.7 }), { x, y: y + 0.18, z, s: [1.5, 0.7, 0.8], parent }, 12); for (let i = -1; i <= 1; i++) K.box(0.04, 0.03, 0.3, K.mat(0xf3d29a), { x: x + i * 0.18, y: y + 0.36, z, ry: 0.5, parent, cast: false }); return m; }
+for (let i = 0; i < 6; i++) loaf(bakery, -2 + i * 0.8, BOARD_Y[0] + 0.05, 0.1 + (i % 2) * 0.25);
+for (let i = 0; i < 4; i++) K.cyl(0.07, 0.07, 1.3, K.mat(0xe2a764), { x: -2 + i * 0.25, y: 3.0, z: -0.3, rz: 0.15, parent: bakery }, 8);
+function crate(parent, x, y, z, items) {
+  const c = K.group({ x, y, z, parent });
+  K.block(1.05, 0.32, 0.8, K.mat(0xb98552, { rough: 0.9 }), { parent: c });
+  for (let i = 0; i < 6; i++) K.ball(0.15, K.mat(K.pick(items), { rough: 0.45 }), { x: -0.32 + (i % 3) * 0.32, y: 0.38, z: -0.18 + Math.floor(i / 3) * 0.34, parent: c }, 10);
+  return c;
+}
+for (let i = 0; i < 4; i++) crate(fruit, -1.8 + i * 1.2, BOARD_Y[0] + 0.05, 0.1, [0xff4d4d, 0xffc83d, 0xff8c1a, 0x9be15d]);
+for (let i = 0; i < 4; i++) crate(veg, -1.8 + i * 1.2, BOARD_Y[0] + 0.05, 0.1, [0x4caf50, 0xff7f2a, 0x9c4dcc, 0xe53935]);
+// weighing scale on the fruit unit
+const scaleG = K.group({ x: 2.0, y: 3.64, z: 0.2, parent: fruit });
+K.block(0.6, 0.12, 0.45, K.mat(0xffffff), { parent: scaleG });
+K.cyl(0.32, 0.32, 0.04, K.mat(0xc9d2dc, { metal: 0.6, rough: 0.3 }), { y: 0.2, parent: scaleG }, 18);
+
+/* --------------------------------------------- the dairy / drinks fridge */
+const fridge = K.group({ x: 7.8, z: UNIT_Z, name: 'fridge', parent: scene });
+const fBody = K.mat(0xf4f8fb, { rough: 0.4, metal: 0.1 });
+K.block(UNIT_W + 0.3, 3.9, 0.2, fBody, { z: -0.62, parent: fridge });
+[-UNIT_W / 2 - 0.05, UNIT_W / 2 + 0.05].forEach((sx) => K.block(0.3, 3.9, 1.35, fBody, { x: sx, parent: fridge }));
+K.box(UNIT_W + 0.6, 0.6, 1.45, K.mat(0x2b7bd6), { y: 4.15, parent: fridge });
+K.sign(fridge, 'الحليب والمشروبات 🥛', { y: 4.15, z: 0.74, w: 4.6, h: 0.55, bg: null, fg: '#ffffff', size: 46, glow: true });
+const chill = K.glow(0xbfe6ff, 0.55);
+K.mesh(new THREE.PlaneGeometry(UNIT_W - 0.1, 3.6), chill, { y: 1.85, z: -0.5, parent: fridge, cast: false, receive: false });
+BOARD_Y.forEach((y) => K.box(UNIT_W, 0.06, 1.2, K.mat(0xe8f4ff, { transparent: true, opacity: 0.85, rough: 0.2 }), { y, parent: fridge }));
+// bottles & cartons on the bottom board
+for (let i = 0; i < 9; i++) {
+  if (i % 3 === 2) K.block(0.32, 0.6, 0.32, K.mat(K.pick([0x63b3ff, 0xff8fb1, 0xffd34d])), { x: -2.1 + i * 0.52, y: BOARD_Y[0] + 0.05, z: 0.15, parent: fridge });
+  else { K.cyl(0.13, 0.15, 0.62, K.mat(0xffffff, { rough: 0.25 }), { x: -2.1 + i * 0.52, y: BOARD_Y[0] + 0.36, z: 0.15, parent: fridge }, 10); K.cyl(0.07, 0.07, 0.1, K.mat(0x2b7bd6), { x: -2.1 + i * 0.52, y: BOARD_Y[0] + 0.72, z: 0.15, parent: fridge }, 8); }
+}
+const fl = new THREE.PointLight(0x9fd4ff, 5, 7, 1.8); fl.position.set(0, 2.2, 0.8); fridge.add(fl);
+K.particles(fridge, { kind: 'dust', n: 30, box: { x: [-2.3, 2.3], y: [0.3, 3.2], z: [0, 1.1] }, color: 0xdff2ff, size: 0.14 });
+
+/* ------------------------------------------------- checkout + sweets */
+const till = K.group({ x: -6.0, z: 4.9, ry: 0.5, name: 'till', parent: scene });
+K.rbox(3.4, 1.15, 1.4, 0.12, K.mat(0xff9f43), { parent: till });
+K.box(3.0, 0.06, 1.0, K.mat(0x30333b, { rough: 0.6 }), { y: 1.2, parent: till });
+const reg = K.group({ x: 1.0, y: 1.2, z: -0.1, parent: till });
+K.block(0.8, 0.35, 0.6, K.mat(0xe9ecf1), { parent: reg });
+K.box(0.55, 0.38, 0.06, K.glow(0x7bd389), { y: 0.65, z: -0.1, rx: -0.3, parent: reg, cast: false });
+K.sign(till, 'الصندوق', { x: 0, y: 2.5, z: -0.6, w: 1.8, h: 0.5, bg: '#2b2158', fg: '#ffd34d', radius: 16 });
+K.cyl(0.04, 0.04, 1.2, K.mat(0x8c96a8, { metal: 0.6 }), { x: 0, y: 1.9, z: -0.62, parent: till }, 6);
+// candy rack (slots: 2 tiers × 3)
+const rack = K.group({ x: -1.0, y: 1.2, z: 0.05, name: 'sweets-rack', parent: till });
+K.block(1.3, 1.6, 0.08, K.mat(0xff8fd8), { z: -0.35, parent: rack });
+[0.06, 0.82].forEach((y) => K.box(1.3, 0.06, 0.6, K.mat(0xfff0fa), { y, parent: rack }));
+for (let i = 0; i < 5; i++) K.cyl(0.11, 0.11, 0.3, K.mat(K.pick([0xff4d6d, 0x4cc9f0, 0xffd34d, 0x7bd389]), { rough: 0.3 }), { x: 1.4 + (i % 3) * 0.25, y: 0.15, z: -0.3 + Math.floor(i / 3) * 0.3, rx: Math.PI / 2, parent: till }, 8);
+// lollipop jar
+const jar = K.cyl(0.32, 0.32, 0.6, K.mat(0xdff7ff, { transparent: true, opacity: 0.35, rough: 0.05 }), { x: 0.1, y: 1.5, z: 0.25, parent: till, cast: false }, 16);
+for (let i = 0; i < 5; i++) { const a = i * 1.25; K.cyl(0.015, 0.015, 0.6, K.mat(0xffffff), { x: 0.1 + Math.cos(a) * 0.12, y: 1.95, z: 0.25 + Math.sin(a) * 0.12, parent: till }, 4); K.ball(0.1, K.mat(K.pick([0xff4d6d, 0xffd34d, 0x4cc9f0, 0xb388ff])), { x: 0.1 + Math.cos(a) * 0.12, y: 2.27, z: 0.25 + Math.sin(a) * 0.12, parent: till }, 10); }
+
+/* -------------------------------------------- slot markers (on boards) */
+// Shelf slots are listed in world.json as positions; markers are kept here too so the
+// Stage Editor can show them. They sit on the front half of each board.
+const SLOT_X = [-1.8, -0.6, 0.6, 1.8];
+[['bakery', -7.8], ['fruit', -2.6], ['veg', 2.6], ['fridge', 7.8]].forEach(([n, ux]) => {
+  [1, 2].forEach((b) => SLOT_X.forEach((sx, i) => K.marker(scene, `slot-${n}-${b}-${i + 1}`, ux + sx, BOARD_Y[b] + 0.05, UNIT_Z + 0.35)));
+});
+
+/* ------------------------------------------- centre promo island */
+const island = K.group({ x: 2.0, z: 2.0, s: 0.85, name: 'island', parent: scene });
+K.rbox(3.2, 0.7, 1.6, 0.15, K.mat(0x2ec4b6), { parent: island });
+K.box(3.0, 0.05, 1.4, K.mat(0xfffbe8), { y: 0.78, parent: island });
+// pyramid of tins
+const tinCols = [0xff6b6b, 0xffd34d, 0x4cc9f0];
+let tk = 0;
+for (let row = 0; row < 4; row++) for (let i = 0; i < 4 - row; i++) {
+  const tin = K.cyl(0.2, 0.2, 0.42, K.mat(tinCols[(tk++) % 3], { rough: 0.35, metal: 0.3 }), { x: -0.62 + row * 0.21 + i * 0.42, y: 0.8 + 0.21 + row * 0.42, z: -0.1, parent: island }, 14);
+  K.cyl(0.205, 0.205, 0.16, K.mat(0xffffff), { x: tin.position.x, y: tin.position.y, z: -0.1, parent: island, cast: false }, 14);
+}
+// watermelons
+[[1.05, 0.25], [0.85, -0.35]].forEach(([wx, wz]) => K.ball(0.34, K.mat(0x2f8f3a, { rough: 0.5 }), { x: wx, y: 1.13, z: wz, s: [1.2, 0.95, 1], parent: island }, 16));
+const promo = K.group({ x: -1.1, y: 0.8, z: 0.45, parent: island });
+K.cyl(0.03, 0.03, 1.3, K.mat(0x8c96a8, { metal: 0.6 }), { y: 0.65, parent: promo }, 6);
+K.sign(promo, '٣ = ٢', { y: 1.45, w: 0.9, h: 0.6, bg: '#ff6b6b', fg: '#fff', radius: 20, sub: '3 for 2', subSize: 34, double: true });
+K.contact(scene, 2.0, 2.0, 2.0, 0.25);
+// ceiling
+K.mesh(new THREE.PlaneGeometry(34, 20), K.mat(0xfaf6ee, { side: THREE.DoubleSide }), { x: 0, y: 10.05, z: 3, rx: Math.PI / 2, cast: false, parent: scene });
+
+/* ----------------------------------------------------- props + decor */
+function cart(x, z, ry, name) {
+  const c = K.group({ x, z, ry, name, parent: scene });
+  const wire = K.mat(0xb8c2cf, { metal: 0.7, rough: 0.3 });
+  const red = K.mat(0xe5484d);
+  K.box(1.4, 0.7, 0.9, K.mat(0xb8c2cf, { metal: 0.6, rough: 0.35, transparent: true, opacity: 0.55 }), { y: 1.1, parent: c });
+  for (let i = -3; i <= 3; i++) K.box(0.03, 0.7, 0.92, wire, { x: i * 0.2, y: 1.1, parent: c, cast: false });
+  K.box(0.06, 0.06, 1.0, red, { x: -0.85, y: 1.55, parent: c });
+  K.box(0.06, 0.6, 0.06, wire, { x: -0.8, y: 1.2, z: 0.45, rz: 0.4, parent: c });
+  K.box(0.06, 0.6, 0.06, wire, { x: -0.8, y: 1.2, z: -0.45, rz: 0.4, parent: c });
+  K.box(1.3, 0.05, 0.8, wire, { y: 0.45, parent: c });
+  [[-0.55, -0.35], [-0.55, 0.35], [0.55, -0.35], [0.55, 0.35]].forEach(([wx, wz]) => K.cyl(0.1, 0.1, 0.06, K.mat(0x30333b), { x: wx, y: 0.1, z: wz, rx: Math.PI / 2, parent: c }, 10));
+  [[-0.55, -0.35], [0.55, 0.35]].forEach(([wx, wz]) => K.box(0.04, 0.4, 0.04, wire, { x: wx, y: 0.3, z: wz, parent: c }));
+  return c;
+}
+cart(7.6, 5.6, -0.7, 'cart');
+cart(9.6, 4.6, -0.5);
+// basket stack
+for (let i = 0; i < 4; i++) K.block(0.9, 0.18, 0.6, K.mat(0xe5484d, { rough: 0.6 }), { x: 9.2, y: i * 0.2, z: 1.2, parent: scene });
+// potted plants
+[[-9.4, 1.0], [11.4, -3.8], [-11.6, -3.5]].forEach(([x, z]) => { K.cyl(0.45, 0.35, 0.8, K.mat(0xffffff), { x, y: 0.4, z, parent: scene }, 14); K.bush(scene, x, z, 0.9, 0x3e9e4f).position.y = 0.55; });
+// hanging promo signs (sway)
+const sale = K.group({ x: -4.5, y: 7.3, z: 2.5, name: 'sale-sign', parent: scene });
+K.cyl(0.01, 0.01, 2.6, K.mat(0x555555), { y: 1.3, parent: sale, cast: false }, 4);
+K.sign(sale, 'عروض اليوم!', { w: 2.6, h: 1.1, bg: '#ffd34d', fg: '#c0392b', border: '#c0392b', borderW: 10, radius: 30, double: true, sub: 'TODAY\'S OFFERS', subSize: 28 });
+K.swing(sale, 0.12, 0.9, 'y');
+const sale2 = K.group({ x: 5.5, y: 7.1, z: 3.2, parent: scene });
+K.cyl(0.01, 0.01, 2.8, K.mat(0x555555), { y: 1.4, parent: sale2, cast: false }, 4);
+K.sign(sale2, 'طازج كل يوم', { w: 2.4, h: 0.9, bg: '#7bd389', fg: '#1d4d2a', radius: 30, double: true, sub: 'FRESH DAILY', subSize: 26 });
+K.swing(sale2, 0.1, 0.8, 'y');
+// wall clock
+const clock = K.group({ x: -12.2, y: 6.6, z: -6.05, parent: scene });
+K.cyl(0.65, 0.65, 0.1, K.mat(0xffffff), { rx: Math.PI / 2, parent: clock }, 24);
+K.torus(0.65, 0.06, K.mat(0x2b2158), { parent: clock });
+const hand = K.box(0.05, 0.5, 0.02, K.mat(0x2b2158), { z: 0.07, parent: clock }); hand.geometry.translate(0, 0.22, 0);
+K.onFrame((t) => { hand.rotation.z = -t * 0.5; });
+// balloons on the shop sign
+[[-5.4, 7.7], [5.4, 7.7]].forEach(([bx, by], i) => {
+  const b = K.group({ x: bx, y: by, z: -5.8, parent: scene });
+  [0xff6b6b, 0x4cc9f0, 0xffd34d].forEach((c, j) => { const bb = K.ball(0.38, K.mat(c, { rough: 0.35 }), { x: (j - 1) * 0.45, y: 0.5 + (j % 2) * 0.3, s: [1, 1.15, 1], parent: b }, 14); K.bob(bb, 0.06, 1.4); });
+});
+
+/* ------------------------------------------------------------ animate */
+const clockT = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(0.05, clockT.getDelta());
+  K.update(clockT.elapsedTime, dt);
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+</script>
+</body>
+</html>

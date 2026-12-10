@@ -1,0 +1,480 @@
+{
+  "id": "counting-farm",
+  "version": "1.0.0",
+  "name": {
+    "ar": "مزرعة العدّ",
+    "en": "Counting Farm"
+  },
+  "description": {
+    "ar": "مزرعة مشمسة فيها أربع حظائر مرقّمة: حظيرة ١ لحيوان واحد، ٢ لحيوانين، ٣ لثلاثة، ٤ لأربعة. حيوانات الأطفال تملأ الحظائر بالترتيب فنعدّها معاً، والخضار تنمو في الحديقة، والجرّارات تدور على طريق المزرعة، والبطّات الصغيرة تمشي خلف أمّها.",
+    "en": "A sunny farm with four numbered pens: pen 1 holds one animal, pen 2 two, pen 3 three, pen 4 four. The children's animals fill the pens in order so everyone can count together; vegetables grow in the garden, tractors drive the farm road and ducklings follow their mum."
+  },
+  "preview": "preview.webp",
+  "environment": {
+    "type": "procedural",
+    "builder": "html-scene",
+    "file": "scene.html",
+    "useSceneCamera": true
+  },
+  "lighting": {
+    "background": "#a8ddff",
+    "fog": null,
+    "ambient": false,
+    "directional": false
+  },
+  "camera": {
+    "position": [
+      0,
+      7.8,
+      20.5
+    ],
+    "target": [
+      0,
+      1.8,
+      0
+    ],
+    "fov": 46
+  },
+  "spawnPoints": [
+    [
+      -7,
+      0,
+      8.6
+    ],
+    [
+      -3,
+      0,
+      9.4
+    ],
+    [
+      1,
+      0,
+      8.8
+    ],
+    [
+      5,
+      0,
+      9.6
+    ],
+    [
+      -9,
+      0,
+      10
+    ],
+    [
+      7,
+      0,
+      8.4
+    ]
+  ],
+  "boundaries": {
+    "min": [
+      -11,
+      0,
+      -7
+    ],
+    "max": [
+      9,
+      8,
+      10.8
+    ]
+  },
+  "characterScale": [
+    2.0,
+    2.0
+  ],
+  "movement": {
+    "profile": "wander",
+    "speed": 0.6,
+    "waypointPause": [
+      1,
+      3
+    ]
+  },
+  "animation": {
+    "profile": "gentle-idle",
+    "tilt": {
+      "amplitude": 3,
+      "frequency": 0.9
+    }
+  },
+  "paths": {
+    "road": [
+      [
+        -11.4,
+        7.2
+      ],
+      [
+        11.4,
+        7.2
+      ],
+      [
+        12.2,
+        3
+      ],
+      [
+        11.4,
+        -1.1
+      ],
+      [
+        -11.4,
+        -1.1
+      ],
+      [
+        -12.2,
+        3
+      ]
+    ]
+  },
+  "pois": {
+    "farm": [
+      {
+        "x": -7.2,
+        "z": -4.6,
+        "do": "knock",
+        "wait": [
+          1.5,
+          3
+        ]
+      },
+      {
+        "x": -1.2,
+        "z": -2.6,
+        "do": "dip",
+        "wait": [
+          2,
+          3
+        ]
+      },
+      {
+        "x": 5.2,
+        "z": -2.0,
+        "do": "dig",
+        "wait": [
+          2,
+          3.5
+        ]
+      },
+      {
+        "x": -10.6,
+        "z": -2.2,
+        "do": "look",
+        "wait": [
+          1.5,
+          3
+        ]
+      },
+      {
+        "x": -0.3,
+        "z": 5.6,
+        "do": "wave",
+        "wait": [
+          1.5,
+          2.5
+        ]
+      },
+      {
+        "x": -11.0,
+        "z": -4.4,
+        "do": "hop",
+        "wait": [
+          1,
+          2
+        ]
+      }
+    ]
+  },
+  "defaultCharacterType": "animal",
+  "characterTypes": [
+    {
+      "id": "animal",
+      "icon": "🐄",
+      "name": {
+        "ar": "حيوان المزرعة",
+        "en": "Farm animal"
+      },
+      "hint": {
+        "ar": "بقرة، خروف، حصان، ماعز — تملأ الحظائر ١ ٢ ٣ ٤ بالترتيب",
+        "en": "Cow, sheep, horse, goat — fills pens 1-2-3-4 in order"
+      },
+      "movement": {
+        "profile": "seat",
+        "idle": "graze"
+      },
+      "slots": [
+        {
+          "pos": [
+            -7.15,
+            0,
+            2.75
+          ],
+          "roam": 0.3
+        },
+        {
+          "pos": [
+            -4.95,
+            0,
+            2.75
+          ],
+          "roam": 0.3
+        },
+        {
+          "pos": [
+            -2.75,
+            0,
+            3.35
+          ],
+          "roam": 0.3
+        },
+        {
+          "pos": [
+            -0.85,
+            0,
+            2.75
+          ],
+          "roam": 0.3
+        },
+        {
+          "pos": [
+            0.55,
+            0,
+            3.35
+          ],
+          "roam": 0.3
+        },
+        {
+          "pos": [
+            1.95,
+            0,
+            2.75
+          ],
+          "roam": 0.3
+        },
+        {
+          "pos": [
+            3.85,
+            0,
+            2.75
+          ],
+          "roam": 0.3
+        },
+        {
+          "pos": [
+            5.05,
+            0,
+            3.35
+          ],
+          "roam": 0.3
+        },
+        {
+          "pos": [
+            6.25,
+            0,
+            2.75
+          ],
+          "roam": 0.3
+        },
+        {
+          "pos": [
+            7.45,
+            0,
+            3.35
+          ],
+          "roam": 0.3
+        }
+      ],
+      "slotScale": 0.68
+    },
+    {
+      "id": "plant",
+      "icon": "🥕",
+      "name": {
+        "ar": "خضار في الحديقة",
+        "en": "Garden vegetable"
+      },
+      "hint": {
+        "ar": "جزرة، ملفوف، بندورة، دوّار شمس",
+        "en": "Carrot, cabbage, tomato, sunflower"
+      },
+      "movement": {
+        "profile": "seat",
+        "idle": "wiggle"
+      },
+      "slots": [
+        {
+          "pos": [
+            2.7,
+            0,
+            -3.45
+          ]
+        },
+        {
+          "pos": [
+            4.35,
+            0,
+            -3.45
+          ]
+        },
+        {
+          "pos": [
+            6.0,
+            0,
+            -3.45
+          ]
+        },
+        {
+          "pos": [
+            7.65,
+            0,
+            -3.45
+          ]
+        },
+        {
+          "pos": [
+            2.7,
+            0,
+            -4.65
+          ]
+        },
+        {
+          "pos": [
+            4.35,
+            0,
+            -4.65
+          ]
+        },
+        {
+          "pos": [
+            6.0,
+            0,
+            -4.65
+          ]
+        },
+        {
+          "pos": [
+            7.65,
+            0,
+            -4.65
+          ]
+        }
+      ],
+      "slotScale": 0.48
+    },
+    {
+      "id": "tractor",
+      "icon": "🚜",
+      "name": {
+        "ar": "جرّار أو مركبة",
+        "en": "Tractor or vehicle"
+      },
+      "hint": {
+        "ar": "جرّار، شاحنة، عربة، دراجة",
+        "en": "Tractor, truck, cart, bike"
+      },
+      "movement": {
+        "profile": "path",
+        "speed": 1.4,
+        "pauseChance": 0.08,
+        "stepBounce": 0.03,
+        "stepFreq": 12
+      },
+      "path": "road",
+      "scale": 0.9
+    },
+    {
+      "id": "farmer",
+      "icon": "🧑‍🌾",
+      "name": {
+        "ar": "المزارع",
+        "en": "Farmer"
+      },
+      "hint": {
+        "ar": "مزارع، طفل، كلب المزرعة",
+        "en": "Farmer, child, farm dog"
+      },
+      "movement": {
+        "profile": "visit",
+        "speed": 1.0
+      },
+      "pois": "farm",
+      "scale": 0.9
+    },
+    {
+      "id": "duck",
+      "icon": "🦆",
+      "name": {
+        "ar": "عائلة البطّ",
+        "en": "Duck family"
+      },
+      "hint": {
+        "ar": "بطّة، صوص، إوزّة — يمشون في طابور خلف الأول",
+        "en": "Duck, chick, goose — walk in a line behind the first one"
+      },
+      "movement": {
+        "profile": "herd",
+        "speed": 0.8,
+        "waypointPause": [
+          1,
+          3
+        ]
+      },
+      "scale": 0.6,
+      "zRange": [
+        7.9,
+        10.8
+      ]
+    },
+    {
+      "id": "bird",
+      "icon": "🐦",
+      "name": {
+        "ar": "يطير في السماء",
+        "en": "Flies in the sky"
+      },
+      "hint": {
+        "ar": "عصفور، فراشة، طائرة",
+        "en": "Bird, butterfly, plane"
+      },
+      "movement": {
+        "profile": "fly",
+        "speed": 1.2,
+        "verticalBob": {
+          "amplitude": 0.2,
+          "frequency": 3.2
+        }
+      },
+      "yRange": [
+        5.2,
+        8.2
+      ],
+      "scale": 0.7,
+      "zRange": [
+        -6,
+        2
+      ]
+    }
+  ],
+  "audio": {
+    "ambient": {
+      "type": "synth",
+      "chord": [
+        261.63,
+        329.63,
+        392.0,
+        493.88
+      ],
+      "character": "warm"
+    },
+    "volume": 0.25,
+    "sfx": true
+  },
+  "interactions": {
+    "clickCharacter": "bounce"
+  },
+  "story": "rainy-day-count",
+  "assets": [],
+  "compatibility": {
+    "minAppVersion": "2.2.0"
+  },
+  "_notes": "Animal slots are listed pen by pen (1 + 2 + 3 + 4 = 10) so drawings fill pen ١ first, then ٢ … Teachers can count with the children."
+}

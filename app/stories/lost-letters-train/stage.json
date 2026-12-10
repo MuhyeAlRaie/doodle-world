@@ -1,0 +1,70 @@
+{
+  "camera": {
+    "position": [
+      0,
+      6.6,
+      18.5
+    ],
+    "target": [
+      0,
+      2,
+      0.5
+    ],
+    "fov": 46
+  },
+  "groundY": 0,
+  "actorScale": 0.9,
+  "marks": {
+    "offL": {
+      "x": -17,
+      "z": 8
+    },
+    "offR": {
+      "x": 17,
+      "z": 8
+    },
+    "front": {
+      "x": 0,
+      "z": 8.4
+    },
+    "front2": {
+      "x": 0,
+      "z": 7
+    },
+    "village": {
+      "x": -3,
+      "z": 7.4
+    },
+    "hill": {
+      "x": -1.5,
+      "z": 6.0
+    },
+    "tunnelSpot": {
+      "x": 10.6,
+      "z": 5.6
+    },
+    "boardSpot": {
+      "x": 5.6,
+      "z": -4.4
+    }
+  },
+  "objects": {
+    "train": {
+      "label": "القطار"
+    },
+    "letter-board": {
+      "label": "لوحة الحروف"
+    },
+    "letter-hill": {
+      "label": "تلة الحروف"
+    },
+    "station": {
+      "label": "المحطة"
+    },
+    "signal": {
+      "label": "الإشارة"
+    }
+  },
+  "type": "html",
+  "file": "../../worlds/alphabet-express/scene.html"
+}

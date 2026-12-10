@@ -1,0 +1,381 @@
+{
+  "id": "football-stadium",
+  "version": "1.0.0",
+  "name": {
+    "ar": "ملعب الأبطال",
+    "en": "Champions Stadium"
+  },
+  "description": {
+    "ar": "ملعب كرة قدم مشمس بمدرّجات وأعلام وكأس ذهبي. الرسومات تلعب مباراة حقيقية لوحدها: تركض وراء الكرة، تمرّر، تسدّد وتسجّل الأهداف، ولوحة النتيجة تتغيّر، والمشجّعون يهتفون في المدرّجات.",
+    "en": "A sunny football ground with stands, flags and a golden cup. The drawings play a real match by themselves — they chase the ball, pass, shoot and score, the scoreboard updates and the fans cheer in the stands."
+  },
+  "preview": "preview.webp",
+  "environment": {
+    "type": "procedural",
+    "builder": "html-scene",
+    "file": "scene.html",
+    "useSceneCamera": true
+  },
+  "lighting": {
+    "background": "#8fd0f5",
+    "fog": null,
+    "ambient": false,
+    "directional": false
+  },
+  "camera": {
+    "position": [
+      0,
+      11.5,
+      23.5
+    ],
+    "target": [
+      0,
+      2.2,
+      2.8
+    ],
+    "fov": 45
+  },
+  "spawnPoints": [
+    [
+      -6,
+      0,
+      4
+    ],
+    [
+      6,
+      0,
+      8
+    ],
+    [
+      -3,
+      0,
+      8
+    ],
+    [
+      3,
+      0,
+      4
+    ],
+    [
+      -8,
+      0,
+      9
+    ],
+    [
+      8,
+      0,
+      3
+    ]
+  ],
+  "boundaries": {
+    "min": [
+      -10,
+      0,
+      1
+    ],
+    "max": [
+      10,
+      8,
+      11
+    ]
+  },
+  "characterScale": [
+    1.9,
+    1.9
+  ],
+  "movement": {
+    "profile": "player",
+    "speed": 2.6
+  },
+  "animation": {
+    "profile": "gentle-idle",
+    "tilt": {
+      "amplitude": 2,
+      "frequency": 0.9
+    }
+  },
+  "game": {
+    "type": "football",
+    "field": {
+      "min": [
+        -10,
+        0,
+        1
+      ],
+      "max": [
+        10,
+        0,
+        11
+      ]
+    },
+    "goals": {
+      "a": {
+        "x": -10,
+        "z": [
+          4.85,
+          7.15
+        ]
+      },
+      "b": {
+        "x": 10,
+        "z": [
+          4.85,
+          7.15
+        ]
+      }
+    },
+    "teams": {
+      "a": {
+        "name": {
+          "ar": "الأحمر",
+          "en": "RED"
+        },
+        "color": "#e53935"
+      },
+      "b": {
+        "name": {
+          "ar": "الأزرق",
+          "en": "BLUE"
+        },
+        "color": "#1e88e5"
+      }
+    },
+    "ball": {
+      "radius": 0.3
+    },
+    "scoreboard": {
+      "position": [
+        0,
+        8.45,
+        -8.4
+      ],
+      "size": [
+        8.6,
+        2.7
+      ]
+    }
+  },
+  "defaultCharacterType": "player-red",
+  "characterTypes": [
+    {
+      "id": "player-red",
+      "icon": "🔴",
+      "name": {
+        "ar": "لاعب الفريق الأحمر",
+        "en": "Red team player"
+      },
+      "hint": {
+        "ar": "أي لاعب أو حيوان أو روبوت يحب الكرة",
+        "en": "Any player, animal or robot who loves the ball"
+      },
+      "movement": {
+        "profile": "player",
+        "speed": 2.6
+      },
+      "team": "a"
+    },
+    {
+      "id": "player-blue",
+      "icon": "🔵",
+      "name": {
+        "ar": "لاعب الفريق الأزرق",
+        "en": "Blue team player"
+      },
+      "hint": {
+        "ar": "أي لاعب أو حيوان أو روبوت يحب الكرة",
+        "en": "Any player, animal or robot who loves the ball"
+      },
+      "movement": {
+        "profile": "player",
+        "speed": 2.6
+      },
+      "team": "b"
+    },
+    {
+      "id": "keeper",
+      "icon": "🧤",
+      "name": {
+        "ar": "حارس المرمى",
+        "en": "Goalkeeper"
+      },
+      "hint": {
+        "ar": "حارس بقفّازات كبيرة — ينضم للفريق الأقل حرّاساً",
+        "en": "Big-glove keeper — joins the team that needs one"
+      },
+      "movement": {
+        "profile": "keeper",
+        "speed": 2.2
+      }
+    },
+    {
+      "id": "fan",
+      "icon": "📣",
+      "name": {
+        "ar": "مشجّع في المدرّجات",
+        "en": "Fan in the stands"
+      },
+      "hint": {
+        "ar": "مشجّع، طبل، علم، بالون",
+        "en": "Fan, drum, flag, balloon"
+      },
+      "movement": {
+        "profile": "cheer"
+      },
+      "slots": [
+        [
+          -8.5,
+          1.5,
+          -2.15
+        ],
+        [
+          -6.5,
+          1.5,
+          -2.15
+        ],
+        [
+          -4.5,
+          1.5,
+          -2.15
+        ],
+        [
+          -2.5,
+          1.5,
+          -2.15
+        ],
+        [
+          -0.5,
+          1.5,
+          -2.15
+        ],
+        [
+          1.5,
+          1.5,
+          -2.15
+        ],
+        [
+          3.5,
+          1.5,
+          -2.15
+        ],
+        [
+          5.5,
+          1.5,
+          -2.15
+        ],
+        [
+          7.5,
+          1.5,
+          -2.15
+        ],
+        [
+          9.5,
+          1.5,
+          -2.15
+        ],
+        [
+          -9,
+          0.7,
+          -1.25
+        ],
+        [
+          -7,
+          0.7,
+          -1.25
+        ],
+        [
+          -5,
+          0.7,
+          -1.25
+        ],
+        [
+          -3,
+          0.7,
+          -1.25
+        ],
+        [
+          -1,
+          0.7,
+          -1.25
+        ],
+        [
+          1,
+          0.7,
+          -1.25
+        ],
+        [
+          3,
+          0.7,
+          -1.25
+        ],
+        [
+          5,
+          0.7,
+          -1.25
+        ],
+        [
+          7,
+          0.7,
+          -1.25
+        ],
+        [
+          9,
+          0.7,
+          -1.25
+        ]
+      ],
+      "slotScale": 0.62
+    },
+    {
+      "id": "flyer",
+      "icon": "🕊️",
+      "name": {
+        "ar": "يطير فوق الملعب",
+        "en": "Flies over the pitch"
+      },
+      "hint": {
+        "ar": "طائر، طائرة ورقية، منطاد",
+        "en": "Bird, kite, blimp"
+      },
+      "movement": {
+        "profile": "fly",
+        "speed": 1.4,
+        "verticalBob": {
+          "amplitude": 0.2,
+          "frequency": 3
+        }
+      },
+      "yRange": [
+        5.5,
+        8.5
+      ],
+      "scale": 0.75,
+      "zRange": [
+        -3,
+        5
+      ]
+    }
+  ],
+  "audio": {
+    "ambient": {
+      "type": "synth",
+      "chord": [
+        261.63,
+        329.63,
+        392.0,
+        523.25
+      ],
+      "character": "warm"
+    },
+    "volume": 0.25,
+    "sfx": true
+  },
+  "interactions": {
+    "clickCharacter": "bounce"
+  },
+  "story": "final-match",
+  "assets": [],
+  "compatibility": {
+    "minAppVersion": "2.2.0"
+  },
+  "_notes": "Sports world: 'game' makes the drawings play football by themselves (src/world/games.js). Types with profile player/keeper join the match; 'team' a = red (defends the left goal), b = blue."
+}

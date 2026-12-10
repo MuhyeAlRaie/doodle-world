@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Doodle World — معاينة عالم</title>
+<!--
+  World preview (for the team, not for children):
+    npm run serve  →  http://localhost:8080/world-preview.html?world=supermarket
+  Options: &n=12 (sample drawings) · &type=bread (only one character type) · &lang=en · &quality=low
+  Each sample drawing is a coloured doodle with the type's icon, so you can see where
+  every type goes (shelves, seats, the pitch…) and how it moves. Click a drawing = bounce.
+-->
+<link rel="icon" href="assets/icons/favicon.png" />
+<style>
+  @font-face { font-family: 'Baloo Bhaijaan 2'; src: url('assets/fonts/baloo-bhaijaan2-arabic-var.woff2') format('woff2'); font-weight: 400 800; }
+  @font-face { font-family: 'Baloo 2'; src: url('assets/fonts/baloo2-latin-var.woff2') format('woff2'); font-weight: 400 800; }
+  html, body { margin: 0; height: 100%; background: #111; overflow: hidden; font-family: 'Baloo Bhaijaan 2', 'Baloo 2', sans-serif; }
+  #stage { position: fixed; inset: 0; }
+  #bar { position: fixed; top: 10px; inset-inline-start: 10px; display: flex; gap: 6px; flex-wrap: wrap; max-width: 92vw; z-index: 2; }
+  #bar select, #bar button { font: inherit; font-size: 15px; border: 0; border-radius: 12px; padding: 6px 12px; background: #fffbea; color: #2b2158; box-shadow: 0 2px 8px rgba(0,0,0,.25); cursor: pointer; }
+  #bar .t { background: #ffd34d; }
+  #err { position: fixed; bottom: 10px; left: 10px; right: 10px; color: #ffb4b4; font: 13px monospace; white-space: pre-wrap; }
+  body.shot #bar { display: none; }
+</style>
+<script type="importmap">
+  { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+</script>
+</head>
+<body>
+<div id="stage"></div>
+<div id="bar"></div>
+<div id="err"></div>
+<script type="module">
+import { WorldEngine } from './src/world/worldEngine.js';
+import { CharacterManager } from './src/world/characterManager.js';
+import { loadWorldManifest, fetchWorldsRoot } from './src/world/worldLoader.js';
+import { listCharacterTypes } from './src/world/characterTypes.js';
+import './src/worlds/index.js';
+
+const q = new URLSearchParams(location.search);
+const lang = q.get('lang') || 'ar';
+document.documentElement.lang = lang;
+if (q.has('shot')) document.body.classList.add('shot');
+const err = (e) => { document.getElementById('err').textContent += String(e?.stack || e) + '\n'; console.error(e); };
+window.addEventListener('error', (e) => err(e.error || e.message));
+
+const COLORS = ['#ff6b6b', '#ffb703', '#4cc9f0', '#7bd389', '#b388ff', '#ff8fd8', '#ff9f43', '#2ec4b6'];
+const NAMES = ['سارة', 'عمر', 'ليان', 'يزن', 'جود', 'كرم', 'تالا', 'زيد', 'لين', 'آدم', 'ريم', 'سند', 'هيا', 'فرح', 'مالك', 'نور'];
+
+/** A doodle-like sample drawing: blobby body, eyes, the type's emoji on the belly. */
+function sampleDrawing(icon, color, i) {
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 300;
+  const x = c.getContext('2d');
+  x.lineWidth = 9; x.strokeStyle = '#2b2158'; x.fillStyle = color;
+  x.beginPath();
+  const wob = (k) => 1 + Math.sin(k * 5 + i) * 0.05;
+  for (let a = 0; a <= Math.PI * 2 + 0.01; a += 0.2) {
+    const r = 100 * wob(a);
+    x.lineTo(128 + Math.cos(a) * r * 0.85, 165 + Math.sin(a) * r);
+  }
+  x.closePath(); x.fill(); x.stroke();
+  // legs
+  x.beginPath(); x.moveTo(95, 255); x.lineTo(90, 292); x.moveTo(160, 255); x.lineTo(166, 292); x.stroke();
+  // eyes
+  for (const ex of [98, 158]) { x.fillStyle = '#fff'; x.beginPath(); x.arc(ex, 112, 20, 0, 7); x.fill(); x.stroke(); x.fillStyle = '#2b2158'; x.beginPath(); x.arc(ex + 4, 116, 8, 0, 7); x.fill(); }
+  x.beginPath(); x.arc(128, 140, 26, 0.2, Math.PI - 0.2); x.stroke();
+  x.font = '64px "Segoe UI Emoji","Noto Color Emoji",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillText(icon || '✨', 128, 215);
+  return c;
+}
+
+let engine, chars, manifest;
+
+async function load(worldId) {
+  try {
+    if (!engine) {
+      engine = new WorldEngine(document.getElementById('stage'), { quality: q.get('quality') || 'auto' });
+      await engine.init();
+      engine.start();
+      chars = new CharacterManager(engine, { maxActiveCharacters: 30 });
+      engine.renderer.domElement.addEventListener('pointerdown', (e) => {
+        const r = engine.renderer.domElement.getBoundingClientRect();
+        chars.bounceAt(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+      });
+    }
+    chars.clearAll();
+    chars.detach();
+    manifest = await loadWorldManifest(worldId, { worldsRoot: 'worlds/' });
+    await engine.loadWorld(manifest);
+    chars.attach(engine.scene);
+    buildBar(worldId);
+    const n = Number(q.get('n') || 12);
+    const only = q.get('type');
+    const types = listCharacterTypes(manifest).filter((t) => !only || t.id === only);
+    for (let i = 0; i < n; i++) {
+      const tp = types[i % types.length];
+      await chars.add(sampleDrawing(tp.icon, COLORS[i % COLORS.length], i), { type: tp.id, name: NAMES[i % NAMES.length], showLabel: !q.has('nolabels'), silent: true });
+    }
+    window.__ready = true;
+  } catch (e) { err(e); }
+}
+
+async function buildBar(current) {
+  const bar = document.getElementById('bar');
+  bar.innerHTML = '';
+  const sel = document.createElement('select');
+  for (const id of await fetchWorldsRoot('worlds/')) {
+    const o = document.createElement('option'); o.value = id; o.textContent = id; o.selected = id === current; sel.appendChild(o);
+  }
+  sel.onchange = () => { q.set('world', sel.value); history.replaceState(null, '', '?' + q); load(sel.value); };
+  bar.appendChild(sel);
+  for (const tp of listCharacterTypes(manifest)) {
+    const b = document.createElement('button');
+    b.className = 't';
+    b.textContent = `${tp.icon || '✨'} ${tp.name?.[lang] || tp.id}`;
+    b.title = tp.hint?.[lang] || '';
+    let k = 0;
+    b.onclick = () => chars.add(sampleDrawing(tp.icon, COLORS[(k++ + 3) % COLORS.length], k), { type: tp.id, name: NAMES[k % NAMES.length], spawnBurst: true }).catch(err);
+    bar.appendChild(b);
+  }
+  const clr = document.createElement('button');
+  clr.textContent = '🧹';
+  clr.onclick = () => chars.clearAll();
+  bar.appendChild(clr);
+}
+
+load(q.get('world') || 'supermarket');
+</script>
+</body>
+</html>

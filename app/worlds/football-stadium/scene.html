@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ملعب الأبطال — Champions Stadium (Three.js r160)</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#7fc4f0}canvas{display:block}</style>
+<script type="importmap">{ "imports": { "three": "https://esm.sh/three@0.160.0", "three/addons/": "https://esm.sh/three@0.160.0/examples/jsm/" } }</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { makeKit } from '../_kit/kit.js';
+
+/* =========================================================================
+   CHAMPIONS STADIUM — a sunny football ground for the children's drawings.
+   The pitch runs left ↔ right (x −10…10, z 1…11). Goals at x = ±10.
+   The ball, the scoreboard text and the "GOAL!" pop-up are added by the app
+   (world.json → "game"), so the drawings really play: they chase the ball,
+   pass, shoot and celebrate. Fans sit in the stands (slots) and cheer.
+   Named objects: "trophy", "goal-left", "goal-right", "stands", "scoreboard-frame".
+   ========================================================================= */
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+document.body.appendChild(renderer.domElement);
+const K = makeKit(THREE, { seed: 21 });
+K.setupRenderer(renderer, { exposure: 1.0 });
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x8fd0f5);
+scene.fog = new THREE.Fog(0xbfe4f7, 60, 160);
+const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 300);
+camera.position.set(0, 11.5, 23.5);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 2.2, 2.8);
+controls.update();
+window.addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+
+K.sky(scene, [[0, '#4aa8e8'], [0.55, '#8fd0f5'], [1, '#fff1d0']]);
+K.disc(scene, { x: 60, y: 55, z: -140, r: 9, color: '#fff6c9' });
+K.clouds(scene, 8, { y: [26, 40] });
+K.lights(scene, { sky: 0xdff2ff, ground: 0x6b8a3e, hemi: 1.0, sun: 0xfff0d2, sunI: 2.4, sunPos: [-14, 24, 16], area: 20, target: [0, 0, 4] });
+
+/* -------------------------------------------------------------- pitch */
+const G = { w: 60, d: 44, cx: 0, cz: 4, res: 1536 };
+const g2c = K.g2c(G);
+K.ground(scene, {
+  ...G,
+  draw(ctx, w, h) {
+    ctx.fillStyle = '#5c9e45'; ctx.fillRect(0, 0, w, h);
+    K.speckle(ctx, w, h, 900, ['rgba(40,90,30,0.25)', 'rgba(140,200,100,0.2)'], 1, 3);
+    // mown stripes on the pitch
+    const [x0, y0] = g2c(-11, 0.2), [x1, y1] = g2c(11, 11.8);
+    for (let i = 0; i < 11; i++) {
+      ctx.fillStyle = i % 2 ? '#6fbd4f' : '#63b046';
+      ctx.fillRect(x0 + (x1 - x0) * i / 11, y0, (x1 - x0) / 11 + 1, y1 - y0);
+    }
+    // track around the pitch
+    ctx.strokeStyle = '#c9744a'; ctx.lineWidth = 34;
+    const [tx0, ty0] = g2c(-12.6, -0.9), [tx1, ty1] = g2c(12.6, 12.9);
+    K.roundRect(ctx, tx0, ty0, tx1 - tx0, ty1 - ty0, 80); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 2;
+    K.roundRect(ctx, tx0 - 8, ty0 - 8, tx1 - tx0 + 16, ty1 - ty0 + 16, 86); ctx.stroke();
+    // white lines
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 6;
+    const L = (ax, az, bx, bz) => { const [a1, a2] = g2c(ax, az), [b1, b2] = g2c(bx, bz); ctx.beginPath(); ctx.moveTo(a1, a2); ctx.lineTo(b1, b2); ctx.stroke(); };
+    const R = (ax, az, bx, bz) => { L(ax, az, bx, az); L(bx, az, bx, bz); L(bx, bz, ax, bz); L(ax, bz, ax, az); };
+    R(-10, 1, 10, 11);
+    L(0, 1, 0, 11);
+    const [ccx, ccy] = g2c(0, 6); const pr = (w / G.w);
+    ctx.beginPath(); ctx.arc(ccx, ccy, 1.9 * pr, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ccx, ccy, 6, 0, 7); ctx.fill();
+    R(-10, 3.2, -7.2, 8.8); R(10, 3.2, 7.2, 8.8);
+    R(-10, 4.6, -8.8, 7.4); R(10, 4.6, 8.8, 7.4);
+    for (const sx of [-1, 1]) { const [px, py] = g2c(sx * 8.1, 6); ctx.beginPath(); ctx.arc(px, py, 5, 0, 7); ctx.fill(); }
+  },
+});
+
+/* -------------------------------------------------------------- goals */
+const netTex = K.tex(128, 128, (ctx, w, h) => {
+  ctx.clearRect(0, 0, w, h); ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 2;
+  for (let i = 0; i <= w; i += 16) { ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, h); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(w, i); ctx.stroke(); }
+}, [3, 2]);
+const netM = new THREE.MeshStandardMaterial({ map: netTex, transparent: true, side: THREE.DoubleSide, alphaTest: 0.2, roughness: 1 });
+function goal(side) {
+  const g = K.group({ x: side * 10, z: 6, name: side < 0 ? 'goal-left' : 'goal-right', parent: scene });
+  const post = K.mat(0xffffff, { rough: 0.35 });
+  const W = 2.4, H = 1.7, D = 1.1;
+  [-W / 2, W / 2].forEach((z) => K.cyl(0.07, 0.07, H, post, { y: H / 2, z, parent: g }, 10));
+  K.cyl(0.07, 0.07, W + 0.1, post, { y: H, rx: Math.PI / 2, parent: g }, 10);
+  [-W / 2, W / 2].forEach((z) => K.cyl(0.04, 0.04, Math.hypot(D, H), post, { x: side * D / 2, y: H / 2, z, rz: side * Math.atan2(D, H), parent: g }, 6));
+  const quad = (a, b, c, d) => {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute([...a, ...b, ...c, ...a, ...c, ...d], 3));
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute([0, 1, 1, 1, 1, 0, 0, 1, 1, 0, 0, 0], 2));
+    geo.computeVertexNormals();
+    return new THREE.Mesh(geo, netM);
+  };
+  g.add(quad([0, H, -W / 2], [0, H, W / 2], [side * D, 0, W / 2], [side * D, 0, -W / 2]));
+  [-W / 2, W / 2].forEach((z) => {
+    const sideNet = new THREE.Mesh(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, H, 0), new THREE.Vector3(side * D, 0, 0)]), netM);
+    sideNet.geometry.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 0, 1, 1, 0], 2));
+    sideNet.position.z = z; g.add(sideNet);
+  });
+  K.mesh(new THREE.PlaneGeometry(D, W), netM, { x: side * D / 2, y: 0.02, rx: -Math.PI / 2, parent: g, cast: false });
+  K.contact(scene, side * 10.5, 6, 1.6, 0.18);
+  return g;
+}
+goal(-1); goal(1);
+// corner flags
+[[-10, 1], [10, 1], [-10, 11], [10, 11]].forEach(([x, z], i) => {
+  K.cyl(0.03, 0.03, 1.3, K.mat(0xffffff), { x, y: 0.65, z, parent: scene }, 6);
+  const f = K.mesh(new THREE.PlaneGeometry(0.45, 0.3), K.mat(i % 2 ? 0xffd34d : 0xff5a5f, { side: THREE.DoubleSide }), { x: x + 0.23, y: 1.15, z, parent: scene });
+  K.swing(f, 0.4, 3, 'y');
+});
+
+/* ---------------------------------------------------- ad boards + stands */
+const adWords = [['كأس دودل', 'DOODLE CUP', '#ff5a5f'], ['العب بلطف', 'PLAY FAIR', '#2ec4b6'], ['فريق واحد', 'ONE TEAM', '#5b5fe9'], ['هيا يا أبطال', 'GO CHAMPS', '#ff9f43']];
+for (let i = 0; i < 8; i++) {
+  const [ar, en, col] = adWords[i % 4];
+  K.sign(scene, ar, { x: -10.5 + i * 3, y: 0.38, z: 0.1, w: 2.9, h: 0.7, bg: col, fg: '#fff', radius: 8, sub: en, subSize: 30, subColor: '#fff6c9' });
+  K.box(2.9, 0.75, 0.12, K.mat(0x2b2f3a), { x: -10.5 + i * 3, y: 0.38, z: 0.03, parent: scene });
+}
+const stands = K.group({ name: 'stands', parent: scene });
+const seatTex = K.tex(1024, 128, (ctx, w, h) => {
+  ctx.fillStyle = '#d7dce6'; ctx.fillRect(0, 0, w, h);
+  const cols = ['#ff5a5f', '#ffd34d', '#4cc9f0', '#7bd389', '#b388ff', '#ff9f43', '#ffffff', '#5b5fe9'];
+  for (let x = 6; x < w; x += 15) {
+    ctx.fillStyle = '#9aa3b5'; ctx.fillRect(x, 70, 11, 40);
+    if (K.rnd() < 0.72) { // painted crowd: shirt + head
+      ctx.fillStyle = K.pick(cols); K.roundRect(ctx, x - 1, 52, 13, 34, 5); ctx.fill();
+      ctx.fillStyle = K.pick(['#f1c27d', '#e0ac69', '#c68642', '#8d5524', '#ffdbac']); ctx.beginPath(); ctx.arc(x + 5.5, 44, 6.5, 0, 7); ctx.fill();
+      if (K.rnd() < 0.25) { ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x, 56); ctx.lineTo(x - 5, 32); ctx.stroke(); }
+    }
+  }
+}, [1, 1]);
+const STEP_H = 0.8, STEP_D = 0.9;
+for (let r = 0; r < 6; r++) {
+  const y = 0.5 + r * STEP_H, z = -1.3 - r * STEP_D;
+  K.box(26, STEP_H, STEP_D, K.mat(0xc4cad6, { rough: 0.9 }), { x: 0, y: y - STEP_H / 2 + 0.2, z, parent: stands, cast: r === 0 });
+  const face = K.mesh(new THREE.PlaneGeometry(26, 0.95), K.mat(0xffffff, { map: seatTex, rough: 0.9 }), { x: 0, y: y + 0.55, z: z - 0.2, parent: stands, cast: false });
+  if (r < 2) face.visible = r === 1; // front two rows kept free for the children's fans
+}
+// roof
+const roof = K.group({ y: 7.4, z: -4.8, parent: stands });
+K.box(27, 0.3, 4.6, K.mat(0xffffff), { rx: -0.12, parent: roof });
+for (let i = -3; i <= 3; i++) K.cyl(0.12, 0.12, 6.6, K.mat(0x8c96a8, { metal: 0.5 }), { x: i * 4.2, y: -3.3, z: -1.8, parent: roof }, 8);
+K.box(27, 0.5, 0.2, K.mat(0xff5a5f), { y: -0.2, z: 2.3, rx: -0.12, parent: roof });
+// side stands (left / right, lower)
+for (const sx of [-1, 1]) {
+  const ss = K.group({ x: sx * 15.6, z: 5, ry: -sx * Math.PI / 2, parent: scene });
+  for (let r = 0; r < 4; r++) {
+    K.box(13, STEP_H, STEP_D, K.mat(0xc4cad6), { y: 0.3 + r * STEP_H, z: -r * STEP_D, parent: ss });
+    K.mesh(new THREE.PlaneGeometry(13, 0.95), K.mat(0xffffff, { map: seatTex }), { y: 0.95 + r * STEP_H, z: -r * STEP_D - 0.2, parent: ss, cast: false });
+  }
+}
+// scoreboard frame (the app draws the score on its own plane in front of it)
+const sbf = K.group({ x: 0, y: 8.5, z: -8.6, name: 'scoreboard-frame', parent: scene });
+K.box(9.0, 3.1, 0.3, K.mat(0x2b2f3a, { metal: 0.3, rough: 0.5 }), { parent: sbf });
+[-3.4, 3.4].forEach((x) => K.cyl(0.14, 0.14, 7.8, K.mat(0x8c96a8, { metal: 0.5 }), { x, y: -3.9, z: -0.3, parent: sbf }, 8));
+K.sign(sbf, 'ملعب الأبطال ⚽', { y: 2.0, z: 0.16, w: 4.4, h: 0.7, bg: '#ffd34d', fg: '#2b2158', radius: 22 });
+
+// floodlight towers
+for (const [x, z] of [[-15, -6], [15, -6], [-16, 15], [16, 15]]) {
+  const t = K.group({ x, z, parent: scene });
+  K.cyl(0.18, 0.28, 13, K.mat(0x8c96a8, { metal: 0.5, rough: 0.4 }), { y: 6.5, parent: t }, 8);
+  const head = K.group({ y: 13.2, ry: Math.atan2(-x, -(z - 6)), parent: t });
+  K.box(2.4, 1.4, 0.3, K.mat(0x30333b), { parent: head });
+  for (let i = 0; i < 6; i++) K.box(0.6, 0.5, 0.05, K.glow(0xfffbe0), { x: -0.75 + (i % 3) * 0.75, y: (i < 3 ? 0.3 : -0.3), z: 0.17, parent: head, cast: false });
+}
+/* ------------------------------------------------------------- trophy */
+const trophy = K.group({ x: 0, y: 0, z: -0.6, name: 'trophy', parent: scene });
+K.block(0.9, 1.0, 0.9, K.mat(0xffffff), { parent: trophy });
+const gold = K.mat(0xffc93c, { metal: 0.85, rough: 0.25 });
+const cup = K.group({ y: 1.0, parent: trophy });
+K.cyl(0.32, 0.38, 0.18, K.mat(0x2b2f3a), { y: 0.09, parent: cup }, 16);
+K.cyl(0.07, 0.12, 0.45, gold, { y: 0.4, parent: cup }, 12);
+const bowl = new THREE.LatheGeometry([[0.05, 0], [0.32, 0.1], [0.42, 0.45], [0.4, 0.75], [0.36, 0.78]].map(([a, b]) => new THREE.Vector2(a, b)), 20);
+K.mesh(bowl, gold, { y: 0.62, parent: cup });
+[-1, 1].forEach((s) => K.torus(0.17, 0.04, gold, { x: s * 0.44, y: 1.05, ry: Math.PI / 2, parent: cup }));
+const shine = new THREE.Sprite(new THREE.SpriteMaterial({ map: K.blob('255,236,150', 0.1), transparent: true, opacity: 0.6, depthWrite: false, toneMapped: false }));
+shine.position.y = 1.1; shine.scale.setScalar(1.8); cup.add(shine);
+K.spin(cup, 0.5);
+K.onFrame((t) => { shine.material.opacity = 0.35 + Math.sin(t * 2) * 0.25; });
+
+/* --------------------------------------------- surroundings + bunting */
+K.bunting(scene, [-13, 6.9, -3.6], [13, 6.9, -3.6], { n: 30, sag: 0.4 });
+K.hills(scene, { colors: ['#86c46b', '#6fae5a'], z: -60, count: 10 });
+for (let i = 0; i < 12; i++) K.tree(scene, -26 + i * 4.7 + K.rr(-1, 1), -14 + K.rr(-2, 1), K.rr(1.1, 1.5));
+for (let i = 0; i < 6; i++) { K.tree(scene, -22 + K.rr(-2, 2), 2 + i * 3.5, K.rr(1, 1.4)); K.tree(scene, 22 + K.rr(-2, 2), 2 + i * 3.5, K.rr(1, 1.4)); }
+K.particles(scene, { kind: 'confetti', n: 60, box: { x: [-12, 12], y: [2, 9], z: [-6, -1] }, size: 0.16 });
+
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(0.05, clock.getDelta());
+  K.update(clock.elapsedTime, dt);
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+</script>
+</body>
+</html>

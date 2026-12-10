@@ -1,0 +1,397 @@
+{
+  "id": "iftar-cannon",
+  "title": {
+    "ar": "مدفع الإفطار",
+    "en": "The Iftar Cannon"
+  },
+  "worlds": [
+    "ramadan-nights"
+  ],
+  "music": {
+    "chord": [
+      220.0,
+      261.63,
+      329.63,
+      392.0
+    ],
+    "tempo": 0.42
+  },
+  "roles": [
+    {
+      "id": "musaharati",
+      "title": {
+        "ar": "المسحّراتي",
+        "en": "The Musaharati"
+      },
+      "prefer": "ground",
+      "minDrawings": 1,
+      "cast": {
+        "ar": "وصاحب الطبلة الذي يوقظ الحيّ… المسحّراتي {name}!",
+        "en": "And the drummer who wakes the neighbourhood… musaharati {name}!"
+      }
+    },
+    {
+      "id": "host",
+      "title": {
+        "ar": "صاحب المائدة",
+        "en": "The Host"
+      },
+      "prefer": "still",
+      "minDrawings": 2
+    },
+    {
+      "id": "maker",
+      "title": {
+        "ar": "صانع الفوانيس",
+        "en": "The Lantern Maker"
+      },
+      "prefer": "ground",
+      "minDrawings": 3
+    },
+    {
+      "id": "cat",
+      "title": {
+        "ar": "القطة الجائعة",
+        "en": "The Hungry Cat"
+      },
+      "prefer": "ground",
+      "minDrawings": 4,
+      "cast": {
+        "ar": "ومن بين الأرجل… القطة الجائعة {name}!",
+        "en": "And weaving between everyone's feet… the hungry cat {name}!"
+      }
+    }
+  ],
+  "helpers": {
+    "title": {
+      "ar": "من الجيران",
+      "en": "Neighbour"
+    },
+    "cast": {
+      "ar": "والجيران الطيّبون: {names}!",
+      "en": "And the kind neighbours: {names}!"
+    },
+    "teams": [
+      {
+        "ar": "فريق الفوانيس",
+        "en": "Team Lanterns"
+      },
+      {
+        "ar": "فريق التمر",
+        "en": "Team Dates"
+      },
+      {
+        "ar": "فريق الشوربة",
+        "en": "Team Soup"
+      },
+      {
+        "ar": "فريق القطايف",
+        "en": "Team Qatayef"
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "mood": "dusk",
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "effect",
+          "name": "glow",
+          "at": "المسجد"
+        }
+      ],
+      "say": [
+        {
+          "ar": "في آخر يومٍ من الصيام، كانت الشمس تغيب خلف المسجد… والحيّ كله ينتظر أذان المغرب.",
+          "en": "On the last day of fasting, the sun was setting behind the mosque… and the whole neighbourhood waited for the sunset call to prayer."
+        }
+      ]
+    },
+    {
+      "cast": true
+    },
+    {
+      "requires": [
+        "host"
+      ],
+      "camera": {
+        "shot": "object",
+        "on": "المائدة"
+      },
+      "start": [
+        {
+          "do": "move",
+          "who": "host",
+          "to": "tableSpot"
+        },
+        {
+          "do": "effect",
+          "name": "glow",
+          "at": "المائدة"
+        }
+      ],
+      "say": [
+        {
+          "ar": "فرش {host} مائدةً طويلة في الساحة: تعالوا يا جيران… إفطارنا اليوم معاً!",
+          "en": "{host} laid a long table in the square: Come, neighbours… today we break our fast together!"
+        }
+      ]
+    },
+    {
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "gather",
+          "who": "all",
+          "to": "tableSpot"
+        },
+        {
+          "do": "effect",
+          "name": "glow",
+          "at": "المائدة"
+        }
+      ],
+      "say": [
+        {
+          "ar": "ورتّب الجيران المائدة: تمر، شوربة، وعصير قمر الدين… وطبقٌ لكلّ ضيف.",
+          "en": "The neighbours set the table: dates, soup and apricot juice… and a plate for every guest."
+        }
+      ]
+    },
+    {
+      "requires": [
+        "maker"
+      ],
+      "camera": {
+        "shot": "object",
+        "on": "حبل الفوانيس"
+      },
+      "start": [
+        {
+          "do": "move",
+          "who": "maker",
+          "to": "front2"
+        },
+        {
+          "do": "effect",
+          "name": "glow",
+          "at": "حبل الفوانيس"
+        },
+        {
+          "do": "sfx",
+          "name": "sparkle"
+        }
+      ],
+      "say": [
+        {
+          "ar": "وعلّق {maker} الفوانيس الملوّنة على الحبال… فأضاءت الساحة بألوان قوس قزح.",
+          "en": "{maker} hung the colourful lanterns on the lines… and the square glowed with rainbow colours."
+        }
+      ]
+    },
+    {
+      "requires": [
+        "helpers"
+      ],
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "gather",
+          "who": "helpers",
+          "to": "tableSpot"
+        }
+      ],
+      "say": [
+        {
+          "ar": "وحمل {helpersCall} الأطباق إلى المائدة… بهدوءٍ وابتسامة.",
+          "en": "{helpersCall} carried the dishes to the table… calmly, with a smile."
+        }
+      ]
+    },
+    {
+      "requires": [
+        "cat"
+      ],
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "move",
+          "who": "cat",
+          "to": "tableSpot"
+        },
+        {
+          "do": "wiggle",
+          "who": "cat"
+        },
+        {
+          "do": "sfx",
+          "name": "giggle"
+        }
+      ],
+      "say": [
+        {
+          "ar": "لكنّ {cat} القطة الجائعة اقتربت من التمر… مياو! من يطعمني؟",
+          "en": "But {cat}, the hungry cat, crept up to the dates… Meow! Who will feed me?"
+        }
+      ]
+    },
+    {
+      "requires": [
+        "cat"
+      ],
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "jump",
+          "who": "cat"
+        },
+        {
+          "do": "effect",
+          "name": "burst",
+          "at": "cat"
+        }
+      ],
+      "say": [
+        {
+          "ar": "فقال الجميع: للقطّة نصيبٌ أيضاً! ووضعوا لها صحناً صغيراً من الحليب.",
+          "en": "Everyone said: The cat gets a share too! And they put down a little bowl of milk for her."
+        }
+      ]
+    },
+    {
+      "mood": "night",
+      "camera": {
+        "shot": "object",
+        "on": "المدفع"
+      },
+      "start": [
+        {
+          "do": "sfx",
+          "name": "rumble"
+        },
+        {
+          "do": "effect",
+          "name": "flash"
+        },
+        {
+          "do": "effect",
+          "name": "shake"
+        },
+        {
+          "do": "effect",
+          "name": "burst",
+          "at": "المدفع"
+        }
+      ],
+      "say": [
+        {
+          "ar": "وفجأة… بووووم! انطلق مدفع الإفطار، وارتفع الأذان: الله أكبر!",
+          "en": "Suddenly… BOOOOM! The iftar cannon fired and the call to prayer rang out: Allahu Akbar!"
+        }
+      ]
+    },
+    {
+      "mood": "night",
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "gather",
+          "who": "all",
+          "to": "tableSpot"
+        },
+        {
+          "do": "wiggle",
+          "who": "all"
+        }
+      ],
+      "say": [
+        {
+          "ar": "جلس الجميع حول المائدة، وأكلوا تمرة… وقالوا: الحمد لله.",
+          "en": "Everyone sat around the table, ate a date… and said: Alhamdulillah."
+        }
+      ]
+    },
+    {
+      "mood": "night",
+      "camera": {
+        "shot": "focus",
+        "on": [
+          "musaharati"
+        ]
+      },
+      "start": [
+        {
+          "do": "move",
+          "who": "musaharati",
+          "to": "front"
+        },
+        {
+          "do": "sfx",
+          "name": "drumroll"
+        },
+        {
+          "do": "jump",
+          "who": "musaharati"
+        }
+      ],
+      "say": [
+        {
+          "ar": "وفي آخر الليل، دار {musaharati} بطبلته: اصحَ يا نايم… وحّد الدايم!",
+          "en": "Late at night, {musaharati} went round with the drum: Wake up, sleepers… it's time for suhoor!"
+        }
+      ]
+    },
+    {
+      "mood": "night",
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "gather",
+          "who": "all",
+          "to": "front"
+        },
+        {
+          "do": "celebrate",
+          "who": "all"
+        },
+        {
+          "do": "effect",
+          "name": "glow",
+          "at": "القمر"
+        }
+      ],
+      "say": [
+        {
+          "ar": "وهكذا… رمضان يجمع الجيران كالعائلة الواحدة. رمضان كريم!",
+          "en": "And so… Ramadan brings neighbours together like one family. Ramadan Kareem!"
+        }
+      ],
+      "end": [
+        {
+          "do": "effect",
+          "name": "burst",
+          "at": "front"
+        },
+        {
+          "do": "sfx",
+          "name": "fanfare"
+        }
+      ]
+    }
+  ]
+}

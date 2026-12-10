@@ -15,6 +15,8 @@
  *
  * Requirements for the page: three.js r160 API, one <script type="module">, everything built in code
  * (CDN imports of 'three' and 'three/addons/…' are mapped to the vendored copy automatically).
+ * v2.2: relative imports of a shared helper are allowed too (e.g. `import { makeKit } from '../_kit/kit.js'`):
+ * the helper must not import three itself — pass THREE to it (see app/worlds/_kit/kit.js).
  * Only load pages YOU made — the code runs with the app's permissions.
  *
  * transformSceneSource() is pure and unit-tested (tests/htmlScene.test.mjs).
@@ -25,6 +27,8 @@ const CONTROL_STUBS = new Set(['OrbitControls', 'MapControls', 'TrackballControl
 /** Map any three.js import URL to the vendored module ids. */
 export function mapImportSource(src) {
   const s = String(src);
+  // v2.2: a shared helper next to the worlds, e.g. '../_kit/kit.js' (same site only, .js files only).
+  if (/^\.{1,2}\/[\w./-]+\.js$/.test(s) && !s.includes('//')) return { kind: 'local', path: s };
   const addon = s.match(/(?:examples\/jsm\/|three\/addons\/)(.+)$/);
   if (addon) return { kind: 'addon', path: addon[1].replace(/\?.*$/, '') };
   if (/(^three$)|three(@[\w.\-]+)?(\/build\/three\.module(\.min)?\.js)?(\?.*)?$/.test(s) || /three\.module/.test(s)) return { kind: 'three' };
@@ -59,11 +63,11 @@ export function transformSceneSource(html) {
       problems.push(`unsupported import of three: ${clause}`);
       return '';
     }
-    if (target.kind === 'addon') {
+    if (target.kind === 'addon' || target.kind === 'local') {
       const names = named
         ? named[1].split(',').map((p) => p.trim()).filter(Boolean).map((p) => { const [o, a] = p.split(/\s+as\s+/).map((x) => x.trim()); return [o, a || o]; })
         : ns ? [['*', ns[1]]] : [['default', clause.trim()]];
-      addons.push({ names, path: target.path });
+      addons.push({ names, path: target.path, local: target.kind === 'local' });
       return '';
     }
     problems.push(`import from "${src}" is not supported (only three.js and three/addons)`);
@@ -154,10 +158,14 @@ export async function buildHtmlScene(group, manifest, { THREE, renderer, url: fu
 
   // --- addons --------------------------------------------------------------
   const injected = {};
-  for (const { names, path } of addons) {
-    const isControls = names.some(([orig]) => CONTROL_STUBS.has(orig)) || /controls\//i.test(path);
+  for (const { names, path, local } of addons) {
+    const isControls = !local && (names.some(([orig]) => CONTROL_STUBS.has(orig)) || /controls\//i.test(path));
     let mod = null;
-    if (!isControls) {
+    if (local) {
+      const abs = new URL(path, new URL(url, location.href));
+      if (abs.origin !== location.origin) throw new Error(`html-scene: "${path}" must be on this site`);
+      mod = await import(abs.href);
+    } else if (!isControls) {
       try { mod = await import(`three/addons/${path}`); } catch (err) {
         throw new Error(`html-scene: addon "${path}" is not in app/vendor/three/addons/ — copy it from three.js r160 (examples/jsm/${path}).`);
       }

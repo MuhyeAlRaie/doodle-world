@@ -1,4 +1,18 @@
 {
-  "stories": ["lost-star", "coral-treasure", "moon-trip", "cafe-party", "birthday-surprise"],
+  "stories": [
+    "lost-star",
+    "coral-treasure",
+    "moon-trip",
+    "cafe-party",
+    "birthday-surprise",
+    "supermarket-mixup",
+    "final-match",
+    "lost-letters-train",
+    "rainy-day-count",
+    "waterhole-council",
+    "treasure-map",
+    "eid-gifts",
+    "iftar-cannon"
+  ],
   "_notes": "Order = order in the panel's story list. Add a folder app/stories/<id>/ (npm run new-story) and its id here. Docs: docs/STORY_MODE_GUIDE.md"
 }

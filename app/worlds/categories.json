@@ -101,6 +101,19 @@
       }
     },
     {
+      "id": "city-life",
+      "icon": "🏙️",
+      "color": "#0EA5E9",
+      "name": {
+        "ar": "المدينة والمهن",
+        "en": "City & Jobs"
+      },
+      "description": {
+        "ar": "متاجر وأسواق ومحطات… كل رسمة تذهب إلى مكانها الصحيح.",
+        "en": "Shops, markets and stations… every drawing goes to its proper place."
+      }
+    },
+    {
       "id": "holidays",
       "icon": "🎊",
       "color": "#E9A23B",

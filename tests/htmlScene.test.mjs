@@ -27,9 +27,18 @@ const s = new T.Scene();
   const r = transformSceneSource(html);
   assert.deepEqual(r.problems, []);
   assert.equal(r.threeName, 'T');
-  assert.deepEqual(r.addons, [{ names: [['OrbitControls', 'OC']], path: 'controls/OrbitControls.js' }]);
+  assert.deepEqual(r.addons, [{ names: [['OrbitControls', 'OC']], path: 'controls/OrbitControls.js', local: false }]);
   assert.ok(!/import/.test(r.code));
   assert.ok(r.code.includes('new T.Scene()'));
+});
+
+test('v2.2: a shared kit next to the worlds can be imported, foreign sites cannot', () => {
+  assert.deepEqual(mapImportSource('../_kit/kit.js'), { kind: 'local', path: '../_kit/kit.js' });
+  const r = transformSceneSource(`<script type="module">import * as THREE from 'three';\nimport { makeKit } from '../_kit/kit.js';\nconst K = makeKit(THREE);</script>`);
+  assert.deepEqual(r.problems, []);
+  assert.deepEqual(r.addons, [{ names: [['makeKit', 'makeKit']], path: '../_kit/kit.js', local: true }]);
+  assert.equal(mapImportSource('//evil.example/x.js').kind, 'unknown');
+  assert.equal(mapImportSource('../x.mjs').kind, 'unknown');
 });
 
 test('pages without a module script or with foreign imports are rejected', () => {

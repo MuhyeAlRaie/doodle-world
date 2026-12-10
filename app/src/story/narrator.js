@@ -11,7 +11,21 @@
  * and timed pauses — nothing breaks.
  */
 
+import { buildNameDictionary, applyNamePronunciation } from './names.js';
+
 const STORAGE_KEY = 'dw.story.voice';
+
+let nameDict = null;
+/** config/names-ar.json → how to say the children's Arabic names (loaded once). */
+export function loadNameDictionary() {
+  if (!nameDict) {
+    nameDict = fetch('config/names-ar.json')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((doc) => buildNameDictionary(doc))
+      .catch(() => new Map()); // no dictionary → names are read as before
+  }
+  return nameDict;
+}
 
 function synth() {
   return typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null;
@@ -73,9 +87,15 @@ export class Narrator {
     this.voice = null;
     this.stopped = false;
     this._keepAlive = null;
+    this.names = [];
+    this.nameDict = null;
   }
 
+  /** The children's names in this story — their pronunciation comes from the names dictionary. */
+  setNames(names) { this.names = (names || []).filter(Boolean); }
+
   async init() {
+    if (this.lang === 'ar') this.nameDict = await loadNameDictionary();
     const voices = await loadVoices();
     const list = voicesFor(voices, this.lang);
     const saved = savedVoiceName(this.lang);
@@ -118,7 +138,9 @@ export class Narrator {
         resolve();
       };
       this._cancel = done;
-      const u = new SpeechSynthesisUtterance(text);
+      // Arabic: say the children's names with the right tashkeel (subtitles stay as typed).
+      const spoken = this.lang === 'ar' ? applyNamePronunciation(text, this.names, this.nameDict) : text;
+      const u = new SpeechSynthesisUtterance(spoken);
       u.voice = this.voice;
       u.lang = this.voice.lang || (this.lang === 'ar' ? 'ar-SA' : 'en-US');
       u.rate = this.rate;

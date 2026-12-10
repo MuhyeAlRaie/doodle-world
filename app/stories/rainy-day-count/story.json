@@ -1,0 +1,404 @@
+{
+  "id": "rainy-day-count",
+  "title": {
+    "ar": "عدّ الحيوانات قبل المطر",
+    "en": "Count Them Before the Rain"
+  },
+  "worlds": [
+    "counting-farm"
+  ],
+  "music": {
+    "chord": [
+      261.63,
+      329.63,
+      392.0,
+      493.88
+    ],
+    "tempo": 0.5
+  },
+  "roles": [
+    {
+      "id": "farmer",
+      "title": {
+        "ar": "المزارع",
+        "en": "The Farmer"
+      },
+      "prefer": "ground",
+      "minDrawings": 1,
+      "cast": {
+        "ar": "وصاحب المزرعة… المزارع {name}!",
+        "en": "And the owner of the farm… farmer {name}!"
+      }
+    },
+    {
+      "id": "dog",
+      "title": {
+        "ar": "كلب المزرعة",
+        "en": "The Farm Dog"
+      },
+      "prefer": "ground",
+      "minDrawings": 2
+    },
+    {
+      "id": "goat",
+      "title": {
+        "ar": "العنزة المشاكسة",
+        "en": "The Naughty Goat"
+      },
+      "prefer": "ground",
+      "minDrawings": 3,
+      "cast": {
+        "ar": "وانتبهوا… العنزة المشاكسة هي {name}!",
+        "en": "Watch out… the naughty goat is {name}!"
+      }
+    },
+    {
+      "id": "rooster",
+      "title": {
+        "ar": "الديك المنبّه",
+        "en": "The Rooster"
+      },
+      "prefer": "air",
+      "minDrawings": 4
+    }
+  ],
+  "helpers": {
+    "title": {
+      "ar": "من حيوانات المزرعة",
+      "en": "Farm Friend"
+    },
+    "cast": {
+      "ar": "وحيوانات المزرعة: {names}!",
+      "en": "And the farm animals: {names}!"
+    },
+    "teams": [
+      {
+        "ar": "فريق الخراف",
+        "en": "Team Sheep"
+      },
+      {
+        "ar": "فريق البقر",
+        "en": "Team Cows"
+      },
+      {
+        "ar": "فريق البطّ",
+        "en": "Team Ducks"
+      },
+      {
+        "ar": "فريق الدجاج",
+        "en": "Team Hens"
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "mood": "day",
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "effect",
+          "name": "glow",
+          "at": "الطاحونة"
+        }
+      ],
+      "say": [
+        {
+          "ar": "كوكوكوكو! أشرقت الشمس على مزرعة العدّ، ودارت الطاحونة مع النسيم.",
+          "en": "Cock-a-doodle-doo! The sun rose over Counting Farm and the windmill turned in the breeze."
+        }
+      ]
+    },
+    {
+      "cast": true
+    },
+    {
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "move",
+          "who": "farmer",
+          "to": "barnSpot"
+        },
+        {
+          "do": "object",
+          "name": "باب الحظيرة",
+          "by": [
+            2.4,
+            0,
+            0
+          ],
+          "ms": 1200
+        },
+        {
+          "do": "gather",
+          "who": "helpers",
+          "to": "front"
+        }
+      ],
+      "say": [
+        {
+          "ar": "فتح {farmer} المزارع باب الحظيرة الكبيرة… وخرجت الحيوانات لتلعب في المرج.",
+          "en": "{farmer} the farmer opened the big barn door… and the animals came out to play in the meadow."
+        }
+      ],
+      "end": [
+        {
+          "do": "object",
+          "name": "باب الحظيرة",
+          "by": [
+            -2.4,
+            0,
+            0
+          ],
+          "ms": 1000
+        }
+      ]
+    },
+    {
+      "requires": [
+        "goat"
+      ],
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "chase",
+          "who": "goat"
+        },
+        {
+          "do": "effect",
+          "name": "shake"
+        },
+        {
+          "do": "sfx",
+          "name": "boing"
+        }
+      ],
+      "say": [
+        {
+          "ar": "لكنّ {goat} العنزة المشاكسة فتحت بوابات الحظائر… وهربت الحيوانات في كل مكان!",
+          "en": "But {goat}, the naughty goat, opened all the pen gates… and the animals ran off everywhere!"
+        }
+      ]
+    },
+    {
+      "when": "solo",
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "effect",
+          "name": "shake"
+        },
+        {
+          "do": "sfx",
+          "name": "whoosh"
+        }
+      ],
+      "say": [
+        {
+          "ar": "لكنّ الريح فتحت بوابات الحظائر… وتفرّقت الحيوانات في كل مكان!",
+          "en": "But the wind blew the pen gates open… and the animals scattered everywhere!"
+        }
+      ]
+    },
+    {
+      "mood": "dusk",
+      "camera": {
+        "shot": "focus",
+        "on": [
+          "farmer"
+        ]
+      },
+      "start": [
+        {
+          "do": "sfx",
+          "name": "rumble"
+        }
+      ],
+      "say": [
+        {
+          "ar": "وفجأة… تجمّعت الغيوم الرمادية. قال {farmer}: سيأتي المطر! يجب أن تعود الحيوانات إلى حظائرها!",
+          "en": "Suddenly… grey clouds gathered. {farmer} said: Rain is coming! The animals must go back to their pens!"
+        }
+      ]
+    },
+    {
+      "requires": [
+        "dog"
+      ],
+      "mood": "dusk",
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "chase",
+          "who": "dog"
+        },
+        {
+          "do": "gather",
+          "who": "helpers",
+          "to": "pens"
+        }
+      ],
+      "say": [
+        {
+          "ar": "ركض {dog} كلب المزرعة: هاو هاو! وجمع الحيوانات عند البوابات.",
+          "en": "{dog} the farm dog ran: Woof woof! And herded the animals to the gates."
+        }
+      ]
+    },
+    {
+      "mood": "dusk",
+      "camera": {
+        "shot": "object",
+        "on": "الحظيرة ١"
+      },
+      "start": [
+        {
+          "do": "effect",
+          "name": "glow",
+          "at": "الحظيرة ١"
+        },
+        {
+          "do": "sfx",
+          "name": "pop"
+        }
+      ],
+      "say": [
+        {
+          "ar": "هيّا نعدّ معاً! في الحظيرة رقم واحد… حيوانٌ واحد!",
+          "en": "Let's count together! In pen number one… one animal!"
+        }
+      ]
+    },
+    {
+      "mood": "dusk",
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "effect",
+          "name": "glow",
+          "at": "الحظيرة ٢"
+        },
+        {
+          "do": "sfx",
+          "name": "pop"
+        }
+      ],
+      "say": [
+        {
+          "ar": "في الحظيرة رقم اثنين… اثنان! وفي الحظيرة رقم ثلاثة… ثلاثة!",
+          "en": "In pen number two… two! And in pen number three… three!"
+        }
+      ],
+      "end": [
+        {
+          "do": "effect",
+          "name": "glow",
+          "at": "الحظيرة ٣"
+        },
+        {
+          "do": "sfx",
+          "name": "pop"
+        }
+      ]
+    },
+    {
+      "mood": "dusk",
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "effect",
+          "name": "glow",
+          "at": "الحظيرة ٤"
+        },
+        {
+          "do": "effect",
+          "name": "burst",
+          "at": "pens"
+        },
+        {
+          "do": "sfx",
+          "name": "fanfare"
+        }
+      ],
+      "say": [
+        {
+          "ar": "وفي الحظيرة رقم أربعة… أربعة! واحد، اثنان، ثلاثة، أربعة… والمجموع عشرة!",
+          "en": "And in pen number four… four! One, two, three, four… that makes ten!"
+        }
+      ]
+    },
+    {
+      "requires": [
+        "rooster"
+      ],
+      "mood": "night",
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "jump",
+          "who": "rooster"
+        },
+        {
+          "do": "effect",
+          "name": "flash"
+        },
+        {
+          "do": "sfx",
+          "name": "rumble"
+        }
+      ],
+      "say": [
+        {
+          "ar": "صاح {rooster}: كلّنا في الأمان! وبدأ المطر: طَق، طَق، طَق…",
+          "en": "{rooster} crowed: Everyone is safe! And the rain began: pitter, patter, pitter…"
+        }
+      ]
+    },
+    {
+      "mood": "bright",
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "gather",
+          "who": "all",
+          "to": "front"
+        },
+        {
+          "do": "celebrate",
+          "who": "all"
+        }
+      ],
+      "say": [
+        {
+          "ar": "وفي الصباح أشرقت الشمس من جديد… وتعلّم الجميع أنّ العدّ يساعدنا لنعرف أنّ لا أحد ضائع!",
+          "en": "In the morning the sun came back… and everyone learned that counting helps us make sure nobody is lost!"
+        }
+      ],
+      "end": [
+        {
+          "do": "effect",
+          "name": "burst",
+          "at": "front"
+        }
+      ]
+    }
+  ]
+}

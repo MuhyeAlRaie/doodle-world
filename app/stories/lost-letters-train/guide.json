@@ -1,0 +1,78 @@
+{
+  "_notes": "Story guide shown on each world page (summary, ages, values, roles to draw as coloring sheets). Does not change how the story plays — story.json does that.",
+  "ages": {
+    "min": 3,
+    "max": 7
+  },
+  "summary": {
+    "ar": "تهبّ الريح المشاكسة فتتطاير الحروف من لوحة المحطة. يجمع الركّاب الحروف من التلّة والنفق ويعيدونها، فيقرؤون معاً أول كلمة: بَيْت، وتعتذر الريح وتصير تدفع القطار بلطف.",
+    "en": "The naughty wind blows the letters off the station board. The passengers collect them from the hill and the tunnel, put them back and read their first word together — bayt (house) — and the wind says sorry and gently pushes the train instead."
+  },
+  "values": [
+    {
+      "ar": "حبّ القراءة",
+      "en": "Love of reading"
+    },
+    {
+      "ar": "التعاون",
+      "en": "Teamwork"
+    },
+    {
+      "ar": "المسامحة",
+      "en": "Forgiveness"
+    },
+    {
+      "ar": "المثابرة",
+      "en": "Perseverance"
+    }
+  ],
+  "questions": [
+    {
+      "ar": "ما الكلمة التي كوّنها الأصدقاء؟",
+      "en": "Which word did the friends make?"
+    },
+    {
+      "ar": "ما الحروف التي على عربات القطار؟",
+      "en": "Which letters are on the wagons?"
+    },
+    {
+      "ar": "ما الكلمة التي تحبّ أن تكتبها؟",
+      "en": "Which word would you like to write?"
+    }
+  ],
+  "drawRoles": [
+    {
+      "id": "driver",
+      "title": {
+        "ar": "سائق القطار",
+        "en": "The train driver"
+      },
+      "prompt": {
+        "ar": "ارسم سائق قطار الحروف.",
+        "en": "Draw the driver of the Alphabet Express."
+      }
+    },
+    {
+      "id": "wind",
+      "title": {
+        "ar": "الريح المشاكسة",
+        "en": "The naughty wind"
+      },
+      "prompt": {
+        "ar": "ارسم الريح كأنها شخصية تنفخ.",
+        "en": "Draw the wind as a puffing character."
+      }
+    },
+    {
+      "id": "reader",
+      "title": {
+        "ar": "القارئ الصغير",
+        "en": "The little reader"
+      },
+      "prompt": {
+        "ar": "ارسم الطفل الذي قرأ الكلمة.",
+        "en": "Draw the child who read the word."
+      }
+    }
+  ]
+}

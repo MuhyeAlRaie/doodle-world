@@ -1,0 +1,429 @@
+{
+  "id": "treasure-map",
+  "title": {
+    "ar": "خريطة الكنز",
+    "en": "The Treasure Map"
+  },
+  "worlds": [
+    "pirate-island"
+  ],
+  "music": {
+    "chord": [
+      196.0,
+      246.94,
+      293.66,
+      392.0
+    ],
+    "tempo": 0.5
+  },
+  "roles": [
+    {
+      "id": "captain",
+      "title": {
+        "ar": "القبطان",
+        "en": "The Captain"
+      },
+      "prefer": "ground",
+      "minDrawings": 1,
+      "cast": {
+        "ar": "وقبطان السفينة… {name}!",
+        "en": "And the captain of the ship… {name}!"
+      }
+    },
+    {
+      "id": "navigator",
+      "title": {
+        "ar": "قارئ الخريطة",
+        "en": "The Map Reader"
+      },
+      "prefer": "ground",
+      "minDrawings": 2
+    },
+    {
+      "id": "parrot",
+      "title": {
+        "ar": "الببغاء الثرثار",
+        "en": "The Chatty Parrot"
+      },
+      "prefer": "air",
+      "minDrawings": 3,
+      "cast": {
+        "ar": "وانتبهوا… الببغاء الثرثار هو {name}!",
+        "en": "Watch out… the chatty parrot is {name}!"
+      }
+    },
+    {
+      "id": "seafriend",
+      "title": {
+        "ar": "صديق البحر",
+        "en": "The Sea Friend"
+      },
+      "prefer": "air",
+      "minDrawings": 4
+    }
+  ],
+  "helpers": {
+    "title": {
+      "ar": "من البحّارة",
+      "en": "Sailor"
+    },
+    "cast": {
+      "ar": "والبحّارة الشجعان: {names}!",
+      "en": "And the brave sailors: {names}!"
+    },
+    "teams": [
+      {
+        "ar": "بحّارة الصاري",
+        "en": "Mast Crew"
+      },
+      {
+        "ar": "بحّارة الشراع",
+        "en": "Sail Crew"
+      },
+      {
+        "ar": "بحّارة القارب",
+        "en": "Boat Crew"
+      },
+      {
+        "ar": "بحّارة المرساة",
+        "en": "Anchor Crew"
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "mood": "day",
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "effect",
+          "name": "glow",
+          "at": "السفينة"
+        }
+      ],
+      "say": [
+        {
+          "ar": "على جزيرةٍ رملية في وسط البحر، رست سفينة القراصنة الطيّبين… وعلى العلم جمجمةٌ تضحك!",
+          "en": "On a sandy island in the middle of the sea, the ship of the friendly pirates dropped anchor… with a smiling skull on its flag!"
+        }
+      ]
+    },
+    {
+      "cast": true
+    },
+    {
+      "camera": {
+        "shot": "object",
+        "on": "الخريطة"
+      },
+      "start": [
+        {
+          "do": "move",
+          "who": "captain",
+          "to": "mapSpot"
+        },
+        {
+          "do": "effect",
+          "name": "glow",
+          "at": "الخريطة"
+        },
+        {
+          "do": "sfx",
+          "name": "sparkle"
+        }
+      ],
+      "say": [
+        {
+          "ar": "فتح {captain} القبطان برميلاً قديماً… فوجد خريطة كنز عليها علامة X حمراء!",
+          "en": "{captain} the captain opened an old barrel… and found a treasure map with a red X on it!"
+        }
+      ]
+    },
+    {
+      "requires": [
+        "parrot"
+      ],
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "object",
+          "name": "الخريطة",
+          "visible": false,
+          "ms": 600
+        },
+        {
+          "do": "chase",
+          "who": "parrot"
+        },
+        {
+          "do": "sfx",
+          "name": "giggle"
+        }
+      ],
+      "say": [
+        {
+          "ar": "لكنّ {parrot} الببغاء الثرثار خطف الخريطة وطار: كنز! كنز! من يلحق بي؟",
+          "en": "But {parrot}, the chatty parrot, grabbed the map and flew off: Treasure! Treasure! Catch me if you can!"
+        }
+      ]
+    },
+    {
+      "when": "solo",
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "object",
+          "name": "الخريطة",
+          "visible": false,
+          "ms": 600
+        },
+        {
+          "do": "sfx",
+          "name": "whoosh"
+        },
+        {
+          "do": "effect",
+          "name": "shake"
+        }
+      ],
+      "say": [
+        {
+          "ar": "لكنّ موجةً كبيرة… خطفت الخريطة وأخفتها بين الرمال!",
+          "en": "But a big wave… swept the map away and hid it in the sand!"
+        }
+      ]
+    },
+    {
+      "requires": [
+        "helpers",
+        "parrot"
+      ],
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "chase",
+          "who": "helpers",
+          "target": "parrot"
+        },
+        {
+          "do": "sfx",
+          "name": "giggle"
+        }
+      ],
+      "say": [
+        {
+          "ar": "ركض {helpersCall} وراءه حول النخيل… وضحك الجميع!",
+          "en": "{helpersCall} ran after the parrot around the palm trees… and everyone laughed!"
+        }
+      ]
+    },
+    {
+      "requires": [
+        "navigator"
+      ],
+      "camera": {
+        "shot": "focus",
+        "on": [
+          "navigator"
+        ]
+      },
+      "start": [
+        {
+          "do": "object",
+          "name": "الخريطة",
+          "visible": true,
+          "ms": 600
+        },
+        {
+          "do": "jump",
+          "who": "navigator"
+        }
+      ],
+      "say": [
+        {
+          "ar": "قال {navigator}: لا حاجة للركض! أنا أتذكّر الخريطة: احفروا عند العلامات الحمراء!",
+          "en": "{navigator} said: No need to run! I remember the map: dig at the red marks!"
+        }
+      ]
+    },
+    {
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "gather",
+          "who": "all",
+          "to": "x1"
+        },
+        {
+          "do": "wiggle",
+          "who": "all"
+        }
+      ],
+      "say": [
+        {
+          "ar": "حفروا عند العلامة الأولى… فوجدوا صَدَفةً لامعة!",
+          "en": "They dug at the first mark… and found a shiny shell!"
+        }
+      ],
+      "end": [
+        {
+          "do": "effect",
+          "name": "burst",
+          "at": "x1"
+        },
+        {
+          "do": "sfx",
+          "name": "pop"
+        }
+      ]
+    },
+    {
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "gather",
+          "who": "all",
+          "to": "x2"
+        },
+        {
+          "do": "wiggle",
+          "who": "all"
+        }
+      ],
+      "say": [
+        {
+          "ar": "وحفروا عند العلامة الثانية… فوجدوا نجمة بحر!",
+          "en": "They dug at the second mark… and found a starfish!"
+        }
+      ],
+      "end": [
+        {
+          "do": "effect",
+          "name": "burst",
+          "at": "x2"
+        },
+        {
+          "do": "sfx",
+          "name": "pop"
+        }
+      ]
+    },
+    {
+      "camera": {
+        "shot": "object",
+        "on": "صندوق الكنز"
+      },
+      "start": [
+        {
+          "do": "gather",
+          "who": "all",
+          "to": "chestSpot"
+        },
+        {
+          "do": "sfx",
+          "name": "drumroll"
+        }
+      ],
+      "say": [
+        {
+          "ar": "وعند العلامة الثالثة… طَق! صندوق الكنز!",
+          "en": "And at the third mark… clonk! The treasure chest!"
+        }
+      ],
+      "end": [
+        {
+          "do": "object",
+          "name": "صندوق الكنز",
+          "scale": 1.25,
+          "ms": 700
+        },
+        {
+          "do": "effect",
+          "name": "glow",
+          "at": "صندوق الكنز"
+        },
+        {
+          "do": "effect",
+          "name": "burst",
+          "at": "صندوق الكنز"
+        },
+        {
+          "do": "sfx",
+          "name": "fanfare"
+        }
+      ]
+    },
+    {
+      "requires": [
+        "seafriend"
+      ],
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "jump",
+          "who": "seafriend"
+        },
+        {
+          "do": "sfx",
+          "name": "bubbles"
+        }
+      ],
+      "say": [
+        {
+          "ar": "ونادى {seafriend} من البحر: الكنز الحقيقي هو أنكم وجدتموه معاً!",
+          "en": "{seafriend} called from the sea: The real treasure is that you found it together!"
+        }
+      ]
+    },
+    {
+      "mood": "bright",
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "object",
+          "name": "صندوق الكنز",
+          "scale": 1,
+          "ms": 600
+        },
+        {
+          "do": "gather",
+          "who": "all",
+          "to": "front"
+        },
+        {
+          "do": "celebrate",
+          "who": "all"
+        }
+      ],
+      "say": [
+        {
+          "ar": "فتقاسم الجميع الذهب اللامع… وصارت الجزيرة أسعد جزيرةٍ في البحر!",
+          "en": "So everyone shared the shiny gold… and it became the happiest island in the sea!"
+        }
+      ],
+      "end": [
+        {
+          "do": "effect",
+          "name": "burst",
+          "at": "front"
+        }
+      ]
+    }
+  ]
+}

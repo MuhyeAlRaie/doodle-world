@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>جزيرة الكنز — Treasure Island (Three.js r160)</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#6fd0f2}canvas{display:block}</style>
+<script type="importmap">{ "imports": { "three": "https://esm.sh/three@0.160.0", "three/addons/": "https://esm.sh/three@0.160.0/examples/jsm/" } }</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { makeKit } from '../_kit/kit.js';
+
+/* =========================================================================
+   TREASURE ISLAND — a sandy island in a turquoise sea. A pirate ship rocks
+   at anchor (deck seats "deck-1…6" ride with it), a rowing boat bobs by the
+   beach ("boat-1…3"), a treasure chest glitters, red X marks show where to
+   dig, and a skull rock guards the bay.
+   Named objects: "ship", "boat", "chest", "chest-lid", "skull-rock", "map",
+   "flag", "x-1", "x-2", "x-3", "pier".
+   ========================================================================= */
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+document.body.appendChild(renderer.domElement);
+const K = makeKit(THREE, { seed: 17 });
+K.setupRenderer(renderer, { exposure: 1.0 });
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x6fd0f2);
+scene.fog = new THREE.Fog(0xbdeeff, 60, 160);
+const camera = new THREE.PerspectiveCamera(46, innerWidth / innerHeight, 0.1, 300);
+camera.position.set(0, 7.2, 21);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 1.6, 0);
+controls.update();
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+
+K.sky(scene, [[0, '#1e88e5'], [0.6, '#4fb8f0'], [0.85, '#9fe0ff'], [1, '#dff7ff']]);
+K.disc(scene, { x: 45, y: 55, z: -140, r: 10 });
+K.clouds(scene, 8, { y: [22, 34] });
+K.lights(scene, { sky: 0xe0f7ff, ground: 0xd9b77a, hemi: 1.0, sunI: 2.5, sunPos: [14, 22, 12], area: 22 });
+
+/* --------------------------------------------------------------- sea */
+const SEA = -0.38;
+K.water(scene, { w: 220, d: 150, x: 0, z: -30, y: SEA, color: 0x3ccbd6, deep: 0x1877b8, seg: 44, amp: 0.07, opacity: 1, name: 'sea' });
+// shallow lagoon colour + foam around the island
+const lagoon = K.mesh(new THREE.CircleGeometry(1, 48), new THREE.MeshBasicMaterial({ map: K.blob('130,240,225', 0.55), transparent: true, opacity: 0.75, depthWrite: false }), { rx: -Math.PI / 2, y: SEA + 0.09, z: 1.2, s: [16, 10, 1], cast: false, parent: scene });
+lagoon.renderOrder = 1;
+const foam = K.mesh(new THREE.RingGeometry(0.96, 1.04, 64), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.7, depthWrite: false }), { rx: -Math.PI / 2, y: SEA + 0.1, z: 1.2, s: [10.5, 5.8, 1], cast: false, parent: scene });
+K.onFrame((t) => { const k = 1 + Math.sin(t * 1.2) * 0.012; foam.scale.set(10.5 * k, 5.8 * k, 1); foam.material.opacity = 0.5 + Math.sin(t * 1.2) * 0.2; });
+
+/* ------------------------------------------------------------ island */
+const sandTex = K.tex(512, 512, (ctx, w, h) => {
+  ctx.fillStyle = '#f2d59a'; ctx.fillRect(0, 0, w, h);
+  K.speckle(ctx, w, h, 900, ['rgba(200,160,90,0.3)', 'rgba(255,245,210,0.5)', 'rgba(180,140,80,0.2)'], 1, 4);
+});
+const island = K.ball(1, K.mat(0xffffff, { map: sandTex, rough: 1 }), { y: -0.62, z: 1.2, s: [11.2, 0.62, 6.2], parent: scene, cast: false }, 48);
+island.name = 'island';
+const dune = K.ball(1, K.mat(0xffffff, { map: sandTex, rough: 1 }), { x: -3, y: -0.9, z: -2, s: [5, 1.5, 2.6], parent: scene, cast: false }, 32);
+// grass patch near the palms
+K.tufts(scene, { n: 90, x: [-7, -1], z: [-3.5, -0.5], color: 0x6fae4a, h: 0.45 });
+K.tufts(scene, { n: 40, x: [5, 8], z: [-2, 0], color: 0x6fae4a, h: 0.45 });
+// X marks
+function xMark(n, x, z) { const g = K.group({ x, y: 0.02, z, name: `x-${n}`, parent: scene }); const m = K.mat(0xd93a3a); [0.7, -0.7].forEach((r) => K.box(1.1, 0.04, 0.18, m, { ry: r, parent: g, cast: false })); return g; }
+xMark(1, -4.6, 3.6); xMark(2, 5.6, 3.9); xMark(3, -0.6, -1.2);
+// shells + starfish
+for (let i = 0; i < 10; i++) { const a = K.rnd() * Math.PI * 2; K.ball(0.12, K.mat(K.pick([0xffc0cb, 0xfff1e0, 0xffa07a])), { x: Math.cos(a) * K.rr(7, 9.5), y: 0.02, z: 1.2 + Math.sin(a) * K.rr(4, 5.5), s: [1, 0.4, 1], parent: scene, cast: false }, 8); }
+for (const [x, z] of [[3, 6.3], [-7.4, 5.2]]) { const st = new THREE.Shape(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 0.12 : 0.32, a = (i / 10) * Math.PI * 2; st[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } K.mesh(new THREE.ShapeGeometry(st), K.mat(0xff7f50), { x, y: 0.03, z, rx: -Math.PI / 2, parent: scene, cast: false }); }
+
+/* ------------------------------------------------------------- palms */
+for (const [x, z, s] of [[-6.8, -2.4, 1.15], [-5.2, -3.4, 0.95], [-8.4, 0.2, 1.0], [7.2, -1.2, 1.1], [8.6, 1.6, 0.9], [-1.4, -3.6, 0.85]]) K.palm(scene, x, z, s);
+
+/* ------------------------------------------------------------ chest */
+const chest = K.group({ x: 2.8, y: 0, z: -0.8, ry: -0.25, name: 'chest', parent: scene });
+const wood = K.mat(0x8a5230, { rough: 0.8 }), band = K.mat(0xffc93c, { metal: 0.7, rough: 0.3 });
+K.block(1.5, 0.8, 0.95, wood, { parent: chest });
+[[-0.6, 0], [0.6, 0]].forEach(([x]) => K.block(0.1, 0.82, 0.97, band, { x, parent: chest }));
+const lid = K.group({ y: 0.8, z: -0.47, name: 'chest-lid', parent: chest });
+K.mesh(new THREE.CylinderGeometry(0.47, 0.47, 1.5, 12, 1, false, 0, Math.PI), wood, { y: 0, z: 0.47, rz: Math.PI / 2, parent: lid });
+lid.rotation.x = -1.15;
+// gold inside
+for (let i = 0; i < 16; i++) K.cyl(0.11, 0.11, 0.03, band, { x: K.rr(-0.6, 0.6), y: 0.82 + K.rr(0, 0.12), z: K.rr(-0.35, 0.35), rx: K.rr(-0.6, 0.6), parent: chest, cast: false }, 10);
+const gem = K.mesh(new THREE.OctahedronGeometry(0.16), K.mat(0x3ae0ff, { emissive: 0x1aa0c0, ei: 0.6, rough: 0.2 }), { y: 1.05, parent: chest });
+K.spin(gem, 1.5);
+const glowS = new THREE.Sprite(new THREE.SpriteMaterial({ map: K.blob('255,220,120', 0.1), transparent: true, opacity: 0.7, depthWrite: false, toneMapped: false }));
+glowS.position.y = 1.1; glowS.scale.setScalar(2.4); chest.add(glowS);
+K.onFrame((t) => { glowS.material.opacity = 0.45 + Math.sin(t * 2.4) * 0.25; });
+K.particles(chest, { kind: 'sparkle', n: 18, box: { x: [-0.8, 0.8], y: [0.9, 2.2], z: [-0.5, 0.5] }, size: 0.14 });
+// treasure map on a barrel
+const map = K.group({ x: 4.6, z: 0.4, name: 'map', parent: scene });
+K.cyl(0.38, 0.42, 0.9, K.mat(0x9a6238), { y: 0.45, parent: map }, 14);
+[0.15, 0.75].forEach((y) => K.torus(0.41, 0.03, K.mat(0x30333b), { y, rx: Math.PI / 2, parent: map }));
+const mapTex = K.tex(256, 192, (ctx, w, h) => { ctx.fillStyle = '#f3e1b0'; ctx.fillRect(0, 0, w, h); ctx.strokeStyle = '#8a5a36'; ctx.lineWidth = 5; ctx.strokeRect(6, 6, w - 12, h - 12); ctx.fillStyle = '#c9a46a'; ctx.beginPath(); ctx.ellipse(120, 100, 80, 45, 0.2, 0, 7); ctx.fill(); ctx.setLineDash([8, 8]); ctx.strokeStyle = '#8a3a2a'; ctx.beginPath(); ctx.moveTo(50, 150); ctx.quadraticCurveTo(110, 60, 165, 95); ctx.stroke(); ctx.setLineDash([]); ctx.lineWidth = 7; ctx.strokeStyle = '#d93a3a'; ctx.beginPath(); ctx.moveTo(155, 85); ctx.lineTo(177, 107); ctx.moveTo(177, 85); ctx.lineTo(155, 107); ctx.stroke(); });
+K.mesh(new THREE.PlaneGeometry(0.8, 0.6), K.mat(0xffffff, { map: mapTex, side: THREE.DoubleSide }), { y: 0.92, rx: -Math.PI / 2 + 0.25, parent: map });
+
+/* -------------------------------------------------------------- ship */
+const ship = K.group({ x: 9.8, y: SEA, z: -5.2, ry: -0.5, name: 'ship', parent: scene });
+{
+  const hullShape = new THREE.Shape();
+  hullShape.moveTo(-3.4, 1.3); hullShape.lineTo(3.0, 1.3); hullShape.quadraticCurveTo(4.3, 1.4, 4.6, 2.0); hullShape.lineTo(3.6, 0.1); hullShape.quadraticCurveTo(0, -0.7, -3.2, 0.1); hullShape.lineTo(-3.6, 2.2); hullShape.lineTo(-3.4, 1.3);
+  const hullGeo = new THREE.ExtrudeGeometry(hullShape, { depth: 2.4, bevelEnabled: true, bevelSize: 0.15, bevelThickness: 0.15, bevelSegments: 2 });
+  hullGeo.translate(0, 0, -1.2);
+  K.mesh(hullGeo, K.mat(0x7a4a2b, { rough: 0.8 }), { parent: ship });
+  K.box(7.4, 0.12, 2.6, K.mat(0xb07a4a), { x: 0.3, y: 1.3, parent: ship });
+  K.box(7.6, 0.25, 0.12, K.mat(0xffc93c, { metal: 0.5 }), { x: 0.3, y: 1.0, z: 1.36, parent: ship });
+  for (let i = 0; i < 4; i++) K.cyl(0.13, 0.13, 0.1, K.mat(0x2b2f3a), { x: -2 + i * 1.4, y: 0.65, z: 1.37, rx: Math.PI / 2, parent: ship }, 10);
+  // rails
+  for (const sz of [-1.25, 1.25]) K.box(7.0, 0.08, 0.08, K.mat(0x5a3820), { x: 0.3, y: 1.85, z: sz, parent: ship });
+  const mastM = K.mat(0x6b4425);
+  const sailTex = K.tex(256, 256, (ctx, w, h) => { ctx.fillStyle = '#fbf4e2'; ctx.fillRect(0, 0, w, h); ctx.strokeStyle = 'rgba(160,130,90,0.4)'; ctx.lineWidth = 3; for (let x = 0; x < w; x += 42) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); } ctx.fillStyle = '#2b2f3a'; ctx.beginPath(); ctx.arc(128, 110, 46, 0, 7); ctx.fill(); ctx.fillStyle = '#fbf4e2'; ctx.beginPath(); ctx.arc(110, 104, 12, 0, 7); ctx.arc(146, 104, 12, 0, 7); ctx.fill(); ctx.fillRect(112, 135, 32, 10); ctx.strokeStyle = '#2b2f3a'; ctx.lineWidth = 14; ctx.beginPath(); ctx.moveTo(70, 170); ctx.lineTo(186, 220); ctx.moveTo(186, 170); ctx.lineTo(70, 220); ctx.stroke(); });
+  const sails = [];
+  [[-1.2, 6.2, 2.6], [1.8, 5.0, 2.2]].forEach(([x, h, sw], i) => {
+    K.cyl(0.1, 0.13, h, mastM, { x, y: 1.3 + h / 2, parent: ship }, 8);
+    const sail = new THREE.Mesh(new THREE.PlaneGeometry(sw, sw * 0.95, 8, 4), K.mat(0xffffff, { map: i === 0 ? sailTex : K.tex(16, 16, (c) => { c.fillStyle = '#fbf4e2'; c.fillRect(0, 0, 16, 16); }), side: THREE.DoubleSide }));
+    sail.position.set(x + 0.05, 1.3 + h * 0.62, 0); sail.rotation.y = Math.PI / 2; sail.castShadow = true;
+    ship.add(sail); sails.push(sail);
+    K.box(0.08, 0.08, sw + 0.4, mastM, { x, y: 1.3 + h * 0.62 + sw * 0.48, parent: ship });
+  });
+  const nest = K.cyl(0.4, 0.3, 0.4, mastM, { x: -1.2, y: 6.9, parent: ship }, 10);
+  const flag = K.group({ x: -1.2, y: 7.7, name: 'flag', parent: ship });
+  K.cyl(0.03, 0.03, 0.9, mastM, { y: 0, parent: flag }, 5);
+  const fl = K.mesh(new THREE.PlaneGeometry(0.9, 0.55, 6, 1), K.mat(0x2b2f3a, { side: THREE.DoubleSide }), { x: 0, y: 0.25, z: 0.45, ry: Math.PI / 2, parent: flag });
+  K.ball(0.1, K.mat(0xffffff), { y: 0.25, z: 0.45, x: 0.02, s: [0.3, 1, 1], parent: flag }, 8);
+  // billowing sails + rocking
+  const sp = sails.map((s) => Float32Array.from(s.geometry.attributes.position.array));
+  K.onFrame((t) => {
+    ship.rotation.z = Math.sin(t * 0.8) * 0.045;
+    ship.rotation.x = Math.sin(t * 0.6 + 1) * 0.03;
+    ship.position.y = SEA + Math.sin(t * 1.1) * 0.08;
+    sails.forEach((s, i) => { const p = s.geometry.attributes.position; for (let v = 0; v < p.count; v++) { const x = sp[i][v * 3], y = sp[i][v * 3 + 1]; p.setZ(v, (1 - (x / 1.4) ** 2) * (0.35 + Math.sin(t * 1.5 + y) * 0.06)); } p.needsUpdate = true; });
+    const fp = fl.geometry.attributes.position; for (let v = 0; v < fp.count; v++) fp.setZ(v, Math.sin(fp.getX(v) * 5 + t * 6) * 0.06 * (fp.getX(v) + 0.45)); fp.needsUpdate = true;
+  });
+  // deck seats (markers ride with the rocking ship)
+  [[-2.6, 0.6], [-2.6, -0.6], [-0.2, 0.7], [0.6, -0.7], [3.0, 0.5], [3.0, -0.5]].forEach(([x, z], i) => K.marker(ship, `deck-${i + 1}`, x, 1.37, z));
+  // ladder + anchor rope
+  K.cyl(0.03, 0.03, 4, K.mat(0x8a6a4a), { x: 3.6, y: 0.6, z: 1.3, rx: 0.6, parent: ship }, 5);
+}
+
+/* -------------------------------------------------------- rowing boat */
+const boat = K.group({ x: -9.4, y: SEA, z: 6.9, ry: 0.35, name: 'boat', parent: scene });
+{
+  const bs = new THREE.Shape(); bs.moveTo(-1.6, 0.55); bs.lineTo(1.6, 0.55); bs.quadraticCurveTo(1.7, 0.1, 1.2, -0.05); bs.lineTo(-1.2, -0.05); bs.quadraticCurveTo(-1.7, 0.1, -1.6, 0.55);
+  const bg = new THREE.ExtrudeGeometry(bs, { depth: 1.2, bevelEnabled: false }); bg.translate(0, 0, -0.6);
+  K.mesh(bg, K.mat(0xe5484d, { rough: 0.6 }), { parent: boat });
+  K.box(3.0, 0.06, 1.1, K.mat(0xc08a5a), { y: 0.3, parent: boat });
+  K.box(3.3, 0.1, 1.25, K.mat(0xffffff), { y: 0.57, parent: boat });
+  K.cyl(0.04, 0.04, 2.4, K.mat(0xc08a5a), { x: 0.2, y: 0.7, z: 0.9, rz: 1.3, parent: boat }, 5);
+  [-0.95, 0, 0.95].forEach((x, i) => K.marker(boat, `boat-${i + 1}`, x, 0.33, 0));
+  K.onFrame((t) => { boat.position.y = SEA + 0.05 + Math.sin(t * 1.6 + 1) * 0.07; boat.rotation.z = Math.sin(t * 1.3) * 0.06; });
+}
+// small pier
+const pier = K.group({ x: -7.6, z: 4.6, ry: 0.35, name: 'pier', parent: scene });
+for (let i = 0; i < 6; i++) K.box(0.42, 0.08, 1.6, K.mat(0xb38457), { x: i * 0.46, y: 0.08, parent: pier });
+for (const [x, z] of [[0, 0.7], [0, -0.7], [2.3, 0.7], [2.3, -0.7]]) K.cyl(0.07, 0.07, 1.0, K.mat(0x8a5a36), { x, y: -0.3, z, parent: pier }, 6);
+
+/* -------------------------------------------------------- skull rock */
+const skull = K.group({ x: -12.5, y: SEA, z: -8.5, name: 'skull-rock', parent: scene });
+K.ball(3.0, K.mat(0x9aa0a8, { flat: true, rough: 1 }), { y: 2.2, s: [1, 1.05, 0.9], parent: skull }, 10);
+K.box(2.2, 1.3, 1.5, K.mat(0x8a9098, { flat: true }), { y: 0.3, z: 0.9, parent: skull });
+[-0.95, 0.95].forEach((x) => K.ball(0.62, K.mat(0x20242c), { x, y: 2.6, z: 2.45, s: [1, 1.1, 0.5], parent: skull }, 10));
+K.cone(0.3, 0.55, K.mat(0x20242c), { y: 1.8, z: 2.65, rx: -Math.PI / 2 + 0.3, parent: skull }, 3);
+[-0.5, 0, 0.5].forEach((x) => K.box(0.28, 0.45, 0.1, K.mat(0xd8dce2), { x, y: 0.75, z: 1.66, parent: skull }));
+for (const [x, z, s] of [[-15, -4, 1.4], [14, -1, 1.1], [-10, -12, 1.8]]) K.rock(scene, x, z, s, 0x9aa0a8);
+
+/* ----------------------------------------------------------- seagulls */
+for (let i = 0; i < Math.round(4 * K.q) + 1; i++) {
+  const gull = K.group({ parent: scene });
+  const wm = K.mat(0xffffff, { side: THREE.DoubleSide });
+  const l = K.mesh(new THREE.PlaneGeometry(0.6, 0.18), wm, { parent: gull, cast: false }), r = K.mesh(new THREE.PlaneGeometry(0.6, 0.18), wm, { parent: gull, cast: false });
+  l.geometry.translate(-0.3, 0, 0); r.geometry.translate(0.3, 0, 0);
+  K.ball(0.12, wm, { s: [1, 0.8, 2], parent: gull }, 8);
+  const ph = K.rnd() * 6, cx = K.rr(-6, 8), cz = K.rr(-10, -2), rad = K.rr(3, 6);
+  K.onFrame((t) => { const a = t * 0.35 + ph; gull.position.set(cx + Math.cos(a) * rad, 7 + Math.sin(t * 0.7 + ph) * 0.6, cz + Math.sin(a) * rad * 0.5); gull.rotation.y = -a; const f = Math.sin(t * 5 + ph) * 0.5; l.rotation.z = f; r.rotation.z = -f; });
+}
+K.particles(scene, { kind: 'sparkle', n: 50, box: { x: [-20, 20], y: [-0.3, 0.1], z: [-20, 12] }, size: 0.2 });
+
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(0.05, clock.getDelta());
+  K.update(clock.elapsedTime, dt);
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+</script>
+</body>
+</html>

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>واحة السفاري — Safari Oasis (Three.js r160)</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#ffc98a}canvas{display:block}</style>
+<script type="importmap">{ "imports": { "three": "https://esm.sh/three@0.160.0", "three/addons/": "https://esm.sh/three@0.160.0/examples/jsm/" } }</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { makeKit } from '../_kit/kit.js';
+
+/* =========================================================================
+   SAFARI OASIS — golden savanna at late afternoon. A waterhole in the
+   middle, flat-topped acacias, a big baobab, termite mounds and a snowy
+   mountain far away. Animals drawn by the children walk in herds, go to the
+   water to drink (they dip their heads), run like cheetahs, hop, or fly.
+   Named objects: "waterhole", "baobab", "big-rock", "mountain", "sun",
+   "acacia-1…", "reeds", "rain-cloud" (hidden until a story shows it).
+   ========================================================================= */
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+document.body.appendChild(renderer.domElement);
+const K = makeKit(THREE, { seed: 13 });
+K.setupRenderer(renderer, { exposure: 1.0 });
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xffc98a);
+scene.fog = new THREE.Fog(0xffd9a8, 45, 130);
+const camera = new THREE.PerspectiveCamera(46, innerWidth / innerHeight, 0.1, 300);
+camera.position.set(0, 7.0, 20.5);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 2.0, 0);
+controls.update();
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+
+K.sky(scene, [[0, '#5b8fd6'], [0.45, '#f6b38a'], [0.75, '#ffd29a'], [1, '#fff0c9']]);
+const sunDisc = K.disc(scene, { x: -34, y: 18, z: -140, r: 14, color: '#fff1b8', halo: '255,190,110' });
+sunDisc.name = 'sun';
+K.clouds(scene, 6, { y: [24, 34], color: 0xffe7d0, emissive: 0xffc9a0, ei: 0.3 });
+K.lights(scene, { sky: 0xffe2c2, ground: 0x9a7a3a, hemi: 0.95, sun: 0xffd9a0, sunI: 2.6, sunPos: [-18, 16, 10], area: 22 });
+
+/* --------------------------------------------- far mountain + ridges */
+const mountain = K.group({ x: 22, z: -95, name: 'mountain', parent: scene });
+K.cone(28, 26, K.mat(0x9c7fa6, { flat: true, rough: 1 }), { y: 13, parent: mountain, cast: false }, 9);
+K.cone(9.5, 8.5, K.mat(0xffffff, { flat: true }), { y: 22.2, parent: mountain, cast: false }, 9);
+K.hills(scene, { colors: ['#d9a768', '#c99358'], z: -70, height: [6, 11] });
+
+/* ------------------------------------------------------------ ground */
+const G = { w: 90, d: 64, cx: 0, cz: -2, res: 1536 };
+const g2c = K.g2c(G);
+const WH = { x: -1.5, z: 1.4, rx: 4.4, rz: 2.3 }; // waterhole
+K.ground(scene, {
+  ...G,
+  draw(ctx, w, h) {
+    const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#d8b06a'); g.addColorStop(0.5, '#e2bd73'); g.addColorStop(1, '#d6b064');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    K.speckle(ctx, w, h, 1600, ['rgba(150,110,50,0.25)', 'rgba(255,235,170,0.3)', 'rgba(120,140,60,0.2)'], 1, 5);
+    // green ring of grass round the water
+    const [cx, cy] = g2c(WH.x, WH.z); const px = w / G.w;
+    const gr = ctx.createRadialGradient(cx, cy, WH.rx * px * 0.8, cx, cy, WH.rx * px * 2.0);
+    gr.addColorStop(0, 'rgba(110,160,60,0.9)'); gr.addColorStop(1, 'rgba(110,160,60,0)');
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.ellipse(cx, cy, WH.rx * px * 2.1, WH.rz * px * 2.4, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#7a5a34'; ctx.beginPath(); ctx.ellipse(cx, cy, WH.rx * px * 1.08, WH.rz * px * 1.12, 0, 0, 7); ctx.fill();
+    // animal trails
+    ctx.strokeStyle = 'rgba(170,120,60,0.45)'; ctx.lineWidth = 10;
+    for (const [ax, az] of [[-12, 9], [10, 9], [12, -4], [-13, -3]]) { const [a, b] = g2c(ax, az); ctx.beginPath(); ctx.moveTo(a, b); ctx.quadraticCurveTo((a + cx) / 2 + 40, (b + cy) / 2, cx, cy); ctx.stroke(); }
+  },
+});
+const waterhole = K.group({ x: WH.x, z: WH.z, name: 'waterhole', parent: scene });
+const waterMesh = K.water(waterhole, { w: WH.rx * 2, d: WH.rz * 2, x: 0, z: 0, y: 0.05, round: true, color: 0x58b8d8, deep: 0x2a7fa8, seg: 18, amp: 0.025 });
+waterMesh.name = 'water';
+for (let i = 0; i < 14; i++) { const a = (i / 14) * Math.PI * 2; K.rock(waterhole, Math.cos(a) * WH.rx * 1.05, Math.sin(a) * WH.rz * 1.08, K.rr(0.3, 0.55), 0x9c8b74); }
+const reeds = K.group({ x: WH.x - WH.rx * 0.8, z: WH.z - WH.rz * 0.6, name: 'reeds', parent: scene });
+for (let i = 0; i < 14; i++) { const r = K.cyl(0.02, 0.03, K.rr(0.8, 1.5), K.mat(0x5f8f3a), { x: K.rr(-0.8, 0.8), z: K.rr(-0.4, 0.4), parent: reeds }, 4); r.geometry.translate(0, r.geometry.parameters.height / 2, 0); r.rotation.z = K.rr(-0.2, 0.2); K.cyl(0.05, 0.05, 0.25, K.mat(0x7a4a2a), { x: r.position.x, y: r.geometry.parameters.height * 0.9, z: r.position.z, parent: reeds }, 6); }
+K.swing(reeds, 0.04, 1.2, 'z');
+// lily pads
+for (let i = 0; i < 5; i++) K.mesh(new THREE.CircleGeometry(0.28, 12), K.mat(0x4f9e4a), { x: WH.x + K.rr(-2.5, 2.5), y: 0.09, z: WH.z + K.rr(-1, 1), rx: -Math.PI / 2, parent: scene, cast: false });
+
+/* ----------------------------------------------------------- acacias */
+function acacia(x, z, s, n) {
+  const g = K.group({ x, z, s, name: `acacia-${n}`, parent: scene });
+  const bark = K.mat(0x6b4a2b, { rough: 1 });
+  K.cyl(0.14, 0.22, 2.6, bark, { y: 1.3, rz: 0.08, parent: g }, 7);
+  [[-0.7, 2.9, 0.4, 0.5], [0.8, 3.0, -0.2, -0.55]].forEach(([bx, by, bz, r]) => K.cyl(0.06, 0.1, 1.5, bark, { x: bx * 0.5, y: by - 0.3, z: bz * 0.5, rz: r, parent: g }, 6));
+  const canopyM = K.mat(0x6f9a3c, { rough: 0.95, flat: true });
+  K.mesh(new THREE.CylinderGeometry(2.4, 1.9, 0.55, 12), canopyM, { y: 3.5, parent: g });
+  K.mesh(new THREE.CylinderGeometry(1.7, 2.1, 0.4, 10), K.mat(0x82ad48, { flat: true }), { x: 0.5, y: 3.9, z: 0.2, parent: g });
+  K.contact(scene, x, z, 2.6 * s, 0.22);
+  K.swing(g, 0.012, 0.7, 'z');
+  return g;
+}
+acacia(-9.5, -4, 1.25, 1); acacia(8.8, -5.5, 1.15, 2); acacia(-15, 4, 1.3, 3); acacia(15.5, 2, 1.2, 4); acacia(4, -11, 1.0, 5); acacia(-6, -13, 0.9, 6);
+
+/* ------------------------------------------------------------ baobab */
+const baobab = K.group({ x: 11.5, z: -1.5, name: 'baobab', parent: scene });
+const bb = K.mat(0x9a7b5f, { rough: 1 });
+K.cyl(0.9, 1.4, 4.2, bb, { y: 2.1, parent: baobab }, 12);
+for (let i = 0; i < 6; i++) { const a = i * 1.05; K.cyl(0.12, 0.3, 1.8, bb, { x: Math.cos(a) * 0.7, y: 4.6, z: Math.sin(a) * 0.7, rz: Math.cos(a) * 0.7, rx: -Math.sin(a) * 0.7, parent: baobab }, 6); K.ball(0.75, K.mat(0x7aa04a, { flat: true }), { x: Math.cos(a) * 1.5, y: 5.4, z: Math.sin(a) * 1.5, parent: baobab }, 8); }
+K.contact(scene, 11.5, -1.5, 3, 0.25);
+
+/* ---------------------------------------------- rocks, mounds, grass */
+const bigRock = K.group({ x: -11.5, z: -0.5, name: 'big-rock', parent: scene });
+K.rock(bigRock, 0, 0, 2.6, 0xb08a68); K.rock(bigRock, 1.6, 0.6, 1.4, 0xa07c5c); K.rock(bigRock, -1.2, 0.9, 1.0, 0xc29a74);
+for (const [x, z] of [[6.5, -7.5], [-4.5, -8]]) { const m = K.cone(0.8, 2.6, K.mat(0xb7814a, { flat: true, rough: 1 }), { x, z, base: true, parent: scene }, 7); m.scale.set(1, 1, 0.8); K.cone(0.45, 1.4, K.mat(0xb7814a, { flat: true }), { x: x + 0.6, z: z + 0.2, base: true, parent: scene }, 6); }
+K.tufts(scene, { n: 380, x: [-20, 20], z: [-14, 12], color: 0xc9a24f, h: 0.55, avoid: (x, z) => ((x - WH.x) / (WH.rx * 1.3)) ** 2 + ((z - WH.z) / (WH.rz * 1.4)) ** 2 < 1 });
+K.tufts(scene, { n: 90, x: [WH.x - 7, WH.x + 7], z: [WH.z - 4, WH.z + 4], color: 0x7aa84a, h: 0.4, avoid: (x, z) => ((x - WH.x) / (WH.rx * 1.15)) ** 2 + ((z - WH.z) / (WH.rz * 1.2)) ** 2 < 1 });
+
+/* -------------------------------------------- birds flock (far) + dust */
+const flock = K.group({ y: 14, z: -40, parent: scene });
+const birdGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-0.6, 0.2, 0), new THREE.Vector3(0, 0, 0), new THREE.Vector3(0.6, 0.2, 0)]);
+const birds = [];
+for (let i = 0; i < 9; i++) { const b = new THREE.Line(birdGeo, new THREE.LineBasicMaterial({ color: 0x4a3a3a })); b.position.set(i * 1.6 - (i % 2) * 0.8, -Math.abs(i - 4) * 0.7, 0); flock.add(b); birds.push(b); }
+K.onFrame((t) => { flock.position.x = ((t * 2.2) % 120) - 60; birds.forEach((b, i) => { b.scale.y = 0.6 + Math.sin(t * 6 + i) * 0.5; }); });
+K.particles(scene, { kind: 'dust', n: 70, box: { x: [-16, 16], y: [0.3, 5], z: [-8, 10] }, color: 0xffe3b0, size: 0.13 });
+K.particles(scene, { kind: 'firefly', n: 20, box: { x: [WH.x - 5, WH.x + 5], y: [0.4, 2], z: [WH.z - 3, WH.z + 3] }, size: 0.18 });
+
+/* --------------------------------------------- rain cloud (for stories) */
+const rain = K.group({ x: WH.x, y: 9, z: WH.z - 1, name: 'rain-cloud', parent: scene });
+const rcm = K.mat(0x8c98ab, { rough: 1 });
+[[0, 0, 1.6], [-1.5, -0.2, 1.2], [1.5, -0.1, 1.3], [0.7, 0.7, 1.1]].forEach(([x, y, r]) => K.ball(r, rcm, { x, y, parent: rain, cast: false }, 14));
+rain.visible = false;
+
+/* -------------------------------------------------- safari sign + jeep */
+const signG = K.group({ x: -12.4, z: 6.4, ry: 0.35, parent: scene });
+K.block(0.16, 1.6, 0.16, K.mat(0x6b4a2b), { parent: signG });
+K.sign(signG, 'واحة السفاري', { y: 1.8, w: 2.4, h: 0.7, bg: '#7a4a2a', fg: '#ffe9b8', radius: 12, sub: 'SAFARI OASIS', subSize: 26, subColor: '#ffd38a' });
+const jeep = K.group({ x: 12.5, z: 7.2, ry: -0.7, name: 'jeep', parent: scene });
+K.block(2.6, 0.9, 1.4, K.mat(0xd9b35a, { rough: 0.6 }), { y: 0.35, parent: jeep });
+K.block(1.2, 0.6, 1.3, K.mat(0x30333b, { transparent: true, opacity: 0.5 }), { x: -0.3, y: 1.25, parent: jeep, cast: false });
+for (const [x, z] of [[-0.85, 0.72], [0.85, 0.72], [-0.85, -0.72], [0.85, -0.72]]) K.cyl(0.36, 0.36, 0.25, K.mat(0x2b2f3a), { x, y: 0.36, z, rx: Math.PI / 2, parent: jeep }, 14);
+K.cyl(0.36, 0.36, 0.2, K.mat(0x2b2f3a), { x: -1.4, y: 0.75, rz: Math.PI / 2, parent: jeep }, 14);
+
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(0.05, clock.getDelta());
+  K.update(clock.elapsedTime, dt);
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+</script>
+</body>
+</html>

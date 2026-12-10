@@ -1,0 +1,366 @@
+{
+  "id": "alphabet-express",
+  "version": "1.0.0",
+  "name": {
+    "ar": "قطار الحروف",
+    "en": "Alphabet Express"
+  },
+  "description": {
+    "ar": "قطار بخاري صغير يدور حول تلّة الحروف، وكل عربة تحمل حرفاً كبيراً (أ ب ت ث). رسومات الأطفال تركب في العربات وتسافر معه، والحروف التي يرسمونها تُعلَّق على لوحة الحروف في المحطة.",
+    "en": "A little steam train loops around Letter Hill; every wagon carries a big letter (أ ب ت ث). The children's drawings ride in the wagons, and the letters they draw hang on the Letter Board at the station."
+  },
+  "preview": "preview.webp",
+  "environment": {
+    "type": "procedural",
+    "builder": "html-scene",
+    "file": "scene.html",
+    "useSceneCamera": true
+  },
+  "lighting": {
+    "background": "#9fdcff",
+    "fog": null,
+    "ambient": false,
+    "directional": false
+  },
+  "camera": {
+    "position": [
+      0,
+      7.4,
+      20.5
+    ],
+    "target": [
+      0,
+      2.2,
+      0
+    ],
+    "fov": 46
+  },
+  "spawnPoints": [
+    [
+      -7,
+      0,
+      7
+    ],
+    [
+      -3,
+      0,
+      8
+    ],
+    [
+      1,
+      0,
+      7.2
+    ],
+    [
+      5,
+      0,
+      8.2
+    ],
+    [
+      8,
+      0,
+      6.8
+    ],
+    [
+      -1,
+      0,
+      9.5
+    ]
+  ],
+  "boundaries": {
+    "min": [
+      -10.5,
+      0,
+      -7
+    ],
+    "max": [
+      10.5,
+      8.5,
+      10.5
+    ]
+  },
+  "characterScale": [
+    2.0,
+    2.0
+  ],
+  "movement": {
+    "profile": "wander",
+    "speed": 0.6,
+    "waypointPause": [
+      1,
+      3
+    ]
+  },
+  "animation": {
+    "profile": "gentle-idle",
+    "tilt": {
+      "amplitude": 3,
+      "frequency": 0.9
+    }
+  },
+  "defaultCharacterType": "passenger",
+  "characterTypes": [
+    {
+      "id": "passenger",
+      "icon": "🚃",
+      "name": {
+        "ar": "راكب في القطار",
+        "en": "Train passenger"
+      },
+      "hint": {
+        "ar": "ولد، بنت، دبدوب، قطة — يركب ويدور مع القطار",
+        "en": "Child, teddy, cat — rides around with the train"
+      },
+      "movement": {
+        "profile": "seat",
+        "idle": "bob"
+      },
+      "slots": [
+        {
+          "anchor": "seat-1a",
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "anchor": "seat-1b",
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "anchor": "seat-2a",
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "anchor": "seat-2b",
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "anchor": "seat-3a",
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "anchor": "seat-3b",
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "anchor": "seat-4a",
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "anchor": "seat-4b",
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "slotScale": 0.55
+    },
+    {
+      "id": "letter",
+      "icon": "🔤",
+      "name": {
+        "ar": "حرف على اللوحة",
+        "en": "Letter on the board"
+      },
+      "hint": {
+        "ar": "ارسم حرفاً كبيراً ملوّناً: أ، ب، ت…",
+        "en": "Draw a big colourful letter: أ, ب, ت…"
+      },
+      "movement": {
+        "profile": "seat",
+        "idle": "wiggle"
+      },
+      "slots": [
+        {
+          "anchor": "board-1",
+          "offset": [
+            0,
+            0,
+            0.05
+          ]
+        },
+        {
+          "anchor": "board-2",
+          "offset": [
+            0,
+            0,
+            0.05
+          ]
+        },
+        {
+          "anchor": "board-3",
+          "offset": [
+            0,
+            0,
+            0.05
+          ]
+        },
+        {
+          "anchor": "board-4",
+          "offset": [
+            0,
+            0,
+            0.05
+          ]
+        },
+        {
+          "anchor": "board-5",
+          "offset": [
+            0,
+            0,
+            0.05
+          ]
+        },
+        {
+          "anchor": "board-6",
+          "offset": [
+            0,
+            0,
+            0.05
+          ]
+        },
+        {
+          "anchor": "board-7",
+          "offset": [
+            0,
+            0,
+            0.05
+          ]
+        },
+        {
+          "anchor": "board-8",
+          "offset": [
+            0,
+            0,
+            0.05
+          ]
+        }
+      ],
+      "slotScale": 0.62
+    },
+    {
+      "id": "walker",
+      "icon": "🚶",
+      "name": {
+        "ar": "يمشي في المرج",
+        "en": "Walks in the meadow"
+      },
+      "hint": {
+        "ar": "ولد، بنت، روبوت، دبّ",
+        "en": "Child, robot, bear"
+      },
+      "movement": {
+        "profile": "wander",
+        "speed": 0.7
+      },
+      "zRange": [
+        5.8,
+        10.5
+      ]
+    },
+    {
+      "id": "hopper",
+      "icon": "🐰",
+      "name": {
+        "ar": "يقفز",
+        "en": "Hops"
+      },
+      "hint": {
+        "ar": "أرنب، ضفدع، كرة",
+        "en": "Bunny, frog, ball"
+      },
+      "movement": {
+        "profile": "hop",
+        "speed": 0.8,
+        "waypointPause": [
+          0.5,
+          1.5
+        ]
+      },
+      "zRange": [
+        5.8,
+        10.5
+      ]
+    },
+    {
+      "id": "kite",
+      "icon": "🪁",
+      "name": {
+        "ar": "يطير في السماء",
+        "en": "Flies in the sky"
+      },
+      "hint": {
+        "ar": "طائرة ورقية، طائر، بالون حرف",
+        "en": "Kite, bird, letter balloon"
+      },
+      "movement": {
+        "profile": "fly",
+        "speed": 1.2,
+        "verticalBob": {
+          "amplitude": 0.2,
+          "frequency": 3
+        }
+      },
+      "yRange": [
+        5.2,
+        8.2
+      ],
+      "scale": 0.8,
+      "zRange": [
+        -7,
+        2
+      ]
+    }
+  ],
+  "audio": {
+    "ambient": {
+      "type": "synth",
+      "chord": [
+        261.63,
+        329.63,
+        392.0,
+        440.0
+      ],
+      "character": "warm"
+    },
+    "volume": 0.25,
+    "sfx": true
+  },
+  "interactions": {
+    "clickCharacter": "bounce"
+  },
+  "story": "lost-letters-train",
+  "assets": [],
+  "compatibility": {
+    "minAppVersion": "2.2.0"
+  },
+  "_notes": "Passengers ride: their slots are anchors (markers inside the moving wagons in scene.html). Letters hang on the Letter Board (anchors board-1…8)."
+}

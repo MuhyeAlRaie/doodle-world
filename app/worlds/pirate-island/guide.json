@@ -1,0 +1,179 @@
+{
+  "_notes": "World guide: categories, ages, teacher guide and printable coloring pages. Edit freely — docs/WORLD_GUIDES_AND_PRINTABLES.md. 'art' ids come from app/src/guides/art.js; 'type' = the character type id in world.json.",
+  "categories": [
+    "fantasy-adventure"
+  ],
+  "ages": {
+    "min": 4,
+    "max": 10
+  },
+  "duration": {
+    "ar": "٢٠–٣٠ دقيقة",
+    "en": "20–30 minutes"
+  },
+  "about": {
+    "ar": "جزيرة رملية في بحر فيروزي: سفينة قراصنة طيّبين تتمايل، قارب تجديف، صندوق كنز، علامات X للحفر، وصخرة الجمجمة. البحّارة يركبون، والباحثون يحفرون، والكائنات البحرية تسبح.",
+    "en": "A sandy island in a turquoise sea: a friendly pirate ship rocking, a rowing boat, a treasure chest, X marks to dig and the skull rock. Sailors ride, hunters dig and sea creatures swim."
+  },
+  "goals": [
+    {
+      "ar": "قراءة خريطة بسيطة واتجاهات (يمين، يسار، أمام).",
+      "en": "Reading a simple map and directions (left, right, forward)."
+    },
+    {
+      "ar": "العمل الجماعي وتقاسم الكنز.",
+      "en": "Teamwork and sharing the treasure."
+    },
+    {
+      "ar": "التعرّف على البحر وكائناته.",
+      "en": "Learn about the sea and its creatures."
+    },
+    {
+      "ar": "الخيال والقصّ.",
+      "en": "Imagination and storytelling."
+    }
+  ],
+  "before": [
+    {
+      "ar": "ارسموا خريطة للصف وخبّئوا «كنزاً» صغيراً.",
+      "en": "Draw a map of the classroom and hide a small “treasure”."
+    },
+    {
+      "ar": "اسألوا: ماذا يحتاج البحّار في رحلته؟",
+      "en": "Ask: what does a sailor need on a journey?"
+    }
+  ],
+  "during": [
+    {
+      "ar": "اختاروا على الهاتف: بحّار على السفينة، في القارب، باحث عن الكنز، كائن بحري، أو ببغاء.",
+      "en": "On the phone choose: sailor, rower, treasure hunter, sea creature or parrot."
+    },
+    {
+      "ar": "عدّوا علامات X وتابعوا الباحثين وهم يحفرون.",
+      "en": "Count the X marks and watch the hunters dig."
+    }
+  ],
+  "after": [
+    {
+      "ar": "نفّذوا مطاردة كنز في الساحة بخريطة مرسومة.",
+      "en": "Run a treasure hunt in the playground with a drawn map."
+    },
+    {
+      "ar": "يكتب كل طفل ماذا يضع في صندوق كنزه.",
+      "en": "Each child says what they would put in their treasure chest."
+    }
+  ],
+  "activities": [
+    {
+      "skill": "science",
+      "title": {
+        "ar": "طفو وغرق",
+        "en": "Float or sink"
+      },
+      "steps": {
+        "ar": "جرّبوا في وعاء ماء: ما الذي يطفو كالسفينة؟",
+        "en": "Try in a bowl of water: what floats like the ship?"
+      }
+    },
+    {
+      "skill": "numbers",
+      "title": {
+        "ar": "عشر خطوات",
+        "en": "Ten steps"
+      },
+      "steps": {
+        "ar": "امشوا ١٠ خطوات من النخلة ثم احفروا — العدّ بصوتٍ عالٍ.",
+        "en": "Walk 10 steps from the palm, then dig — count out loud."
+      }
+    },
+    {
+      "skill": "language",
+      "title": {
+        "ar": "قصة القرصان الطيّب",
+        "en": "The friendly pirate"
+      },
+      "steps": {
+        "ar": "يكمل كل طفل جملة: «فتح القبطان الصندوق فوجد…».",
+        "en": "Each child finishes: “The captain opened the chest and found…”."
+      }
+    },
+    {
+      "skill": "social",
+      "title": {
+        "ar": "نتقاسم الكنز",
+        "en": "Share the treasure"
+      },
+      "steps": {
+        "ar": "وزّعوا قطع «ذهب» ورقية بالتساوي على الفريق.",
+        "en": "Share paper “gold” coins equally across the team."
+      }
+    }
+  ],
+  "questions": [
+    {
+      "ar": "لماذا كان الكنز الحقيقي هو العمل معاً؟",
+      "en": "Why was the real treasure working together?"
+    },
+    {
+      "ar": "ما الكائنات التي تعيش في البحر؟",
+      "en": "What creatures live in the sea?"
+    },
+    {
+      "ar": "ماذا تضع في صندوق كنزك؟",
+      "en": "What would you put in your treasure chest?"
+    }
+  ],
+  "freeDraw": {
+    "ar": "ارسم بحّاراً أو كائناً بحرياً أو صندوق كنز.",
+    "en": "Draw a sailor, a sea creature or a treasure chest."
+  },
+  "motif": "star",
+  "suggestedCharacters": [
+    {
+      "art": "treasure-chest",
+      "type": "hunter",
+      "name": {
+        "ar": "صندوق الكنز",
+        "en": "Treasure chest"
+      }
+    },
+    {
+      "art": "parrot",
+      "type": "parrot",
+      "name": {
+        "ar": "الببغاء",
+        "en": "Parrot"
+      }
+    },
+    {
+      "art": "octopus",
+      "type": "sea",
+      "name": {
+        "ar": "الأخطبوط",
+        "en": "Octopus"
+      }
+    },
+    {
+      "art": "fish",
+      "type": "sea",
+      "name": {
+        "ar": "السمكة",
+        "en": "Fish"
+      }
+    }
+  ],
+  "tips": [
+    {
+      "ar": "استخدموا أقلام تلوين عريضة وغامقة لتحديد الرسمة — هكذا يقصّها التطبيق بدقة أكبر.",
+      "en": "Use thick, dark markers for the outline — the app cuts the drawing out more cleanly."
+    },
+    {
+      "ar": "رسمة واحدة في كل ورقة، ولوّنوها بالكامل بدون فراغات بيضاء كبيرة.",
+      "en": "One drawing per sheet, coloured in fully without big white gaps."
+    },
+    {
+      "ar": "قبل الإرسال، اختاروا على الهاتف «شو هي رسمتك؟» — هذا يحدّد مكانها وحركتها في العالم.",
+      "en": "Before sending, choose “What is your drawing?” on the phone — it decides where it goes and how it moves."
+    }
+  ]
+}

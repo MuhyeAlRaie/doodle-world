@@ -1,0 +1,78 @@
+{
+  "_notes": "Story guide shown on each world page (summary, ages, values, roles to draw as coloring sheets). Does not change how the story plays — story.json does that.",
+  "ages": {
+    "min": 3,
+    "max": 8
+  },
+  "summary": {
+    "ar": "قبل وليمة الحيّ، تقفز القطة الشقيّة على رفوف السوبرماركت وتخلط كل شيء. يقود مدير المتجر الجميع لإعادة كل شيء إلى قسمه: الخبز للمخبز، والفاكهة للفواكه، والحليب للثلاجة… فتنجح الوليمة.",
+    "en": "Before the neighbourhood feast, the cheeky kitten jumps onto the shelves and mixes everything up. The shop manager leads everyone in putting it all back — bread to the bakery, fruit to the fruit, milk to the fridge — and the feast is saved."
+  },
+  "values": [
+    {
+      "ar": "الترتيب",
+      "en": "Tidiness"
+    },
+    {
+      "ar": "التصنيف",
+      "en": "Sorting"
+    },
+    {
+      "ar": "التعاون",
+      "en": "Teamwork"
+    },
+    {
+      "ar": "الاعتذار",
+      "en": "Saying sorry"
+    }
+  ],
+  "questions": [
+    {
+      "ar": "أين نضع الحليب؟ ولماذا؟",
+      "en": "Where does the milk go? Why?"
+    },
+    {
+      "ar": "كيف شعرت القطة عندما اعتذرت؟",
+      "en": "How did the kitten feel when she said sorry?"
+    },
+    {
+      "ar": "ماذا ترتّب أنت في البيت؟",
+      "en": "What do you tidy at home?"
+    }
+  ],
+  "drawRoles": [
+    {
+      "id": "manager",
+      "title": {
+        "ar": "مدير المتجر",
+        "en": "The shop manager"
+      },
+      "prompt": {
+        "ar": "ارسم مدير المتجر الذي يحبّ الترتيب.",
+        "en": "Draw the shop manager who loves things tidy."
+      }
+    },
+    {
+      "id": "chef",
+      "title": {
+        "ar": "الطاهي",
+        "en": "The chef"
+      },
+      "prompt": {
+        "ar": "ارسم الطاهي الذي يحضّر الوليمة.",
+        "en": "Draw the chef cooking the feast."
+      }
+    },
+    {
+      "id": "kitten",
+      "title": {
+        "ar": "القطة الشقيّة",
+        "en": "The cheeky kitten"
+      },
+      "prompt": {
+        "ar": "ارسم القطة التي خلطت الرفوف.",
+        "en": "Draw the kitten who mixed up the shelves."
+      }
+    }
+  ]
+}

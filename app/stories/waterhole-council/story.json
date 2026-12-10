@@ -1,0 +1,360 @@
+{
+  "id": "waterhole-council",
+  "title": {
+    "ar": "مجلس البركة",
+    "en": "The Waterhole Council"
+  },
+  "worlds": [
+    "safari-oasis"
+  ],
+  "music": {
+    "chord": [
+      220.0,
+      277.18,
+      329.63,
+      415.3
+    ],
+    "tempo": 0.44
+  },
+  "roles": [
+    {
+      "id": "explorer",
+      "title": {
+        "ar": "المستكشف الصغير",
+        "en": "The Little Explorer"
+      },
+      "prefer": "ground",
+      "minDrawings": 1,
+      "cast": {
+        "ar": "والمستكشف الصغير الشجاع… {name}!",
+        "en": "And the brave little explorer… {name}!"
+      }
+    },
+    {
+      "id": "elder",
+      "title": {
+        "ar": "الفيل الحكيم",
+        "en": "The Wise Elephant"
+      },
+      "prefer": "still",
+      "minDrawings": 2
+    },
+    {
+      "id": "monkey",
+      "title": {
+        "ar": "القرد المشاكس",
+        "en": "The Cheeky Monkey"
+      },
+      "prefer": "air",
+      "minDrawings": 3,
+      "cast": {
+        "ar": "ومن فوق الشجرة… القرد المشاكس {name}!",
+        "en": "And from up in the tree… cheeky monkey {name}!"
+      }
+    },
+    {
+      "id": "lion",
+      "title": {
+        "ar": "الأسد الشجاع",
+        "en": "The Brave Lion"
+      },
+      "prefer": "ground",
+      "minDrawings": 4
+    }
+  ],
+  "helpers": {
+    "title": {
+      "ar": "من حيوانات الواحة",
+      "en": "Oasis Animal"
+    },
+    "cast": {
+      "ar": "وحيوانات الواحة: {names}!",
+      "en": "And the animals of the oasis: {names}!"
+    },
+    "teams": [
+      {
+        "ar": "قطيع الحمار الوحشي",
+        "en": "Zebra Herd"
+      },
+      {
+        "ar": "قطيع الزرافات",
+        "en": "Giraffe Herd"
+      },
+      {
+        "ar": "عائلة الفيلة",
+        "en": "Elephant Family"
+      },
+      {
+        "ar": "سرب الطيور",
+        "en": "Bird Flock"
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "mood": "dusk",
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "effect",
+          "name": "glow",
+          "at": "البركة"
+        }
+      ],
+      "say": [
+        {
+          "ar": "في سهول السفاري الذهبية، كانت البركة الكبيرة قلب الواحة… منها تشرب كل الحيوانات.",
+          "en": "On the golden plains of the safari, the big waterhole was the heart of the oasis… every animal drank from it."
+        }
+      ]
+    },
+    {
+      "cast": true
+    },
+    {
+      "camera": {
+        "shot": "object",
+        "on": "البركة"
+      },
+      "start": [
+        {
+          "do": "object",
+          "name": "الماء",
+          "scale": 0.35,
+          "ms": 3000
+        },
+        {
+          "do": "sfx",
+          "name": "whoosh"
+        }
+      ],
+      "say": [
+        {
+          "ar": "لكنّ الشمس كانت حارّةً جداً… ويوماً بعد يوم، صارت البركة تصغر… وتصغر!",
+          "en": "But the sun was very hot… and day after day, the waterhole got smaller… and smaller!"
+        }
+      ]
+    },
+    {
+      "camera": {
+        "shot": "focus",
+        "on": [
+          "explorer"
+        ]
+      },
+      "start": [
+        {
+          "do": "move",
+          "who": "explorer",
+          "to": "front"
+        }
+      ],
+      "say": [
+        {
+          "ar": "قال {explorer} المستكشف الصغير: لن نقف مكتوفي الأيدي! سنجد حلاً معاً.",
+          "en": "{explorer} the little explorer said: We won't just sit here! We will find a way together."
+        }
+      ]
+    },
+    {
+      "requires": [
+        "elder"
+      ],
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "gather",
+          "who": "all",
+          "to": "baobabSpot"
+        },
+        {
+          "do": "move",
+          "who": "elder",
+          "to": "baobabSpot"
+        }
+      ],
+      "say": [
+        {
+          "ar": "جمع {elder} الفيل الحكيم الحيوانات عند الشجرة الكبيرة: من يعرف من أين يأتي المطر؟",
+          "en": "{elder} the wise elephant gathered everyone under the big tree: Who knows where the rain comes from?"
+        }
+      ]
+    },
+    {
+      "requires": [
+        "monkey"
+      ],
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "move",
+          "who": "monkey",
+          "to": "rockSpot"
+        },
+        {
+          "do": "jump",
+          "who": "monkey"
+        },
+        {
+          "do": "sfx",
+          "name": "boing"
+        }
+      ],
+      "say": [
+        {
+          "ar": "قفز {monkey} القرد المشاكس على الصخرة الكبيرة: أنا أرى غيمةً بعيدة… خلف الجبل!",
+          "en": "{monkey} the cheeky monkey jumped onto the big rock: I can see a cloud far away… behind the mountain!"
+        }
+      ]
+    },
+    {
+      "requires": [
+        "lion"
+      ],
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "jump",
+          "who": "lion"
+        },
+        {
+          "do": "sfx",
+          "name": "rumble"
+        }
+      ],
+      "say": [
+        {
+          "ar": "زأر {lion} الأسد بصوتٍ عالٍ: هيّا بنا! الكبير يساعد الصغير، ونمشي معاً!",
+          "en": "{lion} the lion roared: Let's go! The big help the small, and we walk together!"
+        }
+      ]
+    },
+    {
+      "requires": [
+        "helpers"
+      ],
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "gather",
+          "who": "helpers",
+          "to": "edge"
+        }
+      ],
+      "say": [
+        {
+          "ar": "ومشى {helpersCall} في طابورٍ طويل… خطوةً خطوة نحو الغيمة.",
+          "en": "{helpersCall} walked in a long line… step by step towards the cloud."
+        }
+      ]
+    },
+    {
+      "mood": "day",
+      "camera": {
+        "shot": "object",
+        "on": "غيمة المطر"
+      },
+      "start": [
+        {
+          "do": "object",
+          "name": "غيمة المطر",
+          "visible": true,
+          "ms": 1200
+        },
+        {
+          "do": "effect",
+          "name": "flash"
+        },
+        {
+          "do": "sfx",
+          "name": "rumble"
+        }
+      ],
+      "say": [
+        {
+          "ar": "وفجأة… أقبلت غيمة المطر فوق الواحة! طَق… طَق… طَق…",
+          "en": "And suddenly… the rain cloud arrived over the oasis! Pitter… patter… pitter…"
+        }
+      ]
+    },
+    {
+      "camera": {
+        "shot": "object",
+        "on": "البركة"
+      },
+      "start": [
+        {
+          "do": "object",
+          "name": "الماء",
+          "scale": 1,
+          "ms": 2600
+        },
+        {
+          "do": "gather",
+          "who": "all",
+          "to": "waterSpot"
+        },
+        {
+          "do": "sfx",
+          "name": "bubbles"
+        }
+      ],
+      "say": [
+        {
+          "ar": "امتلأت البركة من جديد بالماء البارد… وشربت كل الحيوانات!",
+          "en": "The waterhole filled up again with cool water… and all the animals had a drink!"
+        }
+      ],
+      "end": [
+        {
+          "do": "object",
+          "name": "غيمة المطر",
+          "visible": false,
+          "ms": 1200
+        },
+        {
+          "do": "effect",
+          "name": "burst",
+          "at": "البركة"
+        }
+      ]
+    },
+    {
+      "mood": "bright",
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "gather",
+          "who": "all",
+          "to": "front"
+        },
+        {
+          "do": "celebrate",
+          "who": "all"
+        },
+        {
+          "do": "sfx",
+          "name": "fanfare"
+        }
+      ],
+      "say": [
+        {
+          "ar": "وقال الجميع: الماء كنزٌ ثمين… نحافظ عليه ونتشاركه!",
+          "en": "And everyone said: Water is a precious treasure… we look after it and we share it!"
+        }
+      ]
+    }
+  ]
+}

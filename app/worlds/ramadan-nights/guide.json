@@ -1,0 +1,182 @@
+{
+  "_notes": "World guide: categories, ages, teacher guide and printable coloring pages. Edit freely — docs/WORLD_GUIDES_AND_PRINTABLES.md. 'art' ids come from app/src/guides/art.js; 'type' = the character type id in world.json.",
+  "categories": [
+    "occasions"
+  ],
+  "occasions": [
+    "ramadan"
+  ],
+  "ages": {
+    "min": 3,
+    "max": 10
+  },
+  "duration": {
+    "ar": "٢٠–٣٠ دقيقة",
+    "en": "20–30 minutes"
+  },
+  "about": {
+    "ar": "ساحة الحيّ بعد المغرب: هلال، مسجد مضيء، فوانيس، ومائدة إفطار طويلة. الطعام على المائدة، والفوانيس على الحبل، والجيران يتزاورون، والمسحّراتي يدور بطبلته.",
+    "en": "The neighbourhood square after sunset: a crescent moon, a glowing mosque, lanterns and a long iftar table. Food goes on the table, lanterns on the line, neighbours visit and the musaharati drums his rounds."
+  },
+  "goals": [
+    {
+      "ar": "التعرّف على عادات رمضان: الإفطار، الفانوس، المسحّراتي.",
+      "en": "Ramadan customs: iftar, the fanous lantern, the musaharati."
+    },
+    {
+      "ar": "المشاركة وإطعام الآخرين.",
+      "en": "Sharing and feeding others."
+    },
+    {
+      "ar": "حسن الجوار.",
+      "en": "Being a good neighbour."
+    },
+    {
+      "ar": "الرفق بالحيوان.",
+      "en": "Kindness to animals."
+    }
+  ],
+  "before": [
+    {
+      "ar": "اسألوا: ماذا نأكل على الإفطار؟ من نشاركه مائدتنا؟",
+      "en": "Ask: what do we eat at iftar? Who do we share our table with?"
+    },
+    {
+      "ar": "تحدّثوا عن الفانوس والمسحّراتي وأصوات رمضان.",
+      "en": "Talk about the lantern, the musaharati and the sounds of Ramadan."
+    }
+  ],
+  "during": [
+    {
+      "ar": "اختاروا: طعام على المائدة، فانوس على الحبل، جار، مسحّراتي، نجمة، أو قطّة.",
+      "en": "Choose: food for the table, a lantern, a neighbour, the musaharati, a star or a cat."
+    },
+    {
+      "ar": "عدّوا الأطباق على المائدة: هل يكفي لكل الجيران؟",
+      "en": "Count the plates on the table: enough for all the neighbours?"
+    }
+  ],
+  "after": [
+    {
+      "ar": "اصنعوا فانوساً من الورق الملوّن.",
+      "en": "Make a paper lantern."
+    },
+    {
+      "ar": "حضّروا سلّة صغيرة من التمر لجار أو صديق.",
+      "en": "Prepare a little basket of dates for a neighbour or friend."
+    }
+  ],
+  "activities": [
+    {
+      "skill": "art",
+      "title": {
+        "ar": "فانوسي",
+        "en": "My lantern"
+      },
+      "steps": {
+        "ar": "قصّوا وطوّوا ورقة ملوّنة لصنع فانوس وعلّقوه في الصف.",
+        "en": "Cut and fold coloured paper into a lantern and hang it in class."
+      }
+    },
+    {
+      "skill": "numbers",
+      "title": {
+        "ar": "تمرات المائدة",
+        "en": "Dates on the table"
+      },
+      "steps": {
+        "ar": "وزّعوا ٣ تمرات لكل طبق — كم نحتاج لـ٥ أطباق؟",
+        "en": "Three dates per plate — how many for five plates?"
+      }
+    },
+    {
+      "skill": "social",
+      "title": {
+        "ar": "مائدة الجيران",
+        "en": "Neighbours' table"
+      },
+      "steps": {
+        "ar": "يختار كل طفل ما يحضره لمائدة مشتركة ولمن يدعو.",
+        "en": "Each child chooses what to bring to a shared table and whom to invite."
+      }
+    },
+    {
+      "skill": "values",
+      "title": {
+        "ar": "نصيب القطّة",
+        "en": "The cat's share"
+      },
+      "steps": {
+        "ar": "لماذا أعطى الجيران القطة طعاماً؟ كيف نرفق بالحيوان؟",
+        "en": "Why did the neighbours feed the cat? How can we be kind to animals?"
+      }
+    }
+  ],
+  "questions": [
+    {
+      "ar": "ماذا نقول قبل الإفطار وبعده؟",
+      "en": "What do we say before and after iftar?"
+    },
+    {
+      "ar": "ماذا يفعل المسحّراتي؟",
+      "en": "What does the musaharati do?"
+    },
+    {
+      "ar": "من تحبّ أن تدعو إلى مائدتك؟",
+      "en": "Who would you like to invite to your table?"
+    }
+  ],
+  "freeDraw": {
+    "ar": "ارسم طعام الإفطار أو فانوساً أو نجمة رمضان.",
+    "en": "Draw iftar food, a lantern or a Ramadan star."
+  },
+  "motif": "moon",
+  "suggestedCharacters": [
+    {
+      "art": "lantern",
+      "type": "lantern",
+      "name": {
+        "ar": "الفانوس",
+        "en": "Lantern"
+      }
+    },
+    {
+      "art": "cake",
+      "type": "food",
+      "name": {
+        "ar": "حلوى الإفطار",
+        "en": "Iftar treat"
+      }
+    },
+    {
+      "art": "star",
+      "type": "star",
+      "name": {
+        "ar": "نجمة رمضان",
+        "en": "Ramadan star"
+      }
+    },
+    {
+      "art": "bunny",
+      "type": "cat",
+      "name": {
+        "ar": "القطّة الصغيرة",
+        "en": "Little cat"
+      }
+    }
+  ],
+  "tips": [
+    {
+      "ar": "استخدموا أقلام تلوين عريضة وغامقة لتحديد الرسمة — هكذا يقصّها التطبيق بدقة أكبر.",
+      "en": "Use thick, dark markers for the outline — the app cuts the drawing out more cleanly."
+    },
+    {
+      "ar": "رسمة واحدة في كل ورقة، ولوّنوها بالكامل بدون فراغات بيضاء كبيرة.",
+      "en": "One drawing per sheet, coloured in fully without big white gaps."
+    },
+    {
+      "ar": "قبل الإرسال، اختاروا على الهاتف «شو هي رسمتك؟» — هذا يحدّد مكانها وحركتها في العالم.",
+      "en": "Before sending, choose “What is your drawing?” on the phone — it decides where it goes and how it moves."
+    }
+  ]
+}

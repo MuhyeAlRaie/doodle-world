@@ -1,0 +1,179 @@
+{
+  "_notes": "World guide: categories, ages, teacher guide and printable coloring pages. Edit freely — docs/WORLD_GUIDES_AND_PRINTABLES.md. 'art' ids come from app/src/guides/art.js; 'type' = the character type id in world.json.",
+  "categories": [
+    "sports-play"
+  ],
+  "ages": {
+    "min": 3,
+    "max": 10
+  },
+  "duration": {
+    "ar": "٢٠–٣٠ دقيقة",
+    "en": "20–30 minutes"
+  },
+  "about": {
+    "ar": "ملعب كرة قدم مشمس: الرسومات تلعب مباراة حقيقية لوحدها — تمرّر وتسدّد وتسجّل، ولوحة النتيجة تتغيّر، والمشجّعون يهتفون في المدرّجات.",
+    "en": "A sunny football ground: the drawings play a real match by themselves — passing, shooting and scoring, with a live scoreboard and fans cheering in the stands."
+  },
+  "goals": [
+    {
+      "ar": "روح الفريق واللعب النظيف.",
+      "en": "Team spirit and fair play."
+    },
+    {
+      "ar": "الفوز والخسارة بروح رياضية.",
+      "en": "Winning and losing with good sportsmanship."
+    },
+    {
+      "ar": "العدّ ومقارنة النتائج.",
+      "en": "Counting and comparing scores."
+    },
+    {
+      "ar": "أهمية الحركة والرياضة للجسم.",
+      "en": "Why exercise is good for our bodies."
+    }
+  ],
+  "before": [
+    {
+      "ar": "اسألوا: ما الرياضات التي تعرفونها؟ من يلعب في الفريق؟",
+      "en": "Ask: which sports do you know? Who plays in a team?"
+    },
+    {
+      "ar": "قسّموا الأطفال إلى فريقين: الأحمر والأزرق.",
+      "en": "Split the children into two teams: red and blue."
+    }
+  ],
+  "during": [
+    {
+      "ar": "يختار كل طفل فريقه على الهاتف (أحمر / أزرق / حارس / مشجّع) قبل الإرسال.",
+      "en": "Each child picks a team on the phone (red / blue / keeper / fan) before sending."
+    },
+    {
+      "ar": "تابعوا لوحة النتيجة وعدّوا الأهداف معاً.",
+      "en": "Watch the scoreboard and count the goals together."
+    }
+  ],
+  "after": [
+    {
+      "ar": "العبوا مباراة صغيرة في الساحة واحتفلوا بكل هدف.",
+      "en": "Play a mini match outside and celebrate every goal."
+    },
+    {
+      "ar": "تحدّثوا: كيف نهنّئ الفريق الآخر؟",
+      "en": "Talk: how do we congratulate the other team?"
+    }
+  ],
+  "activities": [
+    {
+      "skill": "numbers",
+      "title": {
+        "ar": "لوحة النتيجة",
+        "en": "Scoreboard"
+      },
+      "steps": {
+        "ar": "اكتبوا نتيجة كل دقيقتين: من يتقدّم؟ بكم هدفاً؟",
+        "en": "Write the score every two minutes: who is ahead? By how many?"
+      }
+    },
+    {
+      "skill": "motor",
+      "title": {
+        "ar": "تمارين اللاعبين",
+        "en": "Players' warm-up"
+      },
+      "steps": {
+        "ar": "قفز، ركض في المكان، تمطّط — قبل وبعد المباراة.",
+        "en": "Jumping, running on the spot, stretching — before and after the match."
+      }
+    },
+    {
+      "skill": "social",
+      "title": {
+        "ar": "مصافحة الأبطال",
+        "en": "Champions' handshake"
+      },
+      "steps": {
+        "ar": "في النهاية يصافح كل فريق الفريق الآخر ويقول: أحسنتم!",
+        "en": "At the end each team shakes hands with the other and says: well played!"
+      }
+    },
+    {
+      "skill": "art",
+      "title": {
+        "ar": "علم الفريق",
+        "en": "Team flag"
+      },
+      "steps": {
+        "ar": "يصمّم كل فريق علماً وشعاراً بألوانه.",
+        "en": "Each team designs a flag and a badge in its colours."
+      }
+    }
+  ],
+  "questions": [
+    {
+      "ar": "ماذا نقول للفريق الذي خسر؟",
+      "en": "What do we say to the team that lost?"
+    },
+    {
+      "ar": "لماذا يمرّر اللاعبون الكرة لبعضهم؟",
+      "en": "Why do players pass the ball to each other?"
+    },
+    {
+      "ar": "ما رياضتك المفضّلة؟",
+      "en": "What is your favourite sport?"
+    }
+  ],
+  "freeDraw": {
+    "ar": "ارسم لاعباً أو مشجّعاً في ملعب الأبطال.",
+    "en": "Draw a player or a fan at Champions Stadium."
+  },
+  "motif": "ball",
+  "suggestedCharacters": [
+    {
+      "art": "soccer-ball",
+      "type": "player-red",
+      "name": {
+        "ar": "الكرة المرحة",
+        "en": "Happy ball"
+      }
+    },
+    {
+      "art": "bunny",
+      "type": "player-blue",
+      "name": {
+        "ar": "الأرنب اللاعب",
+        "en": "Footballer bunny"
+      }
+    },
+    {
+      "art": "star",
+      "type": "keeper",
+      "name": {
+        "ar": "الحارس النجم",
+        "en": "Star keeper"
+      }
+    },
+    {
+      "art": "balloon",
+      "type": "fan",
+      "name": {
+        "ar": "المشجّع",
+        "en": "The fan"
+      }
+    }
+  ],
+  "tips": [
+    {
+      "ar": "استخدموا أقلام تلوين عريضة وغامقة لتحديد الرسمة — هكذا يقصّها التطبيق بدقة أكبر.",
+      "en": "Use thick, dark markers for the outline — the app cuts the drawing out more cleanly."
+    },
+    {
+      "ar": "رسمة واحدة في كل ورقة، ولوّنوها بالكامل بدون فراغات بيضاء كبيرة.",
+      "en": "One drawing per sheet, coloured in fully without big white gaps."
+    },
+    {
+      "ar": "قبل الإرسال، اختاروا على الهاتف «شو هي رسمتك؟» — هذا يحدّد مكانها وحركتها في العالم.",
+      "en": "Before sending, choose “What is your drawing?” on the phone — it decides where it goes and how it moves."
+    }
+  ]
+}

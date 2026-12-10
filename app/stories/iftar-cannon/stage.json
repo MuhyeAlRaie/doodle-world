@@ -1,0 +1,65 @@
+{
+  "camera": {
+    "position": [
+      0,
+      6.2,
+      18.5
+    ],
+    "target": [
+      0,
+      2.2,
+      0.5
+    ],
+    "fov": 46
+  },
+  "groundY": 0,
+  "actorScale": 0.9,
+  "marks": {
+    "offL": {
+      "x": -17,
+      "z": 8
+    },
+    "offR": {
+      "x": 17,
+      "z": 8
+    },
+    "front": {
+      "x": 0,
+      "z": 7.6
+    },
+    "front2": {
+      "x": 0,
+      "z": 6
+    },
+    "village": {
+      "x": -3,
+      "z": 6.4
+    },
+    "tableSpot": {
+      "x": 0,
+      "z": 5.6
+    }
+  },
+  "objects": {
+    "mosque": {
+      "label": "المسجد"
+    },
+    "table": {
+      "label": "المائدة"
+    },
+    "lantern-line": {
+      "label": "حبل الفوانيس"
+    },
+    "cannon": {
+      "label": "المدفع"
+    },
+    "moon": {
+      "label": "القمر"
+    },
+    "big-lantern": {
+      "label": "الفانوس الكبير"
+    }
+  },
+  "type": "html",
+  "file": "../../worlds/ramadan-nights/scene.html"
+}

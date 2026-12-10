@@ -1,0 +1,78 @@
+{
+  "_notes": "Story guide shown on each world page (summary, ages, values, roles to draw as coloring sheets). Does not change how the story plays — story.json does that.",
+  "ages": {
+    "min": 4,
+    "max": 10
+  },
+  "summary": {
+    "ar": "يجد القبطان خريطة كنز، فيخطفها الببغاء الثرثار ويطير! لكنّ قارئ الخريطة يتذكّرها، فيحفر البحّارة عند العلامات ويجدون صدفةً ونجمة بحر ثم صندوق الكنز، ويتقاسمونه.",
+    "en": "The captain finds a treasure map — and the chatty parrot snatches it and flies away! But the map reader remembers it, so the sailors dig at the marks, find a shell, a starfish and finally the treasure chest, and share it."
+  },
+  "values": [
+    {
+      "ar": "المشاركة",
+      "en": "Sharing"
+    },
+    {
+      "ar": "العمل الجماعي",
+      "en": "Teamwork"
+    },
+    {
+      "ar": "الذاكرة والانتباه",
+      "en": "Memory and attention"
+    },
+    {
+      "ar": "المرح",
+      "en": "Fun"
+    }
+  ],
+  "questions": [
+    {
+      "ar": "ماذا وجد البحّارة عند كل علامة؟",
+      "en": "What did the sailors find at each mark?"
+    },
+    {
+      "ar": "لماذا تقاسموا الكنز؟",
+      "en": "Why did they share the treasure?"
+    },
+    {
+      "ar": "ماذا تضع في صندوق كنزك؟",
+      "en": "What would you put in your treasure chest?"
+    }
+  ],
+  "drawRoles": [
+    {
+      "id": "captain",
+      "title": {
+        "ar": "القبطان",
+        "en": "The captain"
+      },
+      "prompt": {
+        "ar": "ارسم القبطان بقبّعته الكبيرة.",
+        "en": "Draw the captain in a big hat."
+      }
+    },
+    {
+      "id": "navigator",
+      "title": {
+        "ar": "قارئ الخريطة",
+        "en": "The map reader"
+      },
+      "prompt": {
+        "ar": "ارسم من يقرأ الخريطة.",
+        "en": "Draw the one who reads the map."
+      }
+    },
+    {
+      "id": "parrot",
+      "title": {
+        "ar": "الببغاء",
+        "en": "The parrot"
+      },
+      "prompt": {
+        "ar": "ارسم الببغاء الذي خطف الخريطة.",
+        "en": "Draw the parrot who grabbed the map."
+      }
+    }
+  ]
+}

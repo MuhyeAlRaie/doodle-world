@@ -1,0 +1,78 @@
+{
+  "_notes": "Story guide shown on each world page (summary, ages, values, roles to draw as coloring sheets). Does not change how the story plays — story.json does that.",
+  "ages": {
+    "min": 3,
+    "max": 10
+  },
+  "summary": {
+    "ar": "صباح العيد يوزّع الجدّ العيديّة، ويقدّم صانع الكعك المعمول، ويهرب بالون من العربة فيمسكه الأصدقاء معاً. بعد الأراجيح والدبكة يقرّر البطل أن يشتري بعيديّته هدايا لأطفالٍ محتاجين.",
+    "en": "On Eid morning grandpa gives out Eid money, the baker offers ma'amoul and a balloon escapes until the friends catch it together. After the swings and dabke the hero decides to spend the Eid money on presents for children in need."
+  },
+  "values": [
+    {
+      "ar": "العطاء",
+      "en": "Giving"
+    },
+    {
+      "ar": "صلة الرحم",
+      "en": "Visiting family"
+    },
+    {
+      "ar": "الفرح المشترك",
+      "en": "Shared joy"
+    },
+    {
+      "ar": "التعاون",
+      "en": "Teamwork"
+    }
+  ],
+  "questions": [
+    {
+      "ar": "ماذا فعل البطل بالعيديّة؟",
+      "en": "What did the hero do with the Eid money?"
+    },
+    {
+      "ar": "كيف أمسك الأصدقاء البالون؟",
+      "en": "How did the friends catch the balloon?"
+    },
+    {
+      "ar": "من ستزور في العيد؟",
+      "en": "Who will you visit on Eid?"
+    }
+  ],
+  "drawRoles": [
+    {
+      "id": "early",
+      "title": {
+        "ar": "المستيقظ باكراً",
+        "en": "The early riser"
+      },
+      "prompt": {
+        "ar": "ارسم نفسك بثياب العيد الجديدة.",
+        "en": "Draw yourself in new Eid clothes."
+      }
+    },
+    {
+      "id": "grandpa",
+      "title": {
+        "ar": "الجدّ الطيّب",
+        "en": "Kind grandpa"
+      },
+      "prompt": {
+        "ar": "ارسم الجدّ وهو يوزّع العيديّة.",
+        "en": "Draw grandpa giving out Eid money."
+      }
+    },
+    {
+      "id": "balloon",
+      "title": {
+        "ar": "البالون الهارب",
+        "en": "The runaway balloon"
+      },
+      "prompt": {
+        "ar": "ارسم بالوناً بوجهٍ مضحك.",
+        "en": "Draw a balloon with a funny face."
+      }
+    }
+  ]
+}

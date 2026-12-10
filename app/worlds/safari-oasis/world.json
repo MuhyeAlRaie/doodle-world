@@ -1,0 +1,365 @@
+{
+  "id": "safari-oasis",
+  "version": "1.0.0",
+  "name": {
+    "ar": "واحة السفاري",
+    "en": "Safari Oasis"
+  },
+  "description": {
+    "ar": "سهول ذهبية وقت العصر، فيها بركة ماء في الوسط وأشجار سنط وشجرة باوباب ضخمة وجبل مثلج بعيد. الحيوانات التي يرسمها الأطفال تمشي في قطعان، وتذهب إلى البركة لتشرب، وتركض بسرعة كالفهد، أو تقفز وتطير.",
+    "en": "Golden plains in the late afternoon with a waterhole in the middle, flat-topped acacias, a giant baobab and a snowy mountain far away. The children's animals walk in herds, go to the waterhole to drink, sprint like cheetahs, hop or fly."
+  },
+  "preview": "preview.webp",
+  "environment": {
+    "type": "procedural",
+    "builder": "html-scene",
+    "file": "scene.html",
+    "useSceneCamera": true
+  },
+  "lighting": {
+    "background": "#ffc98a",
+    "fog": null,
+    "ambient": false,
+    "directional": false
+  },
+  "camera": {
+    "position": [
+      0,
+      7.0,
+      20.5
+    ],
+    "target": [
+      0,
+      2.0,
+      0
+    ],
+    "fov": 46
+  },
+  "spawnPoints": [
+    [
+      -8,
+      0,
+      7
+    ],
+    [
+      -4,
+      0,
+      8.5
+    ],
+    [
+      2,
+      0,
+      8
+    ],
+    [
+      6,
+      0,
+      6.8
+    ],
+    [
+      9,
+      0,
+      8.6
+    ],
+    [
+      -10,
+      0,
+      5
+    ]
+  ],
+  "boundaries": {
+    "min": [
+      -13,
+      0,
+      -7
+    ],
+    "max": [
+      13,
+      8.5,
+      10.5
+    ]
+  },
+  "characterScale": [
+    2.1,
+    2.1
+  ],
+  "movement": {
+    "profile": "wander",
+    "speed": 0.6,
+    "waypointPause": [
+      1,
+      3
+    ]
+  },
+  "animation": {
+    "profile": "gentle-idle",
+    "tilt": {
+      "amplitude": 3,
+      "frequency": 0.9
+    }
+  },
+  "pois": {
+    "water": [
+      {
+        "x": 3.37,
+        "z": 2.26,
+        "do": "dip",
+        "wait": [
+          2.5,
+          4.5
+        ]
+      },
+      {
+        "x": 0.35,
+        "z": 4.1,
+        "do": "dip",
+        "wait": [
+          2.5,
+          4.5
+        ]
+      },
+      {
+        "x": -3.62,
+        "z": 4.04,
+        "do": "dip",
+        "wait": [
+          2.5,
+          4.5
+        ]
+      },
+      {
+        "x": -6.45,
+        "z": 2.09,
+        "do": "dip",
+        "wait": [
+          2.5,
+          4.5
+        ]
+      },
+      {
+        "x": -6.07,
+        "z": 0.12,
+        "do": "dip",
+        "wait": [
+          2.5,
+          4.5
+        ]
+      },
+      {
+        "x": -2.58,
+        "z": -1.43,
+        "do": "dip",
+        "wait": [
+          2.5,
+          4.5
+        ]
+      },
+      {
+        "x": 1.74,
+        "z": -0.84,
+        "do": "dip",
+        "wait": [
+          2.5,
+          4.5
+        ]
+      },
+      {
+        "x": 11.2,
+        "z": 1.6,
+        "do": "look",
+        "wait": [
+          1.5,
+          3
+        ]
+      },
+      {
+        "x": -9.0,
+        "z": 2.4,
+        "do": "look",
+        "wait": [
+          1.5,
+          3
+        ]
+      },
+      {
+        "x": 4.5,
+        "z": 7.0,
+        "do": "hop",
+        "wait": [
+          1,
+          2
+        ]
+      }
+    ]
+  },
+  "defaultCharacterType": "herd",
+  "characterTypes": [
+    {
+      "id": "herd",
+      "icon": "🦓",
+      "name": {
+        "ar": "يمشي مع القطيع",
+        "en": "Walks with the herd"
+      },
+      "hint": {
+        "ar": "حمار وحشي، غزال، فيل صغير — يمشون خلف أوّل واحد",
+        "en": "Zebra, gazelle, baby elephant — walk behind the first one"
+      },
+      "movement": {
+        "profile": "herd",
+        "speed": 0.75,
+        "waypointPause": [
+          1.5,
+          3.5
+        ]
+      },
+      "zRange": [
+        4.5,
+        10
+      ]
+    },
+    {
+      "id": "drinker",
+      "icon": "🦒",
+      "name": {
+        "ar": "يذهب ليشرب من البركة",
+        "en": "Goes to drink"
+      },
+      "hint": {
+        "ar": "زرافة، فيل، أسد، جمل",
+        "en": "Giraffe, elephant, lion, camel"
+      },
+      "movement": {
+        "profile": "visit",
+        "speed": 0.8
+      },
+      "pois": "water",
+      "scale": 1.1
+    },
+    {
+      "id": "runner",
+      "icon": "🐆",
+      "name": {
+        "ar": "يركض بسرعة",
+        "en": "Runs fast"
+      },
+      "hint": {
+        "ar": "فهد، نعامة، حصان، سيارة سفاري",
+        "en": "Cheetah, ostrich, horse, safari jeep"
+      },
+      "movement": {
+        "profile": "run",
+        "speed": 3.2,
+        "waypointPause": [
+          0.4,
+          1.2
+        ]
+      },
+      "zRange": [
+        4.5,
+        10
+      ]
+    },
+    {
+      "id": "hopper",
+      "icon": "🐒",
+      "name": {
+        "ar": "يقفز",
+        "en": "Hops"
+      },
+      "hint": {
+        "ar": "قرد، كنغر، ضفدع، أرنب",
+        "en": "Monkey, kangaroo, frog, hare"
+      },
+      "movement": {
+        "profile": "hop",
+        "speed": 0.9,
+        "waypointPause": [
+          0.5,
+          1.5
+        ]
+      },
+      "zRange": [
+        4.5,
+        10
+      ],
+      "scale": 0.8
+    },
+    {
+      "id": "flyer",
+      "icon": "🦜",
+      "name": {
+        "ar": "يطير",
+        "en": "Flies"
+      },
+      "hint": {
+        "ar": "ببغاء، نسر، فراشة",
+        "en": "Parrot, eagle, butterfly"
+      },
+      "movement": {
+        "profile": "fly",
+        "speed": 1.2,
+        "verticalBob": {
+          "amplitude": 0.2,
+          "frequency": 3
+        }
+      },
+      "yRange": [
+        5,
+        8
+      ],
+      "zRange": [
+        -6,
+        3
+      ],
+      "scale": 0.75
+    },
+    {
+      "id": "plant",
+      "icon": "🌴",
+      "name": {
+        "ar": "نبتة أو صخرة",
+        "en": "Plant or rock"
+      },
+      "hint": {
+        "ar": "شجرة، زهرة صحراء، صبّار، صخرة",
+        "en": "Tree, desert flower, cactus, rock"
+      },
+      "movement": {
+        "profile": "sway",
+        "tilt": {
+          "amplitude": 3,
+          "frequency": 0.8
+        }
+      },
+      "zRange": [
+        -6,
+        -2.5
+      ],
+      "scale": 1.1
+    }
+  ],
+  "audio": {
+    "ambient": {
+      "type": "synth",
+      "chord": [
+        220.0,
+        277.18,
+        329.63,
+        415.3
+      ],
+      "character": "deep"
+    },
+    "volume": 0.25,
+    "sfx": true
+  },
+  "interactions": {
+    "clickCharacter": "bounce"
+  },
+  "story": "waterhole-council",
+  "assets": [],
+  "compatibility": {
+    "minAppVersion": "2.2.0"
+  },
+  "_notes": "Drinkers walk to points around the waterhole (pois.water) and dip their heads; herd animals follow the oldest drawing of the same type."
+}

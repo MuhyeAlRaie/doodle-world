@@ -1,0 +1,78 @@
+{
+  "_notes": "Story guide shown on each world page (summary, ages, values, roles to draw as coloring sheets). Does not change how the story plays — story.json does that.",
+  "ages": {
+    "min": 3,
+    "max": 7
+  },
+  "summary": {
+    "ar": "تفتح العنزة المشاكسة بوابات الحظائر فتهرب الحيوانات، ثم تقترب غيوم المطر. يجمع المزارع وكلبه الحيوانات ويعدّ الأطفال معه في كل حظيرة: واحد، اثنان، ثلاثة، أربعة… عشرة! فلا يبقى أحدٌ تحت المطر.",
+    "en": "The naughty goat opens the pen gates and the animals run off — then rain clouds roll in. The farmer and his dog bring everyone back while the children count with him in each pen: one, two, three, four… ten! Nobody is left in the rain."
+  },
+  "values": [
+    {
+      "ar": "العدّ",
+      "en": "Counting"
+    },
+    {
+      "ar": "المسؤولية",
+      "en": "Responsibility"
+    },
+    {
+      "ar": "الرفق بالحيوان",
+      "en": "Kindness to animals"
+    },
+    {
+      "ar": "التعاون",
+      "en": "Teamwork"
+    }
+  ],
+  "questions": [
+    {
+      "ar": "كم حيواناً في الحظيرة رقم ٢؟",
+      "en": "How many animals in pen 2?"
+    },
+    {
+      "ar": "لماذا عدّ المزارع الحيوانات؟",
+      "en": "Why did the farmer count the animals?"
+    },
+    {
+      "ar": "ماذا تحتاج الحيوانات في يوم المطر؟",
+      "en": "What do animals need on a rainy day?"
+    }
+  ],
+  "drawRoles": [
+    {
+      "id": "farmer",
+      "title": {
+        "ar": "المزارع",
+        "en": "The farmer"
+      },
+      "prompt": {
+        "ar": "ارسم المزارع بقبّعته.",
+        "en": "Draw the farmer in a hat."
+      }
+    },
+    {
+      "id": "dog",
+      "title": {
+        "ar": "كلب المزرعة",
+        "en": "The farm dog"
+      },
+      "prompt": {
+        "ar": "ارسم الكلب الذي يجمع الحيوانات.",
+        "en": "Draw the dog herding the animals."
+      }
+    },
+    {
+      "id": "goat",
+      "title": {
+        "ar": "العنزة المشاكسة",
+        "en": "The naughty goat"
+      },
+      "prompt": {
+        "ar": "ارسم العنزة التي فتحت البوابات.",
+        "en": "Draw the goat who opened the gates."
+      }
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "camera": {
+    "position": [
+      0,
+      6.6,
+      19
+    ],
+    "target": [
+      0,
+      2.4,
+      0.5
+    ],
+    "fov": 46
+  },
+  "groundY": 0,
+  "actorScale": 0.9,
+  "marks": {
+    "offL": {
+      "x": -17,
+      "z": 8
+    },
+    "offR": {
+      "x": 17,
+      "z": 8
+    },
+    "front": {
+      "x": 0,
+      "z": 6.4
+    },
+    "front2": {
+      "x": 0,
+      "z": 4.4
+    },
+    "village": {
+      "x": -2.6,
+      "z": 2.6
+    },
+    "stallSpot": {
+      "x": -2.4,
+      "z": -2.2
+    },
+    "swingSpot": {
+      "x": -4.6,
+      "z": 3.6
+    }
+  },
+  "objects": {
+    "mosque": {
+      "label": "المسجد"
+    },
+    "stall": {
+      "label": "البسطة"
+    },
+    "swings": {
+      "label": "الأراجيح"
+    },
+    "carousel": {
+      "label": "الدوّامة"
+    },
+    "eid-banner": {
+      "label": "لافتة العيد"
+    },
+    "balloon-cart": {
+      "label": "عربة البالونات"
+    }
+  },
+  "type": "html",
+  "file": "../../worlds/eid-square/scene.html"
+}

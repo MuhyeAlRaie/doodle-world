@@ -1,0 +1,78 @@
+{
+  "camera": {
+    "position": [
+      0,
+      7.0,
+      18.5
+    ],
+    "target": [
+      0,
+      1.6,
+      1
+    ],
+    "fov": 46
+  },
+  "groundY": 0,
+  "actorScale": 0.9,
+  "marks": {
+    "offL": {
+      "x": -17,
+      "z": 8
+    },
+    "offR": {
+      "x": 17,
+      "z": 8
+    },
+    "front": {
+      "x": 0,
+      "z": 8.8
+    },
+    "front2": {
+      "x": 0,
+      "z": 6.6
+    },
+    "village": {
+      "x": -3,
+      "z": 8.6
+    },
+    "barnSpot": {
+      "x": -7.2,
+      "z": -3.6
+    },
+    "pens": {
+      "x": 0,
+      "z": 6.2
+    }
+  },
+  "objects": {
+    "windmill": {
+      "label": "الطاحونة"
+    },
+    "barn": {
+      "label": "الحظيرة الكبيرة"
+    },
+    "barn-door": {
+      "label": "باب الحظيرة"
+    },
+    "pen-1": {
+      "label": "الحظيرة ١"
+    },
+    "pen-2": {
+      "label": "الحظيرة ٢"
+    },
+    "pen-3": {
+      "label": "الحظيرة ٣"
+    },
+    "pen-4": {
+      "label": "الحظيرة ٤"
+    },
+    "well": {
+      "label": "البئر"
+    },
+    "scarecrow": {
+      "label": "الفزّاعة"
+    }
+  },
+  "type": "html",
+  "file": "../../worlds/counting-farm/scene.html"
+}

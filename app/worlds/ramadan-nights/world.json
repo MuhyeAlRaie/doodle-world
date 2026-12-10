@@ -1,0 +1,503 @@
+{
+  "id": "ramadan-nights",
+  "version": "1.0.0",
+  "name": {
+    "ar": "ليالي رمضان",
+    "en": "Ramadan Nights"
+  },
+  "description": {
+    "ar": "ساحة الحيّ بعد المغرب: هلال في السماء، مسجد بنوافذ مضيئة، بيوت دافئة، حبال فوانيس ملوّنة، ومائدة إفطار طويلة يتشاركها الجيران. رسومات الطعام توضع على المائدة، والفوانيس تُعلَّق على الحبل، والجيران يتزاورون، والمسحّراتي يدور بطبلته.",
+    "en": "The neighbourhood square just after sunset: a crescent moon, a mosque with glowing windows, warm houses, strings of coloured lanterns and a long iftar table shared by the neighbours. Food drawings go on the table, lanterns hang on the line, neighbours visit each other and the musaharati walks round with his drum."
+  },
+  "preview": "preview.webp",
+  "environment": {
+    "type": "procedural",
+    "builder": "html-scene",
+    "file": "scene.html",
+    "useSceneCamera": true
+  },
+  "lighting": {
+    "background": "#0f1a3d",
+    "fog": null,
+    "ambient": false,
+    "directional": false
+  },
+  "camera": {
+    "position": [
+      0,
+      6.9,
+      20.5
+    ],
+    "target": [
+      0,
+      2.5,
+      0
+    ],
+    "fov": 46
+  },
+  "spawnPoints": [
+    [
+      -4,
+      0,
+      7.6
+    ],
+    [
+      0,
+      0,
+      8.4
+    ],
+    [
+      4,
+      0,
+      7.6
+    ],
+    [
+      -7.5,
+      0,
+      5
+    ],
+    [
+      7,
+      0,
+      4
+    ],
+    [
+      2,
+      0,
+      1
+    ]
+  ],
+  "boundaries": {
+    "min": [
+      -9,
+      0,
+      -4.5
+    ],
+    "max": [
+      9,
+      8.5,
+      9.5
+    ]
+  },
+  "characterScale": [
+    2.0,
+    2.0
+  ],
+  "movement": {
+    "profile": "wander",
+    "speed": 0.6,
+    "waypointPause": [
+      1,
+      3
+    ]
+  },
+  "animation": {
+    "profile": "gentle-idle",
+    "tilt": {
+      "amplitude": 3,
+      "frequency": 0.9
+    }
+  },
+  "paths": {
+    "rounds": [
+      [
+        -7.5,
+        8.2
+      ],
+      [
+        0,
+        8.8
+      ],
+      [
+        7.5,
+        8.2
+      ],
+      [
+        8.6,
+        2
+      ],
+      [
+        7,
+        -3.6
+      ],
+      [
+        0,
+        -4.6
+      ],
+      [
+        -7,
+        -3.6
+      ],
+      [
+        -8.6,
+        2
+      ]
+    ]
+  },
+  "pois": {
+    "neighbours": [
+      {
+        "x": -8.6,
+        "z": -3.6,
+        "do": "knock",
+        "wait": [
+          1.5,
+          3
+        ]
+      },
+      {
+        "x": 8.6,
+        "z": -3.4,
+        "do": "knock",
+        "wait": [
+          1.5,
+          3
+        ]
+      },
+      {
+        "x": -9.0,
+        "z": 1.7,
+        "do": "knock",
+        "wait": [
+          1.5,
+          3
+        ]
+      },
+      {
+        "x": 9.2,
+        "z": 1.9,
+        "do": "knock",
+        "wait": [
+          1.5,
+          3
+        ]
+      },
+      {
+        "x": -2,
+        "z": 5.6,
+        "do": "wave",
+        "wait": [
+          2,
+          3
+        ]
+      },
+      {
+        "x": 2.4,
+        "z": 5.6,
+        "do": "dip",
+        "wait": [
+          2,
+          3
+        ]
+      },
+      {
+        "x": -5.2,
+        "z": 7.4,
+        "do": "look",
+        "wait": [
+          1.5,
+          2.5
+        ]
+      }
+    ]
+  },
+  "defaultCharacterType": "neighbour",
+  "characterTypes": [
+    {
+      "id": "food",
+      "icon": "🍲",
+      "name": {
+        "ar": "طعام على المائدة",
+        "en": "Food on the table"
+      },
+      "hint": {
+        "ar": "شوربة، تمر، قطايف، عصير، فتّوش",
+        "en": "Soup, dates, qatayef, juice, salad"
+      },
+      "movement": {
+        "profile": "seat",
+        "idle": "wiggle"
+      },
+      "slots": [
+        {
+          "anchor": "plate-5",
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "anchor": "plate-6",
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "anchor": "plate-4",
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "anchor": "plate-7",
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "anchor": "plate-3",
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "anchor": "plate-8",
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "anchor": "plate-2",
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "anchor": "plate-9",
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "anchor": "plate-1",
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "anchor": "plate-10",
+          "offset": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "slotScale": 0.36
+    },
+    {
+      "id": "lantern",
+      "icon": "🏮",
+      "name": {
+        "ar": "فانوس على الحبل",
+        "en": "Lantern on the line"
+      },
+      "hint": {
+        "ar": "فانوس، هلال، نجمة",
+        "en": "Lantern, crescent, star"
+      },
+      "movement": {
+        "profile": "seat",
+        "idle": "wiggle"
+      },
+      "slots": [
+        {
+          "anchor": "hook-4",
+          "offset": [
+            0,
+            -0.05,
+            0
+          ]
+        },
+        {
+          "anchor": "hook-5",
+          "offset": [
+            0,
+            -0.05,
+            0
+          ]
+        },
+        {
+          "anchor": "hook-3",
+          "offset": [
+            0,
+            -0.05,
+            0
+          ]
+        },
+        {
+          "anchor": "hook-6",
+          "offset": [
+            0,
+            -0.05,
+            0
+          ]
+        },
+        {
+          "anchor": "hook-2",
+          "offset": [
+            0,
+            -0.05,
+            0
+          ]
+        },
+        {
+          "anchor": "hook-7",
+          "offset": [
+            0,
+            -0.05,
+            0
+          ]
+        },
+        {
+          "anchor": "hook-1",
+          "offset": [
+            0,
+            -0.05,
+            0
+          ]
+        },
+        {
+          "anchor": "hook-8",
+          "offset": [
+            0,
+            -0.05,
+            0
+          ]
+        }
+      ],
+      "slotScale": 0.42,
+      "anchor": "top"
+    },
+    {
+      "id": "neighbour",
+      "icon": "🚶",
+      "name": {
+        "ar": "جار يزور جيرانه",
+        "en": "Neighbour visiting"
+      },
+      "hint": {
+        "ar": "ولد، بنت، جدّو، تيتا",
+        "en": "Child, grandpa, grandma"
+      },
+      "movement": {
+        "profile": "visit",
+        "speed": 0.85
+      },
+      "pois": "neighbours",
+      "scale": 0.9
+    },
+    {
+      "id": "musaharati",
+      "icon": "🥁",
+      "name": {
+        "ar": "المسحّراتي",
+        "en": "The musaharati"
+      },
+      "hint": {
+        "ar": "مسحّراتي بطبلة، فرقة، قطّة تمشي",
+        "en": "Drummer, a little band, a walking cat"
+      },
+      "movement": {
+        "profile": "path",
+        "speed": 0.9,
+        "pauseChance": 0.25
+      },
+      "path": "rounds",
+      "scale": 0.9
+    },
+    {
+      "id": "star",
+      "icon": "⭐",
+      "name": {
+        "ar": "نجمة في السماء",
+        "en": "Star in the sky"
+      },
+      "hint": {
+        "ar": "نجمة، هلال، غيمة، طائر ليلي",
+        "en": "Star, crescent, cloud, night bird"
+      },
+      "movement": {
+        "profile": "float",
+        "orbit": {
+          "radius": 2.2,
+          "speed": 0.2
+        }
+      },
+      "yRange": [
+        6.4,
+        8.4
+      ],
+      "zRange": [
+        -5,
+        1
+      ],
+      "scale": 0.7
+    },
+    {
+      "id": "cat",
+      "icon": "🐈",
+      "name": {
+        "ar": "يقفز ويلعب",
+        "en": "Hops and plays"
+      },
+      "hint": {
+        "ar": "قطّة، أرنب، كرة",
+        "en": "Cat, bunny, ball"
+      },
+      "movement": {
+        "profile": "hop",
+        "speed": 0.8,
+        "waypointPause": [
+          0.8,
+          2
+        ]
+      },
+      "zRange": [
+        5.5,
+        9.5
+      ],
+      "scale": 0.65
+    }
+  ],
+  "audio": {
+    "ambient": {
+      "type": "synth",
+      "chord": [
+        220.0,
+        261.63,
+        329.63,
+        392.0
+      ],
+      "character": "deep"
+    },
+    "volume": 0.25,
+    "sfx": true
+  },
+  "interactions": {
+    "clickCharacter": "bounce"
+  },
+  "story": "iftar-cannon",
+  "assets": [],
+  "compatibility": {
+    "minAppVersion": "2.2.0"
+  },
+  "_notes": "Food fills the plates from the middle of the table outwards; lanterns hang from the hooks on the lantern line (anchor 'top' = the drawing hangs below the hook)."
+}
