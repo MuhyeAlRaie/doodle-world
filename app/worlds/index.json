@@ -1,22 +1,23 @@
 {
   "worlds": [
-    "magical-garden",
-    "underwater-adventure",
-    "outer-space",
-    "enchanted-forest",
-    "candy-land",
-    "uno-cafe",
+    
     "forest-sunny",
     "cosmic-ice",
     "snowberry-creek",
     "birthday-party",
-    "supermarket",
-    "football-stadium",
     "alphabet-express",
     "counting-farm",
-    "safari-oasis",
-    "pirate-island",
     "eid-square",
-    "ramadan-nights"
+    "football-stadium",
+    "pirate-island",
+    "ramadan-nights",
+    "safari-oasis",
+    "supermarket",
+    "underwater-adventure",
+    "outer-space",
+    "enchanted-forest",
+    "candy-land",
+    "magical-garden"
+
   ]
 }

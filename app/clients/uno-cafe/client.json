@@ -8,7 +8,27 @@
     "username": "unocafe",
     "passwordSha256": "532bcbe7b25c0251cd28974715e6437c5aa907f2e79a105d696b238cd822c2e9"
   },
-  "worlds": ["magical-garden", "underwater-adventure", "outer-space"],
+  "worlds": [
+    
+    "forest-sunny",
+    "cosmic-ice",
+    "snowberry-creek",
+    "birthday-party",
+    "alphabet-express",
+    "counting-farm",
+    "eid-square",
+    "football-stadium",
+    "pirate-island",
+    "ramadan-nights",
+    "safari-oasis",
+    "supermarket",
+    "underwater-adventure",
+    "outer-space",
+    "enchanted-forest",
+    "candy-land",
+    "magical-garden"
+
+  ],
   "defaultWorld": "uno-cafe",
   "contactUrl": "https://doodleworld.vortigate.com/#contact",
   "branding": {
