@@ -19,6 +19,8 @@ export const OPTIMIZE_DEFAULTS = {
   qualityStart: 0.92,
   qualityMin: 0.35,
   qualityStep: 0.09,
+  pngMaxBytes: 900 * 1024, // PNG fallback (e.g. iPhone Safari): shrink until it fits the upload limit
+  pngMinDimension: 320,
 };
 
 /** Pure: find the opaque bounding box of an RGBA buffer. Returns null if fully transparent. */
@@ -68,13 +70,20 @@ export function chooseCandidate(candidates, opts = {}) {
  */
 export async function optimizeToWebp(pixels, opts = {}) {
   const o = { ...OPTIMIZE_DEFAULTS, ...opts };
-  const trimmed = cropToBBox(pixels, o);
+  const trimmed = fitWithin(cropToBBox(pixels, o), o.maxDimension);
 
   const supportsWebp = canvasSupportsWebp();
   if (!supportsWebp) {
-    logDiagnostic('warn', 'optimizer', 'WebP unsupported — PNG fallback');
-    const png = await encodePixels(trimmed, 'image/png', null);
-    return { ...png, ext: 'png', quality: null, fallback: true };
+    // PNG is lossless and can be several MB for a photographed drawing, so step the
+    // size down until it fits — otherwise the phone upload is rejected as too large.
+    let img = trimmed;
+    let png = await encodePixels(img, 'image/png', null);
+    while (png.size > o.pngMaxBytes && Math.max(img.width, img.height) > o.pngMinDimension) {
+      img = downscalePixels(img, Math.max(o.pngMinDimension, Math.round(Math.max(img.width, img.height) * 0.75)));
+      png = await encodePixels(img, 'image/png', null);
+    }
+    logDiagnostic('warn', 'optimizer', 'WebP unsupported — PNG fallback', { width: img.width, height: img.height, bytes: png.size });
+    return { ...png, ext: 'png', width: img.width, height: img.height, quality: null, fallback: true };
   }
 
   const candidates = [];

@@ -478,10 +478,19 @@
     }
   ],
   "audio": {
-  "ambient": { "type": "file", "file": "ramadan.mp3" },
-  "volume": 0.35,
-  "sfx": true
-},
+    "ambient": {
+      "type": "synth",
+      "chord": [
+        220.0,
+        261.63,
+        329.63,
+        392.0
+      ],
+      "character": "deep"
+    },
+    "volume": 0.25,
+    "sfx": true
+  },
   "interactions": {
     "clickCharacter": "bounce"
   },

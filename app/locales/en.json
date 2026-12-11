@@ -103,6 +103,8 @@
     "noPaper": "We used the whole photo. For a cleaner cut-out, show the whole sheet on a darker table.",
     "empty": "We couldn't find a drawing in this photo. Try again with darker lines.",
     "tooMany": "The screen is busy — wait a moment and try again.",
+    "tooLarge": "The picture is too large — move closer to the drawing or crop it, then try again.",
+    "sendRejected": "The screen didn't accept this drawing. Scan the QR code on the screen again and retry.",
     "unsupported": "This phone's browser is too old. Please update it or use another phone."
   },
   "settings": {

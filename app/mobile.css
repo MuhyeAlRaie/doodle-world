@@ -40,11 +40,12 @@ body.mobile-page {
 .m-retake .m-big { min-height: 46px; font-size: 15px; }
 
 .m-preview {
-  border-radius: 18px; overflow: hidden; min-height: 200px; max-height: 46vh;
-  display: grid; place-items: center; padding: 12px;
+  /* Fixed-size box: every drawing (tiny, tall or wide) is shown at the same size. */
+  border-radius: 18px; overflow: hidden; height: clamp(220px, 42vh, 420px);
+  display: flex; align-items: center; justify-content: center; padding: 12px;
   background: repeating-conic-gradient(#eef0f6 0% 25%, #fff 0% 50%) 0 / 22px 22px;
 }
-.m-preview img { max-width: 100%; max-height: 42vh; object-fit: contain; filter: drop-shadow(0 6px 10px rgba(0,0,0,0.18)); }
+.m-preview img { display: block; width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: contain; filter: drop-shadow(0 6px 10px rgba(0,0,0,0.18)); }
 .m-note { margin: 0; font-size: 14px; color: #8a5a00; background: #fff6dd; border-radius: 12px; padding: 10px 12px; }
 
 .m-types { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -79,7 +80,7 @@ body.mobile-page {
 }
 .m-spinner.sm { width: 20px; height: 20px; border-width: 3px; border-color: rgba(255,255,255,0.35); border-top-color: #fff; }
 @keyframes mSpin { to { transform: rotate(360deg); } }
-.m-sent-img { max-width: 60%; max-height: 30vh; object-fit: contain; filter: drop-shadow(0 6px 10px rgba(0,0,0,0.18)); }
+.m-sent-img { display: block; width: 100%; height: clamp(140px, 30vh, 260px); object-fit: contain; filter: drop-shadow(0 6px 10px rgba(0,0,0,0.18)); }
 @media (max-width: 340px) { .m-types { grid-template-columns: 1fr; } }
 
 /* ---------- crop step ---------- */
@@ -88,8 +89,9 @@ body.mobile-page {
   background: #1f2333; border-radius: 18px; padding: 18px; overflow: hidden;
   touch-action: none; user-select: none; -webkit-user-select: none;
 }
-.m-crop-frame { position: relative; line-height: 0; touch-action: none; direction: ltr; }
-.m-crop-img { display: block; max-width: 100%; max-height: 52vh; width: auto; height: auto; border-radius: 4px; pointer-events: none; }
+.m-crop-frame { position: relative; line-height: 0; touch-action: none; direction: ltr; flex: 0 0 auto; max-width: 100%; }
+/* The frame's width/aspect-ratio are set in cropper.js so it always matches the photo exactly. */
+.m-crop-img { display: block; width: 100%; height: 100%; border-radius: 4px; pointer-events: none; }
 .m-crop-box {
   position: absolute; cursor: move; touch-action: none;
   box-shadow: 0 0 0 9999px rgba(12, 14, 34, 0.58);

@@ -23,14 +23,25 @@ function uuid() {
  * @param {{remote:object, screenId:string, worldId:string|null, type:string, name:string|null, blob:Blob}} p
  * @returns {Promise<string>} the upload id
  */
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** A dropped/flaky connection (no answer from the database) — worth retrying. */
+function isNetworkError(error) {
+  return !error.code || /fetch|network|load failed|timed? ?out|abort/i.test(error.message || '');
+}
+
 export async function sendDrawing({ remote, screenId, worldId, type, name, blob }) {
-  if (blob.size > remote.maxImageBytes) throw new DoodleError(ErrorCode.UPLOAD_FAILED, { details: 'image too large' });
+  if (blob.size > remote.maxImageBytes) {
+    logDiagnostic('warn', 'mobile', 'image too large', { bytes: blob.size, max: remote.maxImageBytes, type: blob.type });
+    const err = new DoodleError(ErrorCode.UPLOAD_FAILED, { details: 'image too large' });
+    err.tooLarge = true;
+    throw err;
+  }
   clientPromise ||= createScreenClient(remote, screenId);
   const client = await clientPromise;
   const id = uuid();
   const image_b64 = bytesToBase64(new Uint8Array(await blob.arrayBuffer()));
-
-  const { error } = await client.from(remote.table).insert({
+  const row = {
     id,
     session_id: screenId,
     world_id: worldId,
@@ -38,12 +49,28 @@ export async function sendDrawing({ remote, screenId, worldId, type, name, blob 
     child_name: cleanName(name),
     mime: blob.type === 'image/png' ? 'image/png' : 'image/webp',
     image_b64,
-  });
+  };
+
+  // Up to 3 tries on a flaky phone connection. The id is fixed, so a retry after a
+  // lost response hits "duplicate key" (23505) — that means the first try landed.
+  let error = null;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (attempt) await sleep(1200 * attempt);
+    try {
+      ({ error } = await client.from(remote.table).insert(row));
+    } catch (e) {
+      error = { message: String(e?.message || e) };
+    }
+    if (!error || error.code === '23505') { error = null; break; }
+    if (!isNetworkError(error)) break;
+    logDiagnostic('info', 'mobile', 'insert retry', { attempt: attempt + 1, message: error.message });
+  }
   if (error) {
     const busy = /too many pending/i.test(error.message || '');
     logDiagnostic('warn', 'mobile', 'insert failed', { code: error.code, message: error.message });
     const err = new DoodleError(ErrorCode.UPLOAD_FAILED, { details: error.message });
     err.busy = busy;
+    err.network = isNetworkError(error);
     throw err;
   }
 

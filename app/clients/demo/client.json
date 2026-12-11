@@ -6,25 +6,23 @@
     "ar": "العرض التجريبي"
   },
   "worlds": [
-    
     "forest-sunny",
     "cosmic-ice",
     "snowberry-creek",
     "birthday-party",
-    "alphabet-express",
-    "counting-farm",
-    "eid-square",
-    "football-stadium",
-    "pirate-island",
-    "ramadan-nights",
-    "safari-oasis",
-    "supermarket",
+    "magical-garden",
     "underwater-adventure",
     "outer-space",
     "enchanted-forest",
     "candy-land",
-    "magical-garden"
-
+    "supermarket",
+    "football-stadium",
+    "alphabet-express",
+    "counting-farm",
+    "safari-oasis",
+    "pirate-island",
+    "eid-square",
+    "ramadan-nights"
   ],
   "defaultWorld": "magical-garden",
   "demo": {

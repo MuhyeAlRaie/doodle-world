@@ -60,6 +60,14 @@ export function createCropper(source, { rect = FULL_RECT, onChange = null } = {}
     ...HANDLES.map((h) => el('span', { class: `m-crop-h h-${h}`, dataset: { h } })),
   );
   const frame = el('div', { class: 'm-crop-frame' }, preview, box);
+  // Fit any photo shape (portrait, landscape, panorama, screenshot) inside the stage:
+  // as wide as possible, but never taller than 52% of the screen. The crop box is
+  // positioned in % of this frame, so the frame must match the photo exactly.
+  const ratio = preview.width / preview.height;
+  frame.style.aspectRatio = `${preview.width} / ${preview.height}`;
+  const k = ratio.toFixed(4);
+  frame.style.width = `min(100%, calc(52vh * ${k}))`;
+  if (globalThis.CSS?.supports?.('height', '1dvh')) frame.style.width = `min(100%, calc(52dvh * ${k}))`;
   const stage = el('div', { class: 'm-crop-stage' }, frame);
 
   const paint = () => {

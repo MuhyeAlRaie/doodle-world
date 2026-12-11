@@ -149,7 +149,11 @@ async function onSend() {
     state.step = 'review';
     state.error = err?.busy
       ? { message: t('mobile.tooMany') }
-      : { title: t('errors.UPLOAD_FAILED.title'), message: t('errors.UPLOAD_FAILED.detail') };
+      : err?.tooLarge
+        ? { message: t('mobile.tooLarge') }
+        : err && err.network === false
+          ? { title: t('errors.UPLOAD_FAILED.title'), message: t('mobile.sendRejected') }
+          : { title: t('errors.UPLOAD_FAILED.title'), message: t('errors.UPLOAD_FAILED.detail') };
   }
   render();
 }
