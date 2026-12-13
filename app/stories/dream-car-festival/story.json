@@ -1,0 +1,469 @@
+{
+  "id": "dream-car-festival",
+  "title": {
+    "ar": "مهرجان سيارة الأحلام",
+    "en": "The Dream Car Festival"
+  },
+  "worlds": [
+    "toyota-dream-city"
+  ],
+  "music": {
+    "chord": [
+      261.63,
+      329.63,
+      392.0,
+      523.25
+    ],
+    "tempo": 0.5
+  },
+  "roles": [
+    {
+      "id": "designer",
+      "title": {
+        "ar": "مصمّم سيارة الأحلام",
+        "en": "The Dream Car Designer"
+      },
+      "prefer": "ground",
+      "minDrawings": 1,
+      "cast": {
+        "ar": "ومصمّم سيارة الأحلام… {name}!",
+        "en": "And the dream car designer… {name}!"
+      }
+    },
+    {
+      "id": "copilot",
+      "title": {
+        "ar": "مساعد القيادة",
+        "en": "The Co-pilot"
+      },
+      "prefer": "ground",
+      "minDrawings": 2
+    },
+    {
+      "id": "engineer",
+      "title": {
+        "ar": "المهندس الحكيم",
+        "en": "The Wise Engineer"
+      },
+      "prefer": "still",
+      "minDrawings": 3
+    },
+    {
+      "id": "speedy",
+      "title": {
+        "ar": "السيارة المستعجلة",
+        "en": "The Hasty Car"
+      },
+      "prefer": "air",
+      "minDrawings": 4,
+      "cast": {
+        "ar": "وانتبهوا… السيارة المستعجلة: {name}!",
+        "en": "And watch out… the hasty car: {name}!"
+      }
+    }
+  ],
+  "helpers": {
+    "title": {
+      "ar": "من موكب الأحلام",
+      "en": "Dream Parade"
+    },
+    "cast": {
+      "ar": "وموكب سيارات الأحلام: {names}!",
+      "en": "And the dream car parade: {names}!"
+    },
+    "teams": [
+      {
+        "ar": "فريق الشمس",
+        "en": "Team Sun"
+      },
+      {
+        "ar": "فريق الريح",
+        "en": "Team Wind"
+      },
+      {
+        "ar": "فريق المطر",
+        "en": "Team Rain"
+      },
+      {
+        "ar": "فريق النجوم",
+        "en": "Team Stars"
+      }
+    ]
+  },
+  "scenes": [
+    {
+      "mood": "day",
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "gather",
+          "who": "helpers",
+          "to": "village"
+        }
+      ],
+      "say": [
+        {
+          "ar": "في مدينة المستقبل، حيث تمشي السيارات بنور الشمس وقوة الريح، استعدّ الجميع لمهرجان سيارة الأحلام.",
+          "en": "In the city of the future, where cars run on sunshine and wind, everyone got ready for the Dream Car Festival."
+        }
+      ]
+    },
+    {
+      "cast": true
+    },
+    {
+      "mood": "day",
+      "camera": {
+        "shot": "focus",
+        "on": [
+          "designer"
+        ]
+      },
+      "start": [
+        {
+          "do": "move",
+          "who": "designer",
+          "to": "front"
+        },
+        {
+          "do": "jump",
+          "who": "designer"
+        },
+        {
+          "do": "effect",
+          "name": "glow",
+          "at": "designer"
+        }
+      ],
+      "say": [
+        {
+          "ar": "قال {designer}: رسمتُ سيارة أحلامي… سيارة نظيفة، تطير فوق الزحام، وتزرع شجرة في كل مكان تمرّ فيه!",
+          "en": "{designer} said: I drew my dream car… a clean car that flies over traffic and plants a tree wherever it goes!"
+        }
+      ]
+    },
+    {
+      "requires": [
+        "copilot"
+      ],
+      "camera": {
+        "shot": "focus",
+        "on": [
+          "designer",
+          "copilot"
+        ]
+      },
+      "start": [
+        {
+          "do": "move",
+          "who": "copilot",
+          "to": "front2"
+        },
+        {
+          "do": "spin",
+          "who": "copilot"
+        },
+        {
+          "do": "sfx",
+          "name": "pop"
+        }
+      ],
+      "say": [
+        {
+          "ar": "وركب {copilot} بجانبه وقال: وأنا مساعد القيادة! وجهتنا منصّة المعرض قبل غروب الشمس.",
+          "en": "{copilot} hopped in and said: I'm your co-pilot! Next stop: the gallery stage before sunset."
+        }
+      ]
+    },
+    {
+      "mood": "dusk",
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "object",
+          "name": "أضواء المدينة",
+          "visible": false,
+          "ms": 0
+        },
+        {
+          "do": "effect",
+          "name": "shake"
+        },
+        {
+          "do": "sfx",
+          "name": "rumble"
+        }
+      ],
+      "say": [
+        {
+          "ar": "لكن فجأة… انطفأت أضواء المدينة، وتوقّفت السيارات! لقد فرغت بطاريات الأحلام.",
+          "en": "But suddenly… the city lights went out and the cars stopped! The dream batteries were empty."
+        }
+      ]
+    },
+    {
+      "requires": [
+        "engineer"
+      ],
+      "camera": {
+        "shot": "focus",
+        "on": [
+          "engineer"
+        ]
+      },
+      "start": [
+        {
+          "do": "effect",
+          "name": "glow",
+          "at": "engineer"
+        }
+      ],
+      "say": [
+        {
+          "ar": "ابتسم {engineer} الحكيم وقال: سيارات المستقبل لا تحتاج دخاناً… تحتاج شمساً وريحاً وفكرة ذكية!",
+          "en": "{engineer}, the wise engineer, smiled: Future cars don't need smoke… they need sun, wind and a clever idea!"
+        }
+      ]
+    },
+    {
+      "when": "solo",
+      "camera": {
+        "shot": "object",
+        "on": "الألواح الشمسية"
+      },
+      "start": [
+        {
+          "do": "object",
+          "name": "الألواح الشمسية",
+          "scale": 1.25,
+          "ms": 900
+        },
+        {
+          "do": "effect",
+          "name": "glow",
+          "at": "الألواح الشمسية"
+        }
+      ],
+      "say": [
+        {
+          "ar": "ففكّر {designer} قليلاً… ثم وجّه الألواح الشمسية نحو آخر شعاع من نور الشمس!",
+          "en": "{designer} thought for a moment… then turned the solar panels toward the last ray of sunlight!"
+        }
+      ]
+    },
+    {
+      "when": "group",
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "gather",
+          "who": "all",
+          "to": "front"
+        },
+        {
+          "do": "object",
+          "name": "الألواح الشمسية",
+          "scale": 1.25,
+          "ms": 900
+        },
+        {
+          "do": "object",
+          "name": "طواحين الريح",
+          "scale": 1.15,
+          "ms": 900
+        },
+        {
+          "do": "sfx",
+          "name": "whoosh"
+        }
+      ],
+      "say": [
+        {
+          "ar": "فرفع الجميع الألواح الشمسية نحو الشمس، ونفخوا معاً حتى دارت طواحين الريح بسرعة!",
+          "en": "So everyone raised the solar panels to the sun and blew together until the wind turbines spun fast!"
+        }
+      ]
+    },
+    {
+      "requires": [
+        "speedy"
+      ],
+      "camera": {
+        "shot": "focus",
+        "on": [
+          "speedy"
+        ]
+      },
+      "start": [
+        {
+          "do": "chase",
+          "who": "speedy"
+        },
+        {
+          "do": "object",
+          "name": "كأس الأحلام",
+          "visible": false,
+          "ms": 700
+        },
+        {
+          "do": "sfx",
+          "name": "whoosh"
+        }
+      ],
+      "say": [
+        {
+          "ar": "لكنّ {speedy} المستعجلة انطلقت بسرعة كبيرة… وطارت معها كأس الأحلام!",
+          "en": "But {speedy} the hasty car zoomed off much too fast… and the Dream Cup flew away with it!"
+        }
+      ]
+    },
+    {
+      "requires": [
+        "speedy"
+      ],
+      "camera": {
+        "shot": "focus",
+        "on": [
+          "designer",
+          "speedy"
+        ]
+      },
+      "start": [
+        {
+          "do": "chase",
+          "who": [
+            "designer"
+          ],
+          "target": "speedy"
+        }
+      ],
+      "say": [
+        {
+          "ar": "فنادى {designer}: على الطريق نمشي بهدوء ونترك مسافة… الطريق للجميع!",
+          "en": "{designer} called out: On the road we go gently and keep our distance… the road is for everyone!"
+        },
+        {
+          "ar": "فخجلت {speedy} وأعادت الكأس وقالت: آسفة… من اليوم سأقود بأمان!",
+          "en": "{speedy} felt shy, brought the cup back and said: Sorry… from today I'll drive safely!"
+        }
+      ],
+      "end": [
+        {
+          "do": "object",
+          "name": "كأس الأحلام",
+          "visible": true,
+          "ms": 800
+        },
+        {
+          "do": "effect",
+          "name": "burst",
+          "at": "كأس الأحلام"
+        },
+        {
+          "do": "sfx",
+          "name": "sparkle"
+        }
+      ]
+    },
+    {
+      "requires": [
+        "helpers"
+      ],
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "gather",
+          "who": "helpers",
+          "to": "road"
+        },
+        {
+          "do": "sfx",
+          "name": "drumroll"
+        }
+      ],
+      "say": [
+        {
+          "ar": "وجاء {helpersCall} بسياراتهم الملوّنة، وانطلقوا معاً في موكب الأحلام حول المدينة!",
+          "en": "{helpersCall} arrived in their colourful cars and set off together in a dream parade around the city!"
+        }
+      ],
+      "end": [
+        {
+          "do": "jump",
+          "who": "helpers"
+        }
+      ]
+    },
+    {
+      "mood": "bright",
+      "camera": {
+        "shot": "wide"
+      },
+      "start": [
+        {
+          "do": "object",
+          "name": "أضواء المدينة",
+          "visible": true,
+          "ms": 0
+        },
+        {
+          "do": "gather",
+          "who": "main",
+          "to": "gallery"
+        },
+        {
+          "do": "effect",
+          "name": "flash"
+        }
+      ],
+      "say": [
+        {
+          "ar": "وعادت الأنوار إلى المدينة! هيا نعدّ معاً: واحد… اثنان… ثلاثة… سيارة الأحلام!",
+          "en": "The lights came back on! Let's count together: one… two… three… dream car!"
+        }
+      ],
+      "end": [
+        {
+          "do": "effect",
+          "name": "burst",
+          "at": "gallery"
+        },
+        {
+          "do": "object",
+          "name": "كأس الأحلام",
+          "scale": 1.3,
+          "ms": 900
+        },
+        {
+          "do": "celebrate",
+          "who": "all"
+        },
+        {
+          "do": "sfx",
+          "name": "fanfare"
+        }
+      ]
+    },
+    {
+      "mood": "bright",
+      "camera": {
+        "shot": "wide"
+      },
+      "say": [
+        {
+          "ar": "وهكذا عرف أبطالنا أن أجمل سيارة… هي التي نحلم بها، ونحافظ بها على مدينتنا وعلى بعضنا.",
+          "en": "And so our heroes learned that the best car is the one we dream up… and that keeps our city and each other safe."
+        }
+      ],
+      "hold": 700
+    }
+  ]
+}

@@ -1,0 +1,180 @@
+{
+  "_notes": "World guide for the private Al-Markazia Toyota world (Dream Car Art Contest). docs/WORLD_GUIDES_AND_PRINTABLES.md",
+  "categories": [
+    "city-life",
+    "fantasy-adventure"
+  ],
+  "ages": {
+    "min": 4,
+    "max": 15
+  },
+  "duration": {
+    "ar": "١٥–٣٠ دقيقة",
+    "en": "15–30 minutes"
+  },
+  "about": {
+    "ar": "مدينة خضراء من المستقبل صُمّمت لمسابقة سيارة الأحلام من تويوتا: سيارات الأطفال تنطلق على الطريق الدائري، وتُعرض على منصّات الفئات العمرية الثلاث، وتطير فوق المدينة في طريق السماء.",
+    "en": "A green city of the future built for the Toyota Dream Car Art Contest: the children's cars drive the ring road, turn on the three age-group podiums and fly along the sky lane."
+  },
+  "goals": [
+    {
+      "ar": "تخيّل مستقبل التنقّل والتعبير عنه بالرسم.",
+      "en": "Imagine the future of mobility and express it in a drawing."
+    },
+    {
+      "ar": "التعرّف على الطاقة النظيفة: الشمس والريح.",
+      "en": "Learn about clean energy: sun and wind."
+    },
+    {
+      "ar": "قواعد بسيطة للسلامة على الطريق.",
+      "en": "Simple road-safety rules."
+    },
+    {
+      "ar": "شرح الفكرة: عنوان ووصف قصير لكل رسمة.",
+      "en": "Explain the idea: a title and short description for every drawing."
+    }
+  ],
+  "before": [
+    {
+      "ar": "اسألوا: كيف ستتحرّك السيارات بعد ٣٠ سنة؟",
+      "en": "Ask: how will cars move in 30 years?"
+    },
+    {
+      "ar": "ذكّروا الأطفال أن يعطوا سيارتهم اسماً وفكرة.",
+      "en": "Remind children to give their car a name and an idea."
+    }
+  ],
+  "during": [
+    {
+      "ar": "من رسم سيارة بعجلات يختار «سيارة على الطريق» أو «منصة العرض»، ومن رسم سيارة بأجنحة يختار «سيارة طائرة».",
+      "en": "Cars with wheels choose “Car on the road” or “Display podium”; cars with wings choose “Flying car”."
+    },
+    {
+      "ar": "عندما تمرّ سيارة طفل، اطلبوا منه أن يحكي فكرتها في جملة.",
+      "en": "When a child's car passes, ask them to tell its idea in one sentence."
+    }
+  ],
+  "after": [
+    {
+      "ar": "شغّلوا «مهرجان سيارة الأحلام» ليصبح الأطفال أبطال القصة.",
+      "en": "Play “The Dream Car Festival” so the children star in the story."
+    },
+    {
+      "ar": "ذكّروا الأهل بالتسجيل الرسمي في المسابقة قبل الموعد النهائي.",
+      "en": "Remind parents to submit the official contest entry before the deadline."
+    }
+  ],
+  "activities": [
+    {
+      "skill": "art",
+      "title": {
+        "ar": "بطاقة المصمّم",
+        "en": "Designer card"
+      },
+      "steps": {
+        "ar": "يكتب الطفل اسم سيارته وثلاث مزايا لها بجانب الرسمة.",
+        "en": "The child writes the car's name and three features next to the drawing."
+      }
+    },
+    {
+      "skill": "science",
+      "title": {
+        "ar": "من أين تأتي الطاقة؟",
+        "en": "Where does the energy come from?"
+      },
+      "steps": {
+        "ar": "نقارن بين الشمس والريح والبطارية: أيّها يناسب سيارتك؟",
+        "en": "Compare sun, wind and battery: which suits your car?"
+      }
+    },
+    {
+      "skill": "values",
+      "title": {
+        "ar": "إشارة المرور",
+        "en": "Traffic light"
+      },
+      "steps": {
+        "ar": "لعبة حركية: أحمر نقف، أصفر نستعد، أخضر نمشي بهدوء.",
+        "en": "Movement game: red stop, yellow get ready, green go gently."
+      }
+    },
+    {
+      "skill": "language",
+      "title": {
+        "ar": "أنا المذيع",
+        "en": "I'm the presenter"
+      },
+      "steps": {
+        "ar": "يقدّم كل طفل سيارته للجمهور كأنها في معرض سيارات.",
+        "en": "Each child presents their car to the audience like at a car show."
+      }
+    }
+  ],
+  "questions": [
+    {
+      "ar": "ما اسم سيارة أحلامك؟",
+      "en": "What is your dream car called?"
+    },
+    {
+      "ar": "كيف تساعد سيارتك مدينتك؟",
+      "en": "How does your car help your city?"
+    },
+    {
+      "ar": "لماذا لا نسرع على الطريق؟",
+      "en": "Why don't we speed on the road?"
+    }
+  ],
+  "freeDraw": {
+    "ar": "ارسم سيارة أحلامك من الجانب: بعجلات أو بأجنحة، وأعطها اسماً.",
+    "en": "Draw your dream car from the side — with wheels or wings — and give it a name."
+  },
+  "motif": "star",
+  "suggestedCharacters": [
+    {
+      "art": "car",
+      "type": "car",
+      "name": {
+        "ar": "سيارة الأحلام",
+        "en": "Dream car"
+      }
+    },
+    {
+      "art": "flyingCar",
+      "type": "flying",
+      "name": {
+        "ar": "السيارة الطائرة",
+        "en": "Flying car"
+      }
+    },
+    {
+      "art": "rocket",
+      "type": "flying",
+      "name": {
+        "ar": "صاروخ المدينة",
+        "en": "City rocket"
+      }
+    },
+    {
+      "art": "car",
+      "type": "showcase",
+      "name": {
+        "ar": "سيارة المعرض",
+        "en": "Show car"
+      }
+    }
+  ],
+  "tips": [
+    {
+      "ar": "استخدموا قلماً عريضاً وغامقاً لتحديد السيارة — هكذا يقصّها التطبيق بدقة أكبر.",
+      "en": "Use a thick dark marker for the outline — the app cuts the car out more cleanly."
+    },
+    {
+      "ar": "ارسموا السيارة من الجانب وبحجم كبير يملأ الورقة.",
+      "en": "Draw the car from the side, big enough to fill the page."
+    },
+    {
+      "ar": "التصوير هنا للعرض والمتعة فقط؛ المشاركة الرسمية في المسابقة تتم عبر نموذج تويوتا.",
+      "en": "Photographing here is for display and fun; the official contest entry is made through Toyota's form."
+    }
+  ]
+}

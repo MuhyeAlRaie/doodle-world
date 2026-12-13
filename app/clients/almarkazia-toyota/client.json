@@ -1,0 +1,37 @@
+{
+  "id": "almarkazia-toyota",
+  "plan": "private-world",
+  "active": true,
+  "displayName": {
+    "en": "Al-Markazia Toyota",
+    "ar": "المركزية تويوتا"
+  },
+  "subscription": {
+    "start": "2026-12-13",
+    "end": "2027-03-31"
+  },
+  "auth": {
+    "username": "markazia",
+    "passwordSha256": "b19538c8062864c236dae82ddda6105bb4e4120cad1362eee100143f366d78f5"
+  },
+  "worlds": [
+    "toyota-dream-city"
+  ],
+  "contactUrl": "https://doodleworld.vortigate.com/#contact",
+  "branding": {
+    "businessName": {
+      "en": "Al-Markazia Toyota",
+      "ar": "المركزية تويوتا"
+    },
+    "colors": {
+      "primary": "#EB0A1E"
+    }
+  },
+  "_notes": "Created 2026-12-13 by tools/new-client.mjs. Renew = change subscription.end. Pause = \"active\": false. New password = npm run hash-password -- almarkazia-toyota '<new password>'. Guide: docs/CLIENTS_AND_PLANS_GUIDE.md · Toyota Dream Car Art Contest activation (entries 1 Nov 2026 – 31 Jan 2027; awards ceremony at the Mecca St showroom). Subscription covers the campaign + ceremony; extend end date if they keep it.",
+  "defaultWorld": "toyota-dream-city",
+  "experience": {
+    "session": {
+      "askChildName": true
+    }
+  }
+}

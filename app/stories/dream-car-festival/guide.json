@@ -1,0 +1,78 @@
+{
+  "_notes": "Story guide shown on the world page. Does not change how the story plays — story.json does that.",
+  "ages": {
+    "min": 4,
+    "max": 12
+  },
+  "summary": {
+    "ar": "في مهرجان سيارة الأحلام تنطفئ أضواء مدينة المستقبل، فيعيدها الأطفال بقوة الشمس والريح، وتتعلّم السيارة المستعجلة أن الطريق للجميع، ثم ينطلق موكب الأحلام نحو منصّة المعرض.",
+    "en": "At the Dream Car Festival the lights of the future city go out; the children bring them back with sun and wind power, the hasty car learns the road is for everyone, and the dream parade rolls to the gallery stage."
+  },
+  "values": [
+    {
+      "ar": "الخيال والابتكار",
+      "en": "Imagination & invention"
+    },
+    {
+      "ar": "الطاقة النظيفة",
+      "en": "Clean energy"
+    },
+    {
+      "ar": "السلامة على الطريق",
+      "en": "Road safety"
+    },
+    {
+      "ar": "العمل بروح الفريق",
+      "en": "Teamwork"
+    }
+  ],
+  "questions": [
+    {
+      "ar": "كيف تتحرّك سيارة أحلامك بدون دخان؟",
+      "en": "How does your dream car move without smoke?"
+    },
+    {
+      "ar": "لماذا نترك مسافة بين السيارات؟",
+      "en": "Why do we keep a distance between cars?"
+    },
+    {
+      "ar": "ماذا تضيف سيارتك لتساعد مدينتك؟",
+      "en": "What would your car add to help your city?"
+    }
+  ],
+  "drawRoles": [
+    {
+      "id": "designer",
+      "title": {
+        "ar": "مصمّم سيارة الأحلام",
+        "en": "The designer"
+      },
+      "prompt": {
+        "ar": "ارسم سيارة أحلامك من الجانب، بعجلات أو بأجنحة.",
+        "en": "Draw your dream car from the side, with wheels or wings."
+      }
+    },
+    {
+      "id": "engineer",
+      "title": {
+        "ar": "المهندس الحكيم",
+        "en": "The wise engineer"
+      },
+      "prompt": {
+        "ar": "ارسم محطة شحن أو برجاً يعمل بالشمس.",
+        "en": "Draw a charging station or a sun-powered tower."
+      }
+    },
+    {
+      "id": "speedy",
+      "title": {
+        "ar": "السيارة المستعجلة",
+        "en": "The hasty car"
+      },
+      "prompt": {
+        "ar": "ارسم سيارة طائرة سريعة جداً.",
+        "en": "Draw a super-fast flying car."
+      }
+    }
+  ]
+}

@@ -12,7 +12,8 @@
     "waterhole-council",
     "treasure-map",
     "eid-gifts",
-    "iftar-cannon"
+    "iftar-cannon",
+    "dream-car-festival"
   ],
   "_notes": "Order = order in the panel's story list. Add a folder app/stories/<id>/ (npm run new-story) and its id here. Docs: docs/STORY_MODE_GUIDE.md"
 }

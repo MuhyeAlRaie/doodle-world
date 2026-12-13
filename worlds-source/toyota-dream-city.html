@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>مدينة سيارة الأحلام — Dream Car City · المركزية تويوتا (Three.js r160)</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#bfe6ff}canvas{display:block}</style>
+<script type="importmap">{ "imports": { "three": "https://esm.sh/three@0.160.0", "three/addons/": "https://esm.sh/three@0.160.0/examples/jsm/" } }</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { makeKit } from '../_kit/kit.js';
+
+/* =========================================================================
+   DREAM CAR CITY — a private world made for Al-Markazia Toyota's
+   "Toyota Dream Car Art Contest". A clean, green city of the future:
+   - The ROAD: an oval ring road. Drawn cars ride it on invisible carriers
+     (markers "lane-1" … "lane-10", two lanes at two speeds).
+   - The DREAM CAR GALLERY inside the ring: three turntables, one per age
+     group of the contest (≤7 · 8–11 · 12–15), two slots each
+     ("show-1a" … "show-3b") — drawings slowly turn on display.
+   - The SKY LANE: a glowing ring above the city for flying cars.
+   - The plaza in front: walkers; roadside: trees / houses / chargers.
+   Named objects (used by the story "dream-car-festival"):
+     "gallery-arch", "trophy", "podium-1…3", "city-lights", "turbines",
+     "solar-panels", "skylane", "charger-row", "start-gate".
+   Look: follows the contest key visual — bright sky with big fluffy clouds,
+   crayon doodles (smiling sun, stars, planet), sticker-style signs and dark
+   "ink" outlines on the main props. The contest logo (contest-logo.webp) hangs
+   on the gallery arch ("contest-logo"); the crown-car badge (contest-badge.webp)
+   sits on the start gate.
+   ========================================================================= */
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+document.body.appendChild(renderer.domElement);
+const K = makeKit(THREE, { seed: 11 });
+K.setupRenderer(renderer, { exposure: 1.04 });
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x7cc3f5);
+scene.fog = new THREE.Fog(0xb9e0fb, 85, 170);
+const camera = new THREE.PerspectiveCamera(46, innerWidth / innerHeight, 0.1, 320);
+camera.position.set(0, 9.4, 19.8);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 3.1, -1.0);
+controls.update();
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+
+const RED = 0xeb0a1e, RED_S = '#eb0a1e', INK = '#1f2433';
+const INK_HEX = 0x1f2433;
+/* image textures next to this file (works in the app and when the page is opened alone) */
+const BASE = /\/worlds\/toyota-dream-city\/[^/]*$/.test(location.pathname) ? '' : 'worlds/toyota-dream-city/';
+const texLoader = new THREE.TextureLoader();
+const imgTex = (file) => { const t = texLoader.load(BASE + file); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+/* "ink" outline: a dark back-face shell pushed out along the normals (cartoon / crayon look) */
+const inkMats = new Map();
+const inkMat = (w) => {
+  if (inkMats.has(w)) return inkMats.get(w);
+  const m = new THREE.MeshBasicMaterial({ color: INK_HEX, side: THREE.BackSide });
+  m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n transformed += normalize(normal) * ${w.toFixed(3)};`); };
+  m.customProgramCacheKey = () => 'ink' + w;
+  inkMats.set(w, m); return m;
+};
+const ink = (root, w = 0.045) => {
+  const list = []; root.traverse((o) => { if (o.isMesh && !o.userData.noInk && o.material && !o.material.transparent && o.geometry?.attributes?.normal) list.push(o); });
+  for (const o of list) { const h = new THREE.Mesh(o.geometry, inkMat(w)); h.castShadow = false; h.receiveShadow = false; h.userData.noInk = true; h.raycast = () => {}; o.add(h); }
+  return root;
+};
+/* crayon doodles on canvas → sprites */
+const doodle = (w, h, draw) => { const t = K.tex(w, h, (ctx, cw, ch) => { ctx.clearRect(0, 0, cw, ch); ctx.lineJoin = 'round'; ctx.lineCap = 'round'; draw(ctx, cw, ch); }); t.colorSpace = THREE.SRGBColorSpace; return t; };
+const sprite = (tex, x, y, z, sx, sy, parent = scene, name) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, fog: false })); sp.position.set(x, y, z); sp.scale.set(sx, sy, 1); if (name) sp.name = name; parent.add(sp); return sp; };
+const starPath = (ctx, cx, cy, R, r) => { ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5, rr = i % 2 ? r : R; ctx[i ? 'lineTo' : 'moveTo'](cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } ctx.closePath(); };
+/* sticker sign: white border + dark outline, like the letters of the contest logo */
+const stickerTex = (lines, { w = 1024, h = 300, bg = '#ffffff', r = 70 } = {}) => doodle(w, h, (ctx, cw, ch) => {
+  K.roundRect(ctx, 10, 10, cw - 20, ch - 20, r); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.lineWidth = 10; ctx.strokeStyle = INK; ctx.stroke();
+  K.roundRect(ctx, 30, 30, cw - 60, ch - 60, r - 18); ctx.fillStyle = bg; ctx.fill();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.direction = 'rtl';
+  lines.forEach(({ parts, size, y }) => {
+    ctx.font = `800 ${size}px ${K.FONT}`;
+    const total = parts.reduce((a, p) => a + ctx.measureText(p[0]).width, 0);
+    let x = cw / 2 + total / 2;
+    for (const [txt, col] of parts) { const tw = ctx.measureText(txt).width; ctx.lineWidth = size * 0.16; ctx.strokeStyle = '#ffffff'; ctx.textAlign = 'right'; ctx.strokeText(txt, x, y * ch); ctx.fillStyle = col; ctx.fillText(txt, x, y * ch); x -= tw; }
+  });
+});
+
+
+K.sky(scene, [[0, '#1a78dc'], [0.5, '#3f9fec'], [0.85, '#7cc3f5'], [1, '#bfe6ff']]);
+K.clouds(scene, 14, { y: [18, 34], z: [-130, -70] });
+K.clouds(scene, 10, { y: [9, 15], z: [-100, -75] });
+/* doodles in the sky: smiling sun, ringed planet, crayon stars */
+const sunTex = doodle(512, 512, (c) => {
+  c.strokeStyle = '#f4a300'; c.lineWidth = 16; for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; c.beginPath(); c.moveTo(256 + Math.cos(a) * 150, 256 + Math.sin(a) * 150); c.lineTo(256 + Math.cos(a) * 225, 256 + Math.sin(a) * 225); c.stroke(); }
+  c.fillStyle = '#ffd84a'; c.beginPath(); c.arc(256, 256, 125, 0, 7); c.fill(); c.lineWidth = 12; c.strokeStyle = '#e39200'; c.stroke();
+  c.fillStyle = INK; c.beginPath(); c.arc(214, 236, 12, 0, 7); c.arc(298, 236, 12, 0, 7); c.fill();
+  c.lineWidth = 10; c.strokeStyle = INK; c.beginPath(); c.arc(256, 268, 52, 0.25, Math.PI - 0.25); c.stroke();
+  c.fillStyle = 'rgba(255,120,120,0.55)'; c.beginPath(); c.arc(190, 280, 18, 0, 7); c.arc(322, 280, 18, 0, 7); c.fill();
+});
+const sun = sprite(sunTex, 25, 15.5, -62, 11, 11, scene, 'doodle-sun');
+K.onFrame((t) => { sun.material.rotation = Math.sin(t * 0.5) * 0.08; });
+const planetTex = doodle(512, 320, (c) => {
+  c.lineWidth = 12; c.strokeStyle = INK;
+  c.fillStyle = '#ffd84a'; c.beginPath(); c.arc(256, 160, 110, 0, 7); c.fill(); c.stroke();
+  c.strokeStyle = 'rgba(230,150,0,0.6)'; c.lineWidth = 10; for (const yy of [120, 160, 200]) { c.beginPath(); c.moveTo(170, yy); c.quadraticCurveTo(256, yy + 18, 342, yy); c.stroke(); }
+  c.lineWidth = 22; c.strokeStyle = INK; c.beginPath(); c.ellipse(256, 170, 230, 52, -0.18, 0.05 * Math.PI, 0.95 * Math.PI); c.stroke();
+  c.lineWidth = 12; c.strokeStyle = '#4aa8ec'; c.beginPath(); c.ellipse(256, 170, 230, 52, -0.18, 0.05 * Math.PI, 0.95 * Math.PI); c.stroke();
+});
+const planet = sprite(planetTex, -26, 14, -58, 10, 6.25, scene, 'doodle-planet');
+K.bob(planet, 0.6, 0.5);
+const starTex = doodle(256, 256, (c) => { starPath(c, 128, 132, 110, 48); c.fillStyle = '#ffd84a'; c.fill(); c.lineWidth = 14; c.strokeStyle = INK; c.stroke(); c.strokeStyle = 'rgba(255,255,255,0.8)'; c.lineWidth = 8; c.beginPath(); c.moveTo(96, 100); c.lineTo(112, 80); c.stroke(); });
+const stars = [[-17, 11.5, -36, 2.4], [-9, 13.5, -50, 2.0], [7, 14.5, -50, 2.2], [15, 11, -34, 2.3], [-2, 16, -62, 1.8], [-31, 9.5, -50, 2.0]].map(([x, y, z, s2], i) => {
+  const st = sprite(starTex, x, y, z, s2, s2);
+  K.onFrame((t) => { st.material.rotation = Math.sin(t * 1.3 + i) * 0.25; const k = 1 + Math.max(0, Math.sin(t * 2 + i * 1.7)) * 0.18; st.scale.set(s2 * k, s2 * k, 1); });
+  return st;
+});
+K.lights(scene, { sky: 0xe6f5ff, ground: 0x8aa86a, hemi: 1.0, sunI: 2.3, sunPos: [10, 24, 14], area: 22 });
+K.hills(scene, { colors: ['#a7d98a', '#8cc873'], z: -70 });
+
+/* ------------------------------------------------------------ ground + road */
+const RX = 11.2, RZ = 5.0, CZ = 1.2;            // ring road (oval)
+const LANE_OUT = 0.62, LANE_IN = -0.62;          // lane offsets from the centre line
+const ring = (off = 0, n = 64) => new THREE.CatmullRomCurve3(Array.from({ length: n }, (_, i) => {
+  const a = (i / n) * Math.PI * 2;
+  const x = Math.cos(a) * RX, z = CZ + Math.sin(a) * RZ;
+  // normal of the ellipse (outward) for the lane offset
+  const nx = Math.cos(a) / RX, nz = Math.sin(a) / RZ, l = Math.hypot(nx, nz);
+  return new THREE.Vector3(x + (nx / l) * off, 0, z + (nz / l) * off);
+}), true);
+const centre = ring(0, 96);
+const G = { w: 90, d: 64, cx: 0, cz: 0, res: 1792 };
+const g2c = K.g2c(G);
+const pxPerUnit = G.res / G.w;
+K.ground(scene, {
+  ...G,
+  draw(ctx, w, h) {
+    const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#93cf74'); g.addColorStop(1, '#84c466');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    K.speckle(ctx, w, h, 1500, ['rgba(60,120,40,0.18)', 'rgba(190,235,140,0.25)', 'rgba(255,240,140,0.2)'], 1, 4);
+    const path = (off) => { const c = ring(off, 96); ctx.beginPath(); for (let i = 0; i <= 96; i++) { const p = c.getPointAt((i % 96) / 96); const [x, y] = g2c(p.x, p.z); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.closePath(); };
+    // front plaza (light paving)
+    ctx.fillStyle = '#efe7da';
+    { const [x0, y0] = g2c(-15, 7.4); const [x1, y1] = g2c(15, 13); K.roundRect(ctx, x0, y0, x1 - x0, y1 - y0, 40); ctx.fill(); }
+    ctx.strokeStyle = 'rgba(180,165,140,0.45)'; ctx.lineWidth = 2;
+    for (let x = -15; x <= 15; x += 1.2) { const [a, b] = g2c(x, 7.4); const [, c] = g2c(x, 13); ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(a, c); ctx.stroke(); }
+    // curbs (red / white), asphalt, lane markings
+    ctx.lineWidth = 3.4 * pxPerUnit; ctx.strokeStyle = '#ffffff'; path(0); ctx.stroke();
+    ctx.setLineDash([0.6 * pxPerUnit, 0.6 * pxPerUnit]); ctx.strokeStyle = RED_S; path(0); ctx.stroke(); ctx.setLineDash([]);
+    ctx.lineWidth = 2.9 * pxPerUnit; ctx.strokeStyle = '#3a3f4b'; path(0); ctx.stroke();
+    ctx.lineWidth = 0.08 * pxPerUnit; ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+    ctx.setLineDash([0.9 * pxPerUnit, 0.7 * pxPerUnit]); path(0); ctx.stroke(); ctx.setLineDash([]);
+    // inner island: gallery floor
+    ctx.fillStyle = '#f6f3ee';
+    const [ix, iy] = g2c(0, CZ); ctx.beginPath(); ctx.ellipse(ix, iy, (RX - 2.3) * pxPerUnit, (RZ - 2.0) * pxPerUnit, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(235,10,30,0.35)'; ctx.lineWidth = 6; ctx.stroke();
+    // path from plaza to the city
+    ctx.fillStyle = '#e4dccd';
+    { const [x0, y0] = g2c(-1.2, -14); const [x1, y1] = g2c(1.2, -4); ctx.fillRect(x0, y0, x1 - x0, y1 - y0); }
+  },
+});
+
+/* -------------------------------------------------------- moving cars (carriers) */
+const lanes = [
+  { curve: ring(LANE_OUT, 96), speed: 2.3, n: 6, first: 1 },
+  { curve: ring(LANE_IN, 96), speed: -1.7, n: 4, first: 7 },   // inner lane runs the other way
+];
+const carriers = [];
+for (const L of lanes) {
+  L.len = L.curve.getLength();
+  for (let i = 0; i < L.n; i++) {
+    const c = K.group({ name: `carrier-${L.first + i}`, parent: scene });
+    K.marker(c, `lane-${L.first + i}`, 0, 0.05, 0);
+    K.contact(c, 0, 0, 0.9, 0.28, 0.03);
+    carriers.push({ obj: c, L, phase: i / L.n });
+  }
+}
+const tp = new THREE.Vector3(), tt = new THREE.Vector3();
+K.onFrame((t) => {
+  for (const c of carriers) {
+    const u = (((c.phase + (t * c.L.speed) / c.L.len) % 1) + 1) % 1;
+    c.L.curve.getPointAt(u, tp); c.L.curve.getTangentAt(u, tt);
+    c.obj.position.set(tp.x, 0, tp.z);
+    c.obj.rotation.y = Math.atan2(-tt.z, tt.x) + (c.L.speed < 0 ? Math.PI : 0);
+  }
+});
+
+/* --------------------------------------------------------------- start gate */
+const gate = K.group({ x: RX, z: CZ, ry: -Math.PI / 2, name: 'start-gate', parent: scene });
+{
+  const post = K.mat(0xffffff, { rough: 0.4, metal: 0.2 });
+  [-2.0, 2.0].forEach((x) => K.cyl(0.16, 0.2, 3.6, post, { x, y: 1.8, parent: gate }, 12));
+  K.rbox(5.0, 1.7, 0.3, 0.3, K.mat(RED, { rough: 0.45 }), { y: 3.2, parent: gate });
+  const tagTex = stickerTex([{ parts: [['جاهز ', INK], ['ترسم', RED_S]], size: 120, y: 0.33 }, { parts: [['مستقبل التنقّل؟', INK]], size: 120, y: 0.7 }], { w: 1024, h: 330, bg: '#eaf6ff' });
+  for (const side of [1, -1]) K.mesh(new THREE.PlaneGeometry(4.7, 1.5), new THREE.MeshBasicMaterial({ map: tagTex, transparent: true, toneMapped: false }), { y: 4.05, z: side * 0.26, ry: side < 0 ? Math.PI : 0, parent: gate, cast: false });
+  sprite(imgTex('contest-badge.webp'), 0, 5.6, 0, 1.7, 1.5, gate, 'contest-badge');
+  // checkered strip on the gate
+  const chk = K.tex(256, 32, (ctx, w, h) => { for (let i = 0; i < 16; i++) for (let j = 0; j < 2; j++) { ctx.fillStyle = (i + j) % 2 ? '#1f2433' : '#ffffff'; ctx.fillRect(i * 16, j * 16, 16, 16); } });
+  K.mesh(new THREE.PlaneGeometry(4.4, 0.3), K.mat(0xffffff, { map: chk }), { y: 2.95, z: 0.16, parent: gate, cast: false });
+}
+
+/* ---------------------------------------------------- the dream car gallery */
+const gallery = K.group({ x: 0, z: CZ - 0.2, name: 'gallery', parent: scene });
+const white = K.mat(0xffffff, { rough: 0.35, metal: 0.1 });
+const glass = K.mat(0xbfe3ff, { rough: 0.1, metal: 0.2, transparent: true, opacity: 0.35 });
+// back arch + wall
+const arch = K.group({ z: -1.9, name: 'gallery-arch', parent: gallery });
+K.torus(3.6, 0.32, white, { y: 0.4, parent: arch }, Math.PI);
+K.torus(3.6, 0.1, K.mat(RED, { emissive: RED, ei: 0.35 }), { y: 0.4, z: 0.3, parent: arch }, Math.PI);
+K.mesh(new THREE.CircleGeometry(3.45, 40, 0, Math.PI), glass, { y: 0.4, parent: arch, cast: false });
+// the contest logo, as a sticker board hanging on the arch
+const logoBoard = K.group({ y: 1.15, z: 0.38, s: 1.08, name: 'contest-logo', parent: arch });
+K.rbox(6.0, 4.0, 0.18, 0.45, K.mat(0xffffff, { rough: 0.5 }), { parent: logoBoard });
+K.mesh(new THREE.PlaneGeometry(5.6, 3.65), new THREE.MeshBasicMaterial({ map: imgTex('contest-logo.webp'), toneMapped: false }), { y: 2.0, z: 0.2, parent: logoBoard, cast: false });
+K.onFrame((t) => { logoBoard.rotation.z = Math.sin(t * 0.8) * 0.012; });
+// three turntables (one per age group)
+const AGES = [['٧ سنوات فما دون', '#ffb703'], ['٨ – ١١ سنة', '#4cc9f0'], ['١٢ – ١٥ سنة', '#b388ff']];
+AGES.forEach(([label, col], i) => {
+  const x = (i - 1) * 3.6;
+  const pod = K.group({ x, z: 0.5 - Math.abs(i - 1) * 0.35, name: `podium-${i + 1}`, parent: gallery });
+  K.cyl(1.45, 1.6, 0.35, white, { y: 0.17, parent: pod }, 36);
+  K.cyl(1.62, 1.62, 0.06, K.glow(new THREE.Color(col).getHex()), { y: 0.05, parent: pod, cast: false }, 36);
+  const top = K.group({ y: 0.36, parent: pod });
+  K.cyl(1.3, 1.3, 0.08, K.mat(0xe9edf3, { rough: 0.3, metal: 0.3 }), { parent: top }, 36);
+  K.marker(top, `show-${i + 1}a`, -0.62, 0.05, 0);
+  K.marker(top, `show-${i + 1}b`, 0.62, 0.05, 0);
+  K.spin(top, 0.35 * (i % 2 ? -1 : 1));
+  K.sign(pod, label, { y: 0.32, z: 1.66, w: 2.3, h: 0.5, bg: col, fg: '#ffffff', border: INK, borderW: 9, radius: 22, px: 768, size: 92, stroke: INK });
+  // spotlight cone
+  const beam = K.cone(1.3, 5.5, new THREE.MeshBasicMaterial({ color: 0xfff6d6, transparent: true, opacity: 0.08, depthWrite: false }), { y: 3.2, parent: pod, cast: false }, 24);
+  beam.receiveShadow = false;
+});
+// golden trophy (front-centre of the gallery)
+const trophy = K.group({ x: 0, y: 5.5, z: -1.5, s: 0.9, name: 'trophy', parent: gallery });
+{
+  const gold = K.mat(0xffc93c, { metal: 0.85, rough: 0.25, emissive: 0x7a4b00, ei: 0.25 });
+  K.block(0.7, 0.5, 0.7, white, { parent: trophy });
+  K.cyl(0.12, 0.18, 0.4, gold, { y: 0.7, parent: trophy }, 12);
+  const cup = K.mesh(new THREE.LatheGeometry([[0.05, 0], [0.42, 0.1], [0.5, 0.5], [0.45, 0.75], [0.5, 0.8]].map(([x, y]) => new THREE.Vector2(x, y)), 24), gold, { y: 0.9, parent: trophy });
+  cup.material.side = THREE.DoubleSide;
+  [-1, 1].forEach((s) => K.torus(0.18, 0.04, gold, { x: s * 0.5, y: 1.35, ry: Math.PI / 2, parent: trophy }));
+  const st = K.mesh(new THREE.OctahedronGeometry(0.18, 0), K.mat(0xffffff, { emissive: 0xfff0a0, ei: 0.8 }), { y: 1.95, parent: trophy });
+  K.spin(st, 1.4);
+}
+
+/* ---------------------------------------------------------- the green city */
+const city = K.group({ name: 'city', parent: scene });
+const lightsG = K.group({ name: 'city-lights', parent: city });
+const TOWERS0 = [
+  [-15, -13, 2.6, 9, '#7cc0ee'], [-11.2, -15, 2.4, 12.5, '#ffffff'], [-7.4, -13.5, 2.2, 8, '#ffd95e'],
+  [-3.6, -16, 2.8, 14, '#9fd977'], [3.6, -16, 2.6, 12, '#ff9a8f'], [7.4, -13.5, 2.3, 9.5, '#ffffff'],
+  [11.2, -15, 2.5, 11, '#7cc0ee'], [15, -13, 2.4, 8.5, '#ffd95e'],
+];
+const TOWERS = TOWERS0.map(([x, z, w, h, c]) => [x, z, w, Math.round(h * 0.72 * 10) / 10, c]);
+const winM = K.glow(0x2f5d8a, 1); const winOn = new THREE.Color(0xfff1b8);
+K.onFrame((t) => { winM.color.lerpColors(new THREE.Color(0x3b78b5), winOn, 0.35 + 0.15 * Math.sin(t * 0.7)); });
+TOWERS.forEach(([x, z, w, h, col], i) => {
+  const tw = K.group({ x, z, parent: city });
+  K.rbox(w, h, w, 0.35, K.mat(col, { rough: 0.55 }), { parent: tw });
+  // green roof garden + solar
+  K.block(w * 0.92, 0.25, w * 0.92, K.mat(0x6fbf5a), { y: h, parent: tw });
+  K.bush(tw, -w * 0.2, 0, 0.5, 0x4f9e4a, { flowers: 0xff8fd8 });
+  // glowing window strips (part of "city-lights")
+  for (let r = 1.2; r < h - 0.6; r += 1.1) { K.box(w * 0.3, 0.42, 0.04, winM, { x: x - w * 0.2, y: r, z: z + w / 2 + 0.1, parent: lightsG, cast: false }); K.box(w * 0.3, 0.42, 0.04, winM, { x: x + w * 0.2, y: r, z: z + w / 2 + 0.1, parent: lightsG, cast: false }); }
+  // red accent band
+  if (i % 2 === 0) K.box(w + 0.02, 0.18, w + 0.02, K.mat(RED, { rough: 0.4 }), { y: h * 0.62, parent: tw });
+  ink(tw, 0.05);
+});
+// solar panel field (left) + wind turbines (right)
+const solar = K.group({ x: -15.5, z: -6.5, name: 'solar-panels', parent: scene });
+const panelM = K.mat(0x1d3b6b, { metal: 0.6, rough: 0.25, emissive: 0x0b1a33, ei: 0.4 });
+for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+  const p = K.group({ x: c * 2.1 - 2.1, z: r * 1.7 - 1.7, parent: solar });
+  K.cyl(0.06, 0.06, 0.8, K.mat(0x9aa3b2), { y: 0.4, parent: p }, 6);
+  K.box(1.8, 0.06, 1.2, panelM, { y: 0.85, rx: -0.45, parent: p });
+}
+const turbines = K.group({ name: 'turbines', parent: scene });
+[[15.5, -6.5, 1], [18.5, -9.5, 1.2], [12.5, -9.8, 0.9]].forEach(([x, z, s]) => {
+  const tb = K.group({ x, z, s, parent: turbines });
+  K.cyl(0.12, 0.22, 7, white, { y: 3.5, parent: tb }, 10);
+  K.box(0.35, 0.35, 0.7, white, { y: 7, parent: tb });
+  const rot = K.group({ y: 7, z: 0.4, parent: tb });
+  for (let b = 0; b < 3; b++) { const bl = K.box(0.22, 3.1, 0.06, white, { parent: rot }); bl.geometry.translate(0, 1.55, 0); bl.rotation.z = (b * Math.PI * 2) / 3; }
+  K.ball(0.2, K.mat(RED), { parent: rot }, 10);
+  K.spin(rot, 1.1 / s, 'z');
+});
+// sky lane: a glowing ring above the city for flying cars
+const sky = K.group({ y: 6.8, z: -4.5, name: 'skylane', parent: scene });
+K.torus(10.5, 0.07, K.glow(0x7fe3ff, 0.75), { rx: Math.PI / 2, s: [1, 0.42, 1], parent: sky });
+K.torus(10.5, 0.04, K.glow(0xff7b8a, 0.6), { y: 0.25, rx: Math.PI / 2, s: [1, 0.42, 1], parent: sky });
+const beacons = [];
+for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; beacons.push(K.ball(0.14, K.glow(0xffffff), { x: Math.cos(a) * 10.5, z: Math.sin(a) * 4.4, parent: sky, cast: false }, 8)); }
+K.onFrame((t) => beacons.forEach((b, i) => b.scale.setScalar(0.7 + Math.max(0, Math.sin(t * 3 - i * 0.6)) * 0.9)));
+
+/* ------------------------------------------------------- plaza + roadside */
+// EV chargers along the plaza
+const chargers = K.group({ name: 'charger-row', parent: scene });
+[-12.5, 12.5].forEach((x) => {
+  const ch = K.group({ x, z: 8.4, parent: chargers });
+  K.rbox(0.7, 1.6, 0.45, 0.15, white, { parent: ch });
+  K.box(0.5, 0.4, 0.05, K.glow(0x5dff9a), { y: 1.15, z: 0.24, parent: ch, cast: false });
+  K.box(0.72, 0.16, 0.47, K.mat(RED), { y: 1.62, parent: ch });
+  K.sign(ch, '⚡', { y: 0.65, z: 0.24, w: 0.4, h: 0.4, bg: null, fg: '#1f9d55', size: 90, px: 128 });
+});
+// benches + lamps
+for (const bx of [-8.5, 8.5]) { const b = K.group({ x: bx, z: 12.2, parent: scene }); K.box(1.6, 0.1, 0.45, K.mat(0xc0773a), { y: 0.45, parent: b }); K.box(1.6, 0.4, 0.06, K.mat(0xc0773a), { y: 0.7, z: -0.22, parent: b }); [-0.65, 0.65].forEach((lx) => K.box(0.06, 0.45, 0.4, K.mat(0x30333b), { x: lx, y: 0.22, parent: b })); }
+[[-14.6, 7.6], [14.6, 7.6], [-5.2, -4.6], [5.2, -4.6]].forEach(([x, z]) => K.lamp(scene, x, z, { h: 3.2 }));
+// welcome sign at the plaza (low, does not hide the road)
+K.mesh(new THREE.PlaneGeometry(7.4, 1.2), new THREE.MeshBasicMaterial({ map: stickerTex([{ parts: [['ارسم سيارة أحلامك… ', INK], ['وشاهدها تنطلق!', RED_S]], size: 92, y: 0.54 }], { w: 1280, h: 210, bg: '#fff7d6', r: 60 }), transparent: true, toneMapped: false }), { x: 0, y: 0.4, z: 13.4, rx: -1.2, parent: scene, cast: false });
+// trees and bushes framing the scene
+for (const [x, z, s] of [[-19, -2, 1.5], [-20, 5, 1.3], [19.5, -1, 1.4], [20, 6, 1.5], [-17.5, 11, 1.2], [17.5, 11.5, 1.3], [-9, -8.5, 1.1], [9, -8.5, 1.1], [-22, -10, 1.7], [22, -12, 1.6]]) ink(K.tree(scene, x, z, s, { fruit: K.rnd() < 0.3 ? 0xff5a5f : null }), 0.05);
+for (const [x, z] of [[-14, 1.2], [14, 1.4], [-3, -5.2], [3, -5.2]]) ink(K.bush(scene, x, z, 0.9, 0x4f9e4a, { flowers: K.pick([0xffd34d, 0xff8fd8, 0xffffff]) }), 0.04);
+K.bunting(scene, [-6.5, 4.2, -0.8], [6.5, 4.2, -0.8], { n: 18, colors: [RED_S, '#ffffff', '#ffc93c', '#4cc9f0'], sag: 0.6 });
+K.tufts(scene, { n: 220, x: [-22, 22], z: [-12, 14], avoid: (x, z) => Math.abs(((x / RX) ** 2 + ((z - CZ) / RZ) ** 2) - 1) < 0.4 || ((x / (RX - 1.5)) ** 2 + ((z - CZ) / (RZ - 1.5)) ** 2) < 1 || (z > 7.2 && z < 13.2 && Math.abs(x) < 15), flowers: ['#ff6b6b', '#ffd34d', '#ffffff', '#b388ff'] });
+K.particles(scene, { kind: 'sparkle', n: 36, box: { x: [-5, 5], y: [1, 5], z: [-1, 3] } });
+
+[gallery, gate, chargers, turbines].forEach((g) => ink(g, 0.04));
+ink(trophy, 0.03);
+
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(0.05, clock.getDelta());
+  K.update(clock.elapsedTime, dt);
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+</script>
+</body>
+</html>

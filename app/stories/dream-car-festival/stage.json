@@ -1,0 +1,99 @@
+{
+  "camera": {
+    "position": [
+      0,
+      9.4,
+      19.8
+    ],
+    "target": [
+      0,
+      3.1,
+      -1.0
+    ],
+    "fov": 46
+  },
+  "groundY": 0,
+  "actorScale": 0.95,
+  "marks": {
+    "offL": {
+      "x": -18,
+      "z": 9
+    },
+    "offR": {
+      "x": 18,
+      "z": 9
+    },
+    "front": {
+      "x": 0,
+      "z": 9.0
+    },
+    "front2": {
+      "x": 0,
+      "z": 8.2
+    },
+    "village": {
+      "x": -6,
+      "z": 9.4
+    },
+    "gallery": {
+      "x": 0,
+      "z": 3.6
+    },
+    "road": {
+      "x": -7,
+      "z": 6.4
+    },
+    "gate": {
+      "x": 10.5,
+      "z": 3.2
+    },
+    "solar": {
+      "x": -13,
+      "z": -3.5
+    },
+    "turbines": {
+      "x": 12.5,
+      "z": -3.5
+    }
+  },
+  "objects": {
+    "gallery-arch": {
+      "label": "بوابة المعرض"
+    },
+    "trophy": {
+      "label": "كأس الأحلام"
+    },
+    "city-lights": {
+      "label": "أضواء المدينة"
+    },
+    "turbines": {
+      "label": "طواحين الريح"
+    },
+    "solar-panels": {
+      "label": "الألواح الشمسية"
+    },
+    "skylane": {
+      "label": "طريق السماء"
+    },
+    "start-gate": {
+      "label": "بوابة الانطلاق"
+    },
+    "charger-row": {
+      "label": "محطات الشحن"
+    },
+    "podium-1": {
+      "label": "منصة الفئة الأولى"
+    },
+    "podium-2": {
+      "label": "منصة الفئة الثانية"
+    },
+    "podium-3": {
+      "label": "منصة الفئة الثالثة"
+    },
+    "contest-logo": {
+      "label": "شعار المسابقة"
+    }
+  },
+  "type": "html",
+  "file": "../../worlds/toyota-dream-city/scene.html"
+}
