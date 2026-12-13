@@ -346,7 +346,7 @@
     }
   ],
    "audio": {
-  "ambient": { "type": "file", "file": "birthday.mp3" },
+  "ambient": { "type": "file", "file": "happy-kids.mp3" },
   "volume": 0.35,
   "sfx": true
 },
